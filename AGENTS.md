@@ -34,4 +34,9 @@ Working here:
   - `partitia.groups`, `partitia.notes`: Bundler groups; one line to read before choosing it
 
   Lists are space-separated. `cnfs engine check` checks them (§9); `cnfs engine list` shows them.
+- Screens (ADR 0008): Phlex on partitia-ui's bases, in the host's layout, styled with the
+  semantic tokens; no layout, ERB, JavaScript or front-end gem in an engine. chatter is the
+  model (its README; partitia ROADMAP, "What an agent needs to know (D9 first cut)"). The
+  dummy of an engine with screens is a host (front-end gems in its Gemfile, the installers' output
+  committed).
 - Commit to main; the person reviews and pushes.

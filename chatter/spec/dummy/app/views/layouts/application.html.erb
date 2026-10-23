@@ -19,15 +19,15 @@
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
-        <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-<%= stylesheet_link_tag :app %>
-      <%= javascript_importmap_tags %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-slate-50 text-slate-900">
+  <body>
     <%= render "layouts/switcher" %>
-    <main class="max-w-4xl mx-auto p-4">
+    <%# An ERB host: its own layout, partitia-ui's shell inside it (ADR 0008 §4) %>
+    <%= render Partitia::Ui::Shell.new(brand: "Chatter dummy") do %>
       <%= yield %>
-    </main>
+    <% end %>
   </body>
 </html>

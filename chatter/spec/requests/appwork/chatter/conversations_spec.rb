@@ -4,22 +4,80 @@ RSpec.describe "Appwork::Chatter::Conversations", type: :request do
   let(:alice) { create(:person, name: "Alice") }
   let(:bob) { create(:person, name: "Bob") }
 
+  def page = Nokogiri::HTML(response.body)
+
+  describe "GET /chatter (signed out)" do
+    it "asks to sign in, in the host's layout, with 401" do
+      get "/chatter"
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(page.at("[data-shell=brand]")).to be_present # the host's shell around it
+      expect(page.text).to include("Sign in to see your messages")
+      expect(page.at("a[data-shell-nav=messages]")).to be_nil # not a participant: no menu item
+    end
+
+    it "links the host's sign-in when Appwork::Chatter.sign_in_path gives one" do
+      Appwork::Chatter.sign_in_path = ->(_controller) { "/auth/login" }
+
+      get "/chatter"
+
+      expect(page.at("a[href='/auth/login']")["data-turbo"]).to eq("false")
+    ensure
+      Appwork::Chatter.sign_in_path = nil
+    end
+  end
+
+  describe "GET /chatter/conversations" do
+    it "lists the participant's conversations in the shell, the newest first, with their last message" do
+      older = Appwork::Chatter::Conversation.find_or_create_direct(alice, bob)
+      create(:appwork_chatter_message, conversation: older, sender: bob, content: "Morning")
+      carol = create(:person, name: "Carol")
+      newer = Appwork::Chatter::StartConversation.call(starter: alice, kind: "group", name: "Project", member_gids: [ carol.to_gid.to_s ])
+      sign_in alice
+
+      get "/chatter/conversations"
+
+      expect(response).to have_http_status(:ok)
+      rows = page.css("#conversations li")
+      expect(rows.map { |row| row["id"] }).to eq([ "conversation_#{newer.id}", "conversation_#{older.id}" ])
+      expect(rows.last.text).to include("Bob", "Bob: Morning")
+      expect(rows.first.text).to include("Project", "Group · 2", "No messages yet")
+      expect(page.at("a[data-shell-nav=messages]")["aria-current"]).to eq("page") # the shell's menu
+      expect(page.at("title").text).to eq("Messages")
+    end
+
+    it "offers the candidates (not the participant) to start a direct message or a group with" do
+      bob
+      sign_in alice
+
+      get "/chatter/conversations"
+
+      options = page.css("#new_direct select[name=participant_gid] option").map(&:text)
+      expect(options).to include("Bob")
+      expect(options).not_to include("Alice")
+      expect(page.css("#new_group input[name='member_gids[]']").map { |input| input["value"] }).to eq([ bob.to_gid.to_s ])
+    end
+  end
+
   describe "GET /chatter/conversations/:id" do
-    it "lets a member view the conversation" do
+    it "lets a member view the conversation, subscribed to its stream" do
       conversation = Appwork::Chatter::Conversation.find_or_create_direct(alice, bob)
-      create(:appwork_chatter_message, conversation: conversation, sender: alice, content: "Hello Bob")
+      message = create(:appwork_chatter_message, conversation: conversation, sender: alice, content: "Hello Bob")
       sign_in alice
 
       get "/chatter/conversations/#{conversation.id}"
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Hello Bob")
+      expect(page.at("h1").text).to eq("Bob")
+      list = page.at("#conversation_#{conversation.id}_messages")
+      expect(list.at("#message_#{message.id} [data-chatter=content]").text).to eq("Hello Bob")
+      expect(page.at("turbo-cable-stream-source")["signed-stream-name"]).to be_present
+      expect(page.at("form#new_message")["action"]).to eq("/chatter/conversations/#{conversation.id}/messages")
     end
 
     it "forbids a non-member from viewing the conversation" do
       conversation = Appwork::Chatter::Conversation.find_or_create_direct(alice, bob)
-      carol = create(:person, name: "Carol")
-      sign_in carol
+      sign_in create(:person, name: "Carol")
 
       get "/chatter/conversations/#{conversation.id}"
 
@@ -39,6 +97,7 @@ RSpec.describe "Appwork::Chatter::Conversations", type: :request do
       expect(conversation).to be_direct
       expect(conversation.participants).to contain_exactly(alice, bob)
       expect(response).to redirect_to("/chatter/conversations/#{conversation.id}")
+      expect(response).to have_http_status(:see_other)
     end
 
     it "creates a group with the creator as owner" do
@@ -54,6 +113,18 @@ RSpec.describe "Appwork::Chatter::Conversations", type: :request do
       expect(conversation.name).to eq("Project")
       expect(conversation.participants).to contain_exactly(alice, bob, carol)
       expect(conversation.memberships.find_by(participant: alice)).to be_owner
+    end
+
+    it "goes back to the list with the reason when nobody was chosen" do
+      sign_in alice
+
+      expect {
+        post "/chatter/conversations", params: { kind: "direct", participant_gid: "" }
+      }.not_to change(Appwork::Chatter::Conversation, :count)
+
+      expect(response).to redirect_to("/chatter/conversations")
+      follow_redirect!
+      expect(page.at("#alert").text).to eq("Choose someone to message.")
     end
   end
 end

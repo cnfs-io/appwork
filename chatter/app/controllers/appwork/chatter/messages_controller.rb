@@ -1,45 +1,19 @@
 module Appwork
   module Chatter
     class MessagesController < ApplicationController
-      before_action :require_participant
-      before_action :set_conversation
+      before_action -> { find_conversation(params[:conversation_id]) }
 
+      # A plain form post: 303 back to the conversation (Turbo Drive follows it, without Turbo
+      # the browser does); the new message reaches every open copy of the conversation over
+      # its Turbo Stream (Delivery). A blank message answers 422 with the form's error.
       def create
-        head :forbidden and return unless member?(@conversation)
+        message = @conversation.messages.build(content: params.dig(:message, :content), sender: current_participant)
 
-        @message = @conversation.messages.build(message_params.merge(sender: current_participant))
-
-        if @message.save
-          # Delivery to every subscriber (including the sender, who is also
-          # subscribed) happens via the model's broadcasts_to. Just redirect back.
-          respond_to do |format|
-            format.turbo_stream { head :no_content }
-            format.html { redirect_to @conversation }
-          end
+        if message.save
+          redirect_to conversation_path(@conversation), status: :see_other
         else
-          redirect_to @conversation, alert: "Message can't be blank."
+          render conversation_view(message), status: :unprocessable_content
         end
-      end
-
-      private
-
-      def set_conversation
-        @conversation = Conversation.find(params[:conversation_id])
-      end
-
-      def member?(conversation)
-        conversation.memberships.exists?(
-          participant_type: current_participant.class.polymorphic_name,
-          participant_id: current_participant.id
-        )
-      end
-
-      def message_params
-        params.require(:message).permit(:content)
-      end
-
-      def require_participant
-        head :forbidden unless current_participant
       end
     end
   end

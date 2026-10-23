@@ -10,42 +10,67 @@ The engine never names a host model: a participant is any model that includes
 
 ## Installation
 
+In an app `cnfs new` makes, name it in the recipe (`engines: [..., ui, chatter]`; the
+testbed's `chat` recipe): the catalog adds partitia-ui, the installers run, and the template
+wires the seams to partitia-iam's signed-in principal. By hand:
+
 ```ruby
 # Gemfile: appwork's and partitia's gems by name, from gem-local's links (gem-local list)
 local_gems = ENV.fetch("RUBY_LOCAL_GEMS_HOME") { File.join(ENV.fetch("XDG_DATA_HOME") { File.join(Dir.home, ".local/share") }, "gems") }
 gem "partitia-support", path: "#{local_gems}/partitia-support"
+gem "partitia-ui", path: "#{local_gems}/partitia-ui"
 gem "appwork-chatter", path: "#{local_gems}/appwork-chatter"
 ```
 
 ```bash
 bin/rails generate partitia:support:install    # database.yml reads the engines' migrations
-bin/rails generate appwork:chatter:install     # mounts /chatter, prints what is left; re-runnable
+bin/rails generate partitia:ui:install         # Phlex, RubyUI, the shell, Tailwind sources, tokens
+bin/rails generate appwork:chatter:install     # mounts /chatter, its seams' initializer, its RubyUI
+                                               # components and Tailwind sources; re-runnable
 bin/rails db:migrate
 ```
 
-Then, as the installer prints:
+## Seams
+
+`config/initializers/appwork_chatter.rb` (the installer writes it, commented):
 
 ```ruby
-# app/models/person.rb (each model that chats)
-include Appwork::Chatter::Participant
+# Each model that chats
+Rails.application.config.to_prepare { Partitia::Iam::Principal.include Appwork::Chatter::Participant }
 
-# config/initializers/appwork_chatter.rb
-Appwork::Chatter.parent_controller = "::ApplicationController"   # must define current_participant
-Appwork::Chatter.participant_candidates = -> { Person.all.to_a } # whom a user may start a chat with
+Appwork::Chatter.current_participant    = ->(controller) { Partitia::Iam::Current.user } # default: controller's current_user
+Appwork::Chatter.participant_candidates = -> { Partitia::Iam::HumanPrincipal.order(:name).to_a } # default: no one
+Appwork::Chatter.sign_in_path           = ->(controller) { controller.partitia_cognito.login_path } # default: none
+Appwork::Chatter.parent_controller      = "::ApplicationController" # the default
 ```
 
-Unset, `parent_controller` is `ActionController::Base` and any chatter page raises,
-saying `current_participant` is missing; `participant_candidates` offers no one.
+Signed out (no participant), Messages answers 401 with a sign-in card (the link when
+`sign_in_path` gives one). `chatter_display_name` is the participant's `name`, else its
+`email`; a model overrides it to show something else.
 
-For a throwaway development app, `bin/rails g appwork:chatter:install_dev` writes
-Person/Agent models, a fake-auth identity switcher and seeds (development only; it
-refuses to run elsewhere).
+## Screens
 
-## Views
+Phlex views (`app/views/appwork/chatter`, `Appwork::Chatter::Views::*`) and components
+(`app/components/appwork/chatter`) on partitia-ui's bases, rendered in the host's layout
+(partitia-ui's shell): no layout, no ERB, no JavaScript of its own. "Messages" is a `:main`
+item in partitia-support's navigation registry (contexts `default` and `tenant`), visible to
+a participant. Styled with the semantic tokens only; the host's Tailwind compiles the classes
+through `app/assets/tailwind/appwork_chatter/engine.css` (the installer adds the `@import`).
+RubyUI components used: Badge, Button, Card, Input, Link, NativeSelect, Typography.
 
-ERB with Tailwind classes and Stimulus controllers `appwork--chatter--messages` and
-`appwork--chatter--reset`, pinned through the engine's importmap. Phlex/RubyUI comes
-with partitia's D9.
+The conversation list is `Appwork::Chatter::Inbox` (a query object), starting one
+`Appwork::Chatter::StartConversation` (a service); controllers pass plain values to the views.
+
+## Live delivery
+
+A saved message is appended to its conversation's Turbo Stream
+(`Appwork::Chatter::Delivery`, synchronous, rendered by the same `MessageItem` component the
+page lists) and every open copy of the conversation shows it without a reload. It uses the
+host's turbo-rails and Action Cable (a Rails 8 app has both: importmap,
+`@hotwired/turbo-rails`, cable `async` in development, `solid_cable` in production); chatter's
+gemspec forces neither. Without turbo-rails the page shows new messages on its next load.
+Sending is a plain form post (303 back to the conversation; 422 with the error for a blank
+one), so it works without JavaScript too.
 
 ## Development
 
@@ -53,6 +78,10 @@ with partitia's D9.
 bundle exec rspec
 bin/rubocop
 ```
+
+`spec/dummy` is a host: an ERB layout rendering partitia-ui's shell, the front-end gems in
+the Gemfile (not the gemspec), what `partitia:ui:install` and `appwork:chatter:install` wrote,
+and fake auth (a switcher that makes you any Person or Agent).
 
 ## License
 

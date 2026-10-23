@@ -1,14 +1,12 @@
 require "rails_helper"
 
 RSpec.describe "Appwork::Chatter::Messages", type: :request do
-  include ActiveJob::TestHelper
-
   let(:alice) { create(:person, name: "Alice") }
   let(:bob) { create(:person, name: "Bob") }
   let(:conversation) { Appwork::Chatter::Conversation.find_or_create_direct(alice, bob) }
 
   describe "POST /chatter/conversations/:conversation_id/messages" do
-    it "persists a message sent by a member" do
+    it "persists a message sent by a member and goes back to the conversation (303)" do
       sign_in alice
 
       expect {
@@ -19,11 +17,23 @@ RSpec.describe "Appwork::Chatter::Messages", type: :request do
       message = conversation.messages.last
       expect(message.content).to eq("Hi Bob")
       expect(message.sender).to eq(alice)
+      expect(response).to redirect_to("/chatter/conversations/#{conversation.id}")
+      expect(response).to have_http_status(:see_other)
+    end
+
+    it "answers 422 with the conversation and the form's error for a blank message" do
+      sign_in alice
+
+      post "/chatter/conversations/#{conversation.id}/messages", params: { message: { content: "" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at("#message_content")["aria-invalid"]).to eq("true")
+      expect(page.at("#message_content_error").text).to eq("Can't be blank")
     end
 
     it "forbids a non-member from posting" do
-      carol = create(:person, name: "Carol")
-      sign_in carol
+      sign_in create(:person, name: "Carol")
 
       expect {
         post "/chatter/conversations/#{conversation.id}/messages",
@@ -33,20 +43,19 @@ RSpec.describe "Appwork::Chatter::Messages", type: :request do
       expect(response).to have_http_status(:forbidden)
     end
 
-    it "broadcasts the message to the conversation stream" do
+    it "broadcasts the message to the conversation's stream, as the list renders it" do
       sign_in alice
 
-      # broadcasts_to enqueues the broadcast as a job; perform it so the broadcast
-      # actually reaches the stream. Turbo broadcasts to the conversation's
-      # to_gid_param stream — the raw name `turbo_stream_from @conversation` resolves to.
-      stream = conversation.to_gid_param
-
+      # turbo_stream_from @conversation subscribes to its to_gid_param stream
       expect {
-        perform_enqueued_jobs do
-          post "/chatter/conversations/#{conversation.id}/messages",
-            params: { message: { content: "Broadcasted" } }
-        end
-      }.to have_broadcasted_to(stream)
+        post "/chatter/conversations/#{conversation.id}/messages",
+          params: { message: { content: "Broadcasted" } }
+      }.to have_broadcasted_to(conversation.to_gid_param).with { |payload|
+        stream = Nokogiri::HTML.fragment(payload)
+        expect(stream.at("turbo-stream")["action"]).to eq("append")
+        expect(stream.at("turbo-stream")["target"]).to eq("conversation_#{conversation.id}_messages")
+        expect(stream.at("template [data-chatter=content]").text).to eq("Broadcasted")
+      }
     end
   end
 end

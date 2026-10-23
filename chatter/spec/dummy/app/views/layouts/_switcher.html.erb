@@ -1,20 +1,11 @@
-<nav class="bg-slate-800 text-slate-100 px-4 py-2 flex items-center gap-3 flex-wrap text-sm">
-  <span class="font-semibold text-slate-300">Acting as:</span>
-  <% if current_participant %>
-    <span class="px-2 py-1 rounded bg-emerald-600 font-medium">
-      <%= current_participant.chatter_display_name %>
-    </span>
-  <% else %>
-    <span class="px-2 py-1 rounded bg-rose-600 font-medium">nobody</span>
-  <% end %>
-
-  <span class="ml-auto text-slate-400">Become:</span>
-  <% (Person.all + Agent.all).each do |participant| %>
-    <%= button_to participant.chatter_display_name,
-          main_app.session_path,
-          params: { gid: participant.to_gid.to_s },
-          class: "px-2 py-1 rounded bg-slate-600 hover:bg-slate-500 #{'ring-2 ring-emerald-400' if participant == current_participant}" %>
-  <% end %>
-
-  <%= link_to "Chats", appwork_chatter.root_path, class: "px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500" %>
-</nav>
+<%# Fake auth for the dummy: "become" any participant (POST /session). Never in a real app. %>
+<div class="border-b border-border bg-muted px-4 py-2 text-sm">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2">
+    <span class="font-medium text-muted-foreground">Become:</span>
+    <% (Person.order(:name) + Agent.order(:name)).each do |participant| %>
+      <%= button_to participant.chatter_display_name, main_app.session_path,
+            params: { gid: participant.to_gid.to_s }, form: { data: { turbo: "false" } },
+            class: "rounded-md border border-border px-2 py-1 #{participant == current_user ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-accent'}" %>
+    <% end %>
+  </div>
+</div>

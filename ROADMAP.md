@@ -43,8 +43,7 @@
       `source.fetch` share one component). `appwork_<name>.*` needs support to treat
       `Appwork::<Name>` like `Partitia::<Name>`, and telemetry to subscribe to it (a
       partitia change)
-- [ ] **chatter:** views are ERB (Phlex with partitia's D9). `install_dev` writes fake auth
-      for throwaway apps only
+- [x] **chatter:** screens in Phlex on partitia-ui (wave 4, 2026-10-23; below, "UI")
 - [ ] **chorus:** `AGENTS.md`, `README.md` and `ARCHITECTURE-testing-scope.md` still describe
       the Workspace as the occupier of a workable in places; since plan 011 the subject
       rides on WorkOrder. Needs a readme-authoring pass
@@ -97,25 +96,64 @@
       `ApplicationRecord` reads it inside `with_tenant`
 - [x] The engine catalog in every gemspec (`partitia.requires`, `.tenancy`, `.tables`,
       `.provides`, `.install_after`, `.notes`; `AGENTS.md`), checked by `cnfs engine check` §9
-- [ ] chatter's screens answer 500 until the host wires its seams
-      (`Appwork::Chatter.parent_controller` with `current_participant`,
-      `participant_candidates`); the installer says so, kitchen-sink doesn't wire them. A
-      template or installer step that wires them to partitia-iam's `current_user` would make
-      `/chatter` work in a generated app
-- [ ] The installers only check `database.yml` and print what is left; none writes an
-      initializer or config yet (chorus' and okf's settings, chatter's seams)
+- [x] chatter's 500 on `/chatter`: its seams are wired by cnfs's partitia template when the app
+      has partitia-iam (a marked block in `config/initializers/appwork_chatter.rb`, which
+      chatter's installer writes); signed out it answers 401 with a sign-in card
+- [ ] The installers only check `database.yml` and print what is left; chorus' and okf's write
+      no initializer yet (chatter's writes its seams', commented)
 
 ## UI (ADR 0008)
 
 appwork follows partitia's strategy (docs repo `adrs/0008-headless-engines-ui-in-sibling-gems.md`):
 logic in models, services and query objects; screens in Phlex + RubyUI, kept thin.
 
-- [ ] Engines render inside the host's layout and ship no layouts of their own; they register
-      navigation items in partitia-support's registry (sections per context; label, path,
-      icon, order, `visible_if`) and appear in partitia-ui's shell
-- [ ] Components use the semantic design tokens (CSS variables, shadcn names) the app defines;
-      each engine's installer adds its Tailwind `@source` line
-- [ ] Existing ERB views (chatter, chorus, gtd, manager, okf) become Phlex once partitia-ui's
-      setup and shell exist (partitia D9)
+- [x] chatter (wave 4, 2026-10-23): Phlex views (`Appwork::Chatter::Views::*`) and components on
+      partitia-ui's bases, in the host's layout (no layout, ERB, JavaScript or front-end gem of
+      its own); "Messages" in support's `:main` registry; semantic tokens only; its installer
+      adds its Tailwind sources and the RubyUI components it needs (NativeSelect beyond
+      partitia-ui's); `Inbox` (query) and `StartConversation`, `Delivery` (services) hold the
+      logic. Proven in the testbed's `chat` app: sign-in, Messages, sending, live delivery to a
+      second session, `smoke --login` (screenshots `wave4-*` there)
+- [ ] Engines render inside the host's layout and register navigation (chorus, gtd, manager,
+      okf: when their screens move)
+- [ ] Existing ERB views (chorus, gtd, manager, okf) become Phlex
 - [ ] appwork's own components (gtd's Kanban boards: Board, Column, Placement) live in appwork,
       not partitia-ui; decide whether they are one shared appwork gem or per engine
+
+Decisions (wave 4, chatter):
+
+- **No front-end gem in chatter's gemspec** (turbo-rails, stimulus-rails, importmap-rails and
+  tailwindcss-rails dropped; partitia-ui added). Live delivery uses the app's turbo-rails, which
+  a Rails 8 app has; without it `Delivery` does nothing and the page shows new messages on its
+  next load, and the installer says so. ADR 0008 gives appwork screens but no exception for
+  front-end gems, so chatter follows partitia-ui.
+- **No JavaScript:** the two Stimulus controllers went. The message list keeps to the newest
+  with a `flex-col-reverse` box; sending is a plain form, 303 back to the conversation (Turbo
+  Drive follows it and the box is empty again), 422 with the error for a blank message; Turbo
+  replaces a streamed message whose id is already on the page.
+- **Delivery is synchronous** (`Turbo::StreamsChannel.broadcast_append_to` with
+  `renderable: MessageItem`, `layout: false`), not a `_later` job: one component renders a
+  message on load and live; in development the cable adapter is `async` (in-process), which a
+  job in another process could not reach anyway. Production apps get Rails 8's `solid_cable`.
+- **Seams:** `current_participant` is a callable given the controller (default: its
+  `current_user`), not a method the parent controller must define; `parent_controller`
+  defaults to `::ApplicationController`; `sign_in_path` is new. The host wires them; chatter
+  never names partitia-iam. cnfs's template does it for an app with iam (principals include
+  `Appwork::Chatter::Participant`, candidates are human principals) and includes
+  `Partitia::Iam::Authenticatable` in the app's `ApplicationController` so every request knows
+  its principal.
+- **`install_dev` removed:** its fake-auth switcher and ERB host pages predate partitia-iam; the
+  testbed's `chat` recipe is the demo now, and the dummy keeps the fake switcher for specs.
+  Reversible from git if a throwaway app without iam needs it again.
+- `chatter_display_name` falls back to `name`, then `email` (a principal shows its name).
+
+**What an agent needs to know (chatter, wave 4):**
+- A component's class must not share a name with a model: `app/components/appwork/chatter/` and
+  `app/models/appwork/chatter/` are both `Appwork::Chatter::*` (hence `MessageItem`, not
+  `Message`).
+- Stub a generator's private method in a spec inside `described_class.no_commands { ... }`, or
+  Thor takes the stub for a command ("Could not find command").
+- `turbo_stream_from` in a Phlex view: `include Phlex::Rails::Helpers::TurboStreamFrom`, and
+  guard with `view_context.respond_to?(:turbo_stream_from)` (no turbo-rails in the host).
+- In the dummy, `current_user` is the fake switcher's participant, so the default seam is what
+  the specs exercise.

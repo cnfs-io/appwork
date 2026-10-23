@@ -1,84 +1,31 @@
 module Appwork
   module Chatter
     class ConversationsController < ApplicationController
-      before_action :require_participant
-      before_action :set_conversation, only: :show
+      before_action -> { find_conversation(params[:id]) }, only: :show
 
       def index
-        @conversations = current_participant.conversations.includes(:memberships)
-        @direct_conversations = @conversations.select(&:direct?)
-        @group_conversations = @conversations.select(&:group?)
-        @participants = other_participants
-      end
-
-      def show
-        head :forbidden and return unless member?(@conversation)
-
-        @messages = @conversation.messages
-        @message = Message.new
-      end
-
-      def create
-        conversation =
-          if params[:kind] == "direct"
-            start_direct
-          else
-            start_group
-          end
-
-        if conversation&.persisted?
-          redirect_to conversation
-        else
-          redirect_to conversations_path, alert: "Could not start the conversation."
-        end
-      end
-
-      private
-
-      def set_conversation
-        @conversation = Conversation.find(params[:id])
-      end
-
-      def member?(conversation)
-        conversation.memberships.exists?(
-          participant_type: current_participant.class.polymorphic_name,
-          participant_id: current_participant.id
+        render Views::Conversations::Index.new(
+          entries: Inbox.new(current_participant).entries,
+          candidates: participant_candidates
         )
       end
 
-      def start_direct
-        other = GlobalID::Locator.locate(params[:participant_gid])
-        return unless other
-
-        Conversation.find_or_create_direct(current_participant, other)
+      def show
+        render conversation_view(Message.new)
       end
 
-      def start_group
-        members = Array(params[:member_gids]).filter_map { |gid| GlobalID::Locator.locate(gid) }
-        members.unshift(current_participant)
-        members.uniq!
+      def create
+        conversation = StartConversation.call(
+          starter: current_participant, kind: params[:kind],
+          participant_gid: params[:participant_gid], member_gids: params[:member_gids], name: params[:name]
+        )
 
-        conversation = Conversation.new(kind: :group, name: params[:name])
-        members.each_with_index do |participant, index|
-          conversation.memberships.build(
-            participant: participant,
-            role: index.zero? ? :owner : :member
-          )
+        if conversation.persisted?
+          redirect_to conversation, status: :see_other
+        else
+          alert = conversation.errors.full_messages.to_sentence.presence || t("appwork_chatter.conversations.errors.not_started")
+          redirect_to conversations_path, alert: alert, status: :see_other
         end
-        conversation.save
-        conversation
-      end
-
-      # Participants the current participant could start a conversation with.
-      # The engine has no host model registry, so the host exposes the candidates.
-      def other_participants
-        Appwork::Chatter.participant_candidates.call.reject { |p| p == current_participant }
-      end
-
-      def require_participant
-        return if current_participant
-
-        render plain: "No current participant. Use the switcher to pick one.", status: :forbidden
       end
     end
   end

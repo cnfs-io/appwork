@@ -1,18 +1,64 @@
 require "partitia/support"
+require "partitia/ui"
 require "appwork/chatter/version"
 require "appwork/chatter/engine"
 
 module Appwork
+  # Direct and group conversations between the host's participants (any model that includes
+  # Appwork::Chatter::Participant), delivered live over Turbo Streams when the host has
+  # turbo-rails. Screens are Phlex (partitia-ui's bases, the host's RubyUI kit) and render in
+  # the host's layout (ADR 0008).
+  #
+  # The host wires who is talking through the seams below, from
+  # config/initializers/appwork_chatter.rb (appwork:chatter:install writes it, commented). In
+  # an app cnfs new made with partitia-iam, cnfs wires them to the signed-in principal:
+  #
+  #   Appwork::Chatter.current_participant    = ->(controller) { Partitia::Iam::Current.user }
+  #   Appwork::Chatter.participant_candidates = -> { Partitia::Iam::HumanPrincipal.order(:name).to_a }
+  #   Appwork::Chatter.sign_in_path           = ->(controller) { controller.partitia_cognito.login_path }
   module Chatter
-    # The host's base controller (a string, constantized at controller-load time).
-    # It is expected to provide `current_participant`. Defaults to a safe standalone
-    # base so the engine boots without a host; a real host sets this in an initializer
-    # that runs before the engine's controllers load (the turbo-rails pattern).
-    mattr_accessor :parent_controller, default: "ActionController::Base"
+    # Screens: app/views/appwork/chatter/<resource>/<action>.rb is
+    # Appwork::Chatter::Views::<Resource>::<Action> (the engine pushes that directory).
+    module Views
+    end
 
-    # The engine can't enumerate host participant models (it never names them), but
-    # the "start a conversation" UI needs candidates. The host supplies a callable
-    # returning the participants the current user may talk to. Defaults to none.
-    mattr_accessor :participant_candidates, default: -> { [] }
+    # The participant the request acts as: the host's current user, by default (a controller
+    # that defines current_user, as partitia-iam's Authenticatable does).
+    DEFAULT_CURRENT_PARTICIPANT = lambda do |controller|
+      controller.send(:current_user) if controller.respond_to?(:current_user, true)
+    end
+
+    # The host's base controller (a string, constantized when chatter's controllers load):
+    # chatter's screens render in its layout and run its filters.
+    mattr_accessor :parent_controller, default: "::ApplicationController"
+
+    class << self
+      # Callable (controller) -> the acting participant, or nil (signed out).
+      attr_writer :current_participant
+
+      # Callable () -> whom a participant may start a conversation with (the engine never
+      # names a host model). Default: no one.
+      attr_writer :participant_candidates
+
+      # Callable (controller) -> where a signed-out visitor signs in, or nil (no link).
+      attr_accessor :sign_in_path
+
+      def current_participant = @current_participant || DEFAULT_CURRENT_PARTICIPANT
+
+      def participant_candidates = @participant_candidates || -> { [] }
+
+      # The acting participant for a controller or a view (the navigation item's visible_if
+      # gets the view), nil when there is none or the seam fails to say.
+      def participant_for(controller_or_view)
+        controller = controller_or_view.respond_to?(:controller) ? controller_or_view.controller : controller_or_view
+        current_participant.call(controller)
+      end
+
+      # Every seam back to its default (specs).
+      def reset!
+        @current_participant = @participant_candidates = @sign_in_path = nil
+        self.parent_controller = "::ApplicationController"
+      end
+    end
   end
 end

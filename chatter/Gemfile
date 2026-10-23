@@ -23,6 +23,13 @@ end
 group :development do
   gem "ruby-lsp-rspec", require: false
 end
+# spec/dummy is a host app, with the front end a Rails 8.1 app has (chatter's gemspec forces
+# none of these)
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+gem "tailwindcss-rails"
+
 gem "amazing_print"
 gem "pry-rails"
 
@@ -31,3 +38,4 @@ gem "pry-rails"
 partitia_gems = ENV.fetch("RUBY_LOCAL_GEMS_HOME") { File.join(ENV.fetch("XDG_DATA_HOME") { File.join(Dir.home, ".local/share") }, "gems") }
 gem "partitia-support", path: "#{partitia_gems}/partitia-support"
 gem "partitia-dev", path: "#{partitia_gems}/partitia-dev"
+gem "partitia-ui", path: "#{partitia_gems}/partitia-ui"

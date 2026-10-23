@@ -22,10 +22,13 @@ module Appwork
           dependent: :destroy
       end
 
-      # Name shown in the engine's views. Hosts should override this to point at
-      # whatever attribute carries the participant's name. The default is safe and
-      # never assumes a host attribute.
+      # Name shown in the engine's views: the model's name, else its email, else
+      # "<Model> #<id>". A host overrides it to show something else.
       def chatter_display_name
+        %i[name email].each do |attribute|
+          value = public_send(attribute) if respond_to?(attribute)
+          return value.to_s if value.present?
+        end
         "#{model_name.human} ##{id}"
       end
     end

@@ -1,16 +1,22 @@
-# The engine's Appwork::Chatter::ApplicationController inherits from this, so it picks up
-# the host's `current_participant` automatically — the engine's NotImplementedError
-# default is never reached. This is the exact contract a real host (e.g. LGAT admin)
-# satisfies: point Chatter at your base controller that already knows the current user.
-Appwork::Chatter.parent_controller = "::ApplicationController"
+# appwork-chatter configuration: who is talking (appwork-chatter's README, "Seams").
+#
+# chatter's controllers inherit the app's base controller, so its screens render in the app's
+# layout (partitia-ui's shell) and run its filters. Default:
+# Appwork::Chatter.parent_controller = "::ApplicationController"
 
-# Render the engine's screens inside the host's chrome (which carries the
-# participant switcher). The engine keeps its own layout as a standalone default;
-# the host opts it into the host layout here.
-Rails.application.config.to_prepare do
-  Appwork::Chatter::ApplicationController.layout "application"
-end
+# The participant a request acts as, given the controller (nil: signed out, Messages asks to
+# sign in). Default: the controller's current_user (partitia-iam's Authenticatable).
+# Appwork::Chatter.current_participant = ->(controller) { Partitia::Iam::Current.user }
 
-# The host knows its participant models; the engine does not. Expose every Person
-# and Agent as a candidate to start conversations with.
-Appwork::Chatter.participant_candidates = -> { Person.all.to_a + Agent.all.to_a }
+# Whom a participant may start a conversation with. Default: no one.
+# Appwork::Chatter.participant_candidates = -> { Person.order(:name).to_a }
+
+# Where a signed-out visitor signs in (the link Messages shows). Default: none.
+# Appwork::Chatter.sign_in_path = ->(controller) { controller.partitia_cognito.login_path }
+
+# Each model that chats includes Appwork::Chatter::Participant (in the model, or here):
+# Rails.application.config.to_prepare { Person.include Appwork::Chatter::Participant }
+
+# The dummy: its people and agents chat (fake auth: the switcher in the layout picks who you
+# are; current_participant is the default, the host's current_user)
+Appwork::Chatter.participant_candidates = -> { Person.order(:name).to_a + Agent.order(:name).to_a }

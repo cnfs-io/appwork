@@ -6,8 +6,8 @@ Gem::Specification.new do |spec|
   spec.authors     = [ "Robert Roach" ]
   spec.email       = [ "rjayroach@gmail.com" ]
   spec.homepage    = "TODO"
-  spec.summary     = "TODO: Summary of Appwork::Chatter."
-  spec.description = "TODO: Description of Appwork::Chatter."
+  spec.summary     = "Direct and group conversations between an app's participants, live over Turbo Streams."
+  spec.description = "appwork's chat engine: models and services, Phlex screens on partitia-ui (ADR 0008), the host's participants through seams."
   spec.license     = "MIT"
   spec.required_ruby_version = ">= 3.2"
 
@@ -23,21 +23,22 @@ Gem::Specification.new do |spec|
   # `cnfs engine list`: what this engine needs (gem names), the apps it fits (single, multi,
   # any), where its tables go in a multi-tenant app, what it provides (tags), which installers
   # run before its own, and a note. Lists are space-separated; a missing key is none.
-  spec.metadata["partitia.requires"] = "partitia-support"
+  spec.metadata["partitia.requires"] = "partitia-support partitia-ui"
   spec.metadata["partitia.tenancy"] = "any"
   spec.metadata["partitia.tables"] = "tenant"
   spec.metadata["partitia.provides"] = "chat conversations messages"
-  spec.metadata["partitia.notes"] = "The host sets Appwork::Chatter.parent_controller (current_participant) and participant_candidates"
+  spec.metadata["partitia.notes"] = "The host wires who chats (Appwork::Chatter.current_participant, participant_candidates; cnfs new does with partitia-iam); live delivery needs the app's turbo-rails"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
   end
 
   spec.add_dependency "rails", ">= 8.1.3"
-  # The plugin registry (migrations, Tailwind sources).
+  # The plugin registry (migrations, Tailwind sources) and the navigation contract.
   spec.add_dependency "partitia-support"
-  spec.add_dependency "turbo-rails"
-  spec.add_dependency "stimulus-rails"
-  spec.add_dependency "importmap-rails"
-  spec.add_dependency "tailwindcss-rails"
+  # The screens' bases (Partitia::Ui::View, ::Component), Phlex and RubyUI (ADR 0008 §3).
+  # No turbo, stimulus, importmap or Tailwind gem: the app's front end is the app's (its
+  # Tailwind compiles chatter's classes through app/assets/tailwind/appwork_chatter/engine.css;
+  # live delivery uses the app's turbo-rails when it has it, as a Rails 8 app does).
+  spec.add_dependency "partitia-ui"
 end

@@ -37,8 +37,21 @@ module Appwork
           .find { |conversation| conversation.memberships.size == 2 }
       end
 
+      # The Turbo Stream target new messages are appended to (the show screen's list)
+      def self.messages_target(id) = "conversation_#{id}_messages"
+
+      def messages_target = self.class.messages_target(id)
+
       def participants
         memberships.map(&:participant)
+      end
+
+      def member?(participant)
+        return false if participant.nil?
+
+        memberships.any? do |membership|
+          membership.participant_type == participant.class.polymorphic_name && membership.participant_id == participant.id
+        end
       end
 
       # For a DM, the participant on the other side of the conversation from viewer.
@@ -51,7 +64,7 @@ module Appwork
         return name if group?
 
         other = other_participant(viewer)
-        other ? other.chatter_display_name : "Direct message"
+        other ? other.chatter_display_name : I18n.t("appwork_chatter.conversations.direct")
       end
 
       private

@@ -2,12 +2,12 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
-  # The host's job: resolve the acting participant. Chatter's engine controllers
-  # inherit from this controller (via Appwork::Chatter.parent_controller) and pick this up.
-  # We store a GlobalID so the same seam works for any participant type.
-  def current_participant
+  # The host's job: who is signed in. Fake auth for the dummy (the switcher stores a
+  # participant's GlobalID in the session); Appwork::Chatter.current_participant's default
+  # reads current_user, as it reads partitia-iam's in a real app.
+  def current_user
     gid = session[:current_participant_gid]
     GlobalID::Locator.locate(gid) if gid
   end
-  helper_method :current_participant
+  helper_method :current_user
 end
