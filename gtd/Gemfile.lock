@@ -41,14 +41,11 @@ PATH
   remote: /Users/roberto/.local/share/gems/partitia-ui
   specs:
     partitia-ui (0.1.0)
-      importmap-rails
       partitia-support
       phlex-rails (~> 2.4)
       rails (>= 8.1.3)
-      stimulus-rails
+      ruby_ui (~> 1.4)
       tailwind_merge (~> 1.5)
-      tailwindcss-rails
-      turbo-rails
 
 GEM
   remote: https://rubygems.org/
@@ -354,6 +351,7 @@ GEM
       ruby-lsp (~> 0.26.0)
     ruby-next-core (1.2.0)
     ruby-progressbar (1.13.0)
+    ruby_ui (1.6.0)
     securerandom (0.4.1)
     sin_lru_redux (2.5.3)
     sqlite3 (2.9.5-aarch64-linux-gnu)
@@ -519,6 +517,7 @@ CHECKSUMS
   ruby-lsp-rspec (0.1.29) sha256=798be579723376cd56b17d32373288fb1163e4cfe2024c7d068516a1cf214ee5
   ruby-next-core (1.2.0) sha256=f6a7d00bb5186cecbb02f7f1845a0f3a2c9788d35b6ccff5c9be3f0d46799b86
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
+  ruby_ui (1.6.0) sha256=f845573284d39e391f3d7a1ed93ca3bc84f797ba094a7a2e91cf13ff11aa0550
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   sin_lru_redux (2.5.3) sha256=d9bcc184537cb0781cccfb283a18d36c5b820cf811b2637b398b55e98f4cecbd
   sqlite3 (2.9.5-aarch64-linux-gnu) sha256=78075b6337d3d182c6d2b4691049ed45cd220826160c9ea18946bf6a1de200dc
