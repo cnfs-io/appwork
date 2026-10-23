@@ -21,4 +21,17 @@ Working here:
 - Names: gem `appwork-<name>`, require `appwork/<name>`, tables `appwork_<name>_*`,
   generators `appwork:<name>:install`, rake `appwork:<name>:*`, config
   `config_name :appwork_<name>` (`APPWORK_<NAME>_*`).
+- Every gemspec carries the engine catalog (partitia `ARCHITECTURE.md` §9), beside
+  `partitia.services`; `cnfs new`'s recipe resolver and `cnfs engine list` read it, so the
+  keys are a published contract (add keys; never rename or drop one):
+  - `partitia.requires`: engines it needs in the app, by gem name (`partitia-support
+    appwork-okf`); must cover every `partitia-*`/`appwork-*` runtime dependency
+  - `partitia.tenancy`: `single`, `multi` or `any` (required: the catalog entry)
+  - `partitia.tables`: where its tables go in a multi-tenant app: `tenant` (`db/migrate`, every
+    tenant database: domain data), `global` (`db/global_migrate`) or `none`
+  - `partitia.provides`: free-form capability tags
+  - `partitia.install_after`: engines whose installer must run before its own
+  - `partitia.groups`, `partitia.notes`: Bundler groups; one line to read before choosing it
+
+  Lists are space-separated. `cnfs engine check` checks them (§9); `cnfs engine list` shows them.
 - Commit to main; the person reviews and pushes.

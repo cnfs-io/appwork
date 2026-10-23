@@ -50,8 +50,8 @@
       rides on WorkOrder. Needs a readme-authoring pass
 - [ ] **manager:** no routes or views; its specs were moved onto chorus' WorkOrder API (they
       predated it)
-- [ ] **okf, chorus, gtd, manager:** none is proven in a fresh `rails new` app yet (partitia
-      D3's standard: install twice, the second leaving `git status` clean)
+- [x] **okf, chorus, gtd, manager, chatter:** proven in a fresh app (2026-10-23): the testbed's
+      `kitchen-sink` (below)
 - [ ] `progress.md`, `patrol.md` and the plan files are history: renamed where mechanical,
       not rewritten
 
@@ -80,10 +80,30 @@
       [flipper](https://github.com/flippercloud/flipper) without depending on it. The app wires
       flipper; the testbed (`~/spaces/cnfs/apps/testbed`) proves it
 
-## Later: fresh-app proof
+## Fresh-app proof (partitia D6.5, 2026-10-23)
 
-- [ ] Each engine installed into a fresh app: the testbed's `kitchen-sink` recipe (partitia
-      D6.5) once the resolver handles appwork engines
+- [x] Each engine installed into a fresh app: the testbed's `kitchen-sink`
+      (`CNFS_APPS_HOME=~/spaces/cnfs/apps/testbed cnfs new kitchen-sink kitchen-sink`):
+      multi-tenant, every partitia engine and all five appwork engines, the resolver adding
+      partitia-tenanted and partitia-support from the catalog. Every installer ran clean,
+      `cnfs template apply partitia` again left `git status` clean, `db:prepare` and `db:seed`
+      passed, the app booted; `cnfs services`, `cnfs server`, `cnfs bootstrap --tenant acme`
+      and `cnfs smoke --host acme.localhost --login` all ok
+- [x] Where the tables go: every appwork engine's tables are domain data, so all five are
+      `partitia.tables = "tenant"` (`db/migrate`): each tenant's database (and, by ADR 0003's
+      rule, the platform database's schema too; `with_platform`'s guard keeps it to identity).
+      The global database has only `partitia_tenanted_tenants`. Checked in kitchen-sink: acme's
+      database has okf 3, chorus 16, gtd 3, manager 4, chatter 3 tables, and each engine's
+      `ApplicationRecord` reads it inside `with_tenant`
+- [x] The engine catalog in every gemspec (`partitia.requires`, `.tenancy`, `.tables`,
+      `.provides`, `.install_after`, `.notes`; `AGENTS.md`), checked by `cnfs engine check` §9
+- [ ] chatter's screens answer 500 until the host wires its seams
+      (`Appwork::Chatter.parent_controller` with `current_participant`,
+      `participant_candidates`); the installer says so, kitchen-sink doesn't wire them. A
+      template or installer step that wires them to partitia-iam's `current_user` would make
+      `/chatter` work in a generated app
+- [ ] The installers only check `database.yml` and print what is left; none writes an
+      initializer or config yet (chorus' and okf's settings, chatter's seams)
 
 ## UI (ADR 0008)
 
