@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gem: [ chatter, chorus, gtd, manager, okf ]
+        gem: [ chatter, chorus, crm, gtd, manager, okf ]
     defaults:
       run:
         working-directory: ${{ matrix.gem }}
@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gem: [ chatter, chorus, gtd, manager, okf ]
+        gem: [ chatter, chorus, crm, gtd, manager, okf ]
     defaults:
       run:
         working-directory: ${{ matrix.gem }}

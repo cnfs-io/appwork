@@ -1,0 +1,33 @@
+require "partitia/support"
+require "partitia/ui"
+
+module Appwork
+  module Crm
+    # crm ships no layout, no JavaScript and no Tailwind build (ADR 0008): its screens render
+    # in the host's layout and the host's Tailwind compiles its classes
+    # (app/assets/tailwind/appwork_crm/engine.css, imported by appwork:crm:install).
+    class Engine < ::Rails::Engine
+      isolate_namespace Appwork::Crm
+      Partitia::Support.plugins << self
+
+      # Screens are Phlex classes under app/views/appwork/crm (Appwork::Crm::Views)
+      initializer "appwork_crm.views" do
+        Rails.autoloaders.main.push_dir(root.join("app/views/appwork/crm"), namespace: Appwork::Crm::Views)
+      end
+
+      # The navigation contract (ADR 0008 §4): "CRM" in the shell's main menu, for whoever is
+      # signed in; crm's own sections are tabs on its screens
+      initializer "appwork_crm.navigation" do
+        Partitia::Support.navigation.add(
+          :main, :crm,
+          context: %i[default tenant],
+          label: "appwork_crm.navigation.crm",
+          path: ->(view) { view.appwork_crm.root_path },
+          icon: "users",
+          order: 30,
+          visible_if: ->(view) { Appwork::Crm.owner_for(view).present? }
+        )
+      end
+    end
+  end
+end

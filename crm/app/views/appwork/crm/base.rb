@@ -1,0 +1,182 @@
+module Appwork
+  module Crm
+    module Views
+      # crm's screens: partitia-ui's View, crm's section tabs above the page header, and the
+      # field, detail and badge helpers the screens share
+      class Base < Partitia::Ui::View
+        include Phlex::Rails::Helpers::NumberToCurrency
+
+        STAGE_BADGES = { "qualification" => :sky, "proposal" => :indigo, "negotiation" => :amber, "won" => :success, "lost" => :destructive }.freeze
+        STATUS_BADGES = { "open" => :sky, "contacted" => :indigo, "qualified" => :success, "disqualified" => :gray, "converted" => :primary }.freeze
+
+        private
+
+        # Which tab is current (:dashboard, :leads, :contacts, :companies, :deals)
+        def section = nil
+
+        def crm_header(title, description: nil, &actions)
+          render SectionNav.new(current: section)
+          page_header(title, description: description, &actions)
+        end
+
+        def companies? = Appwork::Crm.companies?
+
+        def money(amount)
+          currency = Appwork::Crm.config.currency
+          number_to_currency(amount || 0, unit: currency == "USD" ? "$" : "#{currency} ", precision: 0)
+        end
+
+        def date(value) = value && I18n.l(value.to_date, format: :long)
+
+        def stage_label(stage) = t("appwork_crm.deals.stages.#{stage}")
+
+        def status_label(status) = t("appwork_crm.leads.statuses.#{status}")
+
+        def stage_badge(stage) = Badge(variant: STAGE_BADGES.fetch(stage.to_s, :outline), size: :sm) { stage_label(stage) }
+
+        def status_badge(status) = Badge(variant: STATUS_BADGES.fetch(status.to_s, :outline), size: :sm) { status_label(status) }
+
+        def muted(text = "—") = span(class: "text-muted-foreground") { text }
+
+        # A card of label/value rows; blank values show a dash
+        def details(rows)
+          Card do
+            CardContent(class: "pt-6") do
+              dl(class: "grid gap-x-6 gap-y-4 sm:grid-cols-2") do
+                rows.each do |label, value|
+                  div do
+                    dt(class: "text-xs font-medium uppercase tracking-wide text-muted-foreground") { label }
+                    dd(class: "mt-1 text-sm") { value.present? ? (value.is_a?(Proc) ? value.call : plain(value.to_s)) : muted }
+                  end
+                end
+              end
+            end
+          end
+        end
+
+        def search_form(action:, q:, placeholder:, **hidden)
+          form(action: action, method: "get", class: "flex items-center gap-2", role: "search") do
+            hidden.each { |name, value| input(type: "hidden", name: name, value: value) if value }
+            Input(type: :search, name: "q", value: q, placeholder: placeholder, class: "w-64")
+            Button(type: :submit, variant: :outline) { t("appwork_crm.search") }
+          end
+        end
+
+        # Filter pills (status or stage): `current` nil is the first, "all active" pill
+        def filter_pills(path_for, current:, options:, default_label:)
+          nav(class: "mb-4 flex flex-wrap gap-2", aria_label: t("appwork_crm.filter")) do
+            pill(path_for.call(nil), default_label, current.nil?)
+            options.each { |value, label| pill(path_for.call(value), label, current == value) }
+          end
+        end
+
+        def pill(href, label, active)
+          a(href: href, aria_current: (active ? "page" : nil),
+            class: [ "rounded-full border px-3 py-1 text-sm transition-colors",
+                     active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent" ]) { label }
+        end
+
+        def empty_row(cols, text)
+          TableRow { TableCell(colspan: cols, class: "py-10 text-center text-muted-foreground") { text } }
+        end
+
+        def delete_button(path, confirm:)
+          form_for_action(action: path, method: :delete, class: "inline", data: { turbo_confirm: confirm }) do
+            Button(type: :submit, variant: :ghost, class: "text-destructive") { t("appwork_crm.delete") }
+          end
+        end
+
+        # --- forms ----------------------------------------------------------------------
+
+        # The record's errors above the form (422)
+        def form_errors(record)
+          return if record.errors.empty?
+
+          Alert(variant: :destructive, class: "mb-6", id: "form_errors") do
+            AlertTitle { t("appwork_crm.form.errors", count: record.errors.count) }
+            AlertDescription do
+              ul(class: "list-disc pl-5") { record.errors.full_messages.each { |message| li { message } } }
+            end
+          end
+        end
+
+        def field(record, attr, label: nil, hint: nil, &control)
+          id = field_id(record, attr)
+          errors = record.errors[attr]
+          div(class: "space-y-2") do
+            label(for: id, class: "text-sm font-medium leading-none") { label || record.class.human_attribute_name(attr) }
+            control.call(id, field_name(record, attr), errors.any?)
+            p(class: "text-sm text-destructive") { errors.to_sentence.upcase_first } if errors.any?
+            p(class: "text-xs text-muted-foreground") { hint } if hint
+          end
+        end
+
+        def text_field(record, attr, type: :text, required: false, step: nil, **opts)
+          field(record, attr, **opts) do |id, name, invalid|
+            Input(type: type, id: id, name: name, value: input_value(record.public_send(attr)), required: required, step: step,
+                  autocomplete: "off", aria_invalid: (invalid ? "true" : nil), class: (invalid ? "border-destructive" : nil))
+          end
+        end
+
+        def text_area(record, attr, rows: 4, **opts)
+          field(record, attr, **opts) do |id, name, _invalid|
+            Textarea(id: id, name: name, rows: rows) { record.public_send(attr) }
+          end
+        end
+
+        # choices: [[value, label], ...]; blank: the empty option's label, or nil for none
+        def select_field(record, attr, choices, blank: nil, **opts)
+          current = record.public_send(attr).to_s
+          field(record, attr, **opts) do |id, name, _invalid|
+            full_width do
+              NativeSelect(id: id, name: name) do
+                option(value: "") { blank } if blank
+                choices.each { |value, text| option(value: value, selected: current == value.to_s) { text } }
+              end
+            end
+          end
+        end
+
+        # Who owns the record: only when the host offers more than the acting user
+        def owner_field(record, owners)
+          return if owners.size < 2
+
+          current = (record.owner || owners.first)&.to_gid&.to_s
+          div(class: "space-y-2") do
+            label(for: "owner_gid", class: "text-sm font-medium leading-none") { t("appwork_crm.form.owner") }
+            full_width do
+              NativeSelect(id: "owner_gid", name: "owner_gid") do
+                owners.each { |owner| option(value: owner.to_gid.to_s, selected: owner.to_gid.to_s == current) { Appwork::Crm.owner_label(owner) } }
+              end
+            end
+          end
+        end
+
+        # NativeSelect's wrapper is w-fit: stretch it to the field
+        def full_width(&) = div(class: "[&>div]:w-full", &)
+
+        def form_actions(cancel:)
+          div(class: "flex items-center gap-2 pt-2") do
+            Button(type: :submit) { t("appwork_crm.form.save") }
+            Link(href: cancel, variant: :ghost) { t("appwork_crm.form.cancel") }
+          end
+        end
+
+        # What an input shows: decimals in plain notation (not BigDecimal's 0.1e4), dates as ISO
+        def input_value(value)
+          case value
+          when BigDecimal then value.to_s("F").delete_suffix(".0")
+          when Date then value.iso8601
+          else value&.to_s
+          end
+        end
+
+        def param_key(record) = record.model_name.param_key
+
+        def field_id(record, attr) = "#{param_key(record)}_#{attr}"
+
+        def field_name(record, attr) = "#{param_key(record)}[#{attr}]"
+      end
+    end
+  end
+end

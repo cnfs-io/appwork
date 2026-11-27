@@ -1,0 +1,56 @@
+module Appwork
+  module Crm
+    class CompaniesController < ApplicationController
+      before_action :require_companies
+      before_action :set_company, except: %i[index new create]
+
+      def index
+        companies = Company.search(params[:q]).includes(:owner).by_name
+        render Views::Companies::Index.new(companies: companies.to_a, contact_counts: Contact.group(:company_id).count, q: params[:q])
+      end
+
+      def show
+        render Views::Companies::Show.new(company: @company, contacts: @company.contacts.by_name.to_a,
+                                          deals: @company.deals.recent.to_a, activities: @company.activities.includes(:author).to_a)
+      end
+
+      def new
+        render form(Company.new)
+      end
+
+      def create
+        @company = Company.new(company_params.merge(owner: chosen_owner(current_owner)))
+        return saved(@company, :created) if @company.save
+
+        render form(@company), status: :unprocessable_content
+      end
+
+      def edit
+        render form(@company)
+      end
+
+      def update
+        return saved(@company, :updated) if @company.update(company_params.merge(owner: chosen_owner(@company.owner)))
+
+        render form(@company), status: :unprocessable_content
+      end
+
+      def destroy
+        @company.destroy!
+        redirect_to companies_path, notice: t("appwork_crm.flash.deleted", name: @company.to_s), status: :see_other
+      end
+
+      private
+
+      def set_company
+        @company = Company.find(params[:id])
+      end
+
+      def company_params
+        params.expect(company: %i[name website industry phone address notes])
+      end
+
+      def form(company) = Views::Companies::Form.new(company: company, owners: owner_options)
+    end
+  end
+end

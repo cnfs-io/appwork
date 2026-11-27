@@ -1,0 +1,60 @@
+require "rails_helper"
+
+RSpec.describe Appwork::Crm::ConvertLead do
+  let(:owner) { create(:person) }
+  let(:lead) { create(:appwork_crm_lead, first_name: "Ellen", last_name: "Ripley", email: "ellen@wy.example", company_name: "Weyland-Yutani", owner: owner) }
+
+  it "makes a contact at the lead's company, a deal, and marks the lead converted" do
+    result = described_class.call(lead: lead, deal: { name: "Terraforming", amount: "50000" })
+
+    expect(result).to be_success
+    expect(result.contact).to have_attributes(name: "Ellen Ripley", email: "ellen@wy.example", owner: owner)
+    expect(result.company.name).to eq("Weyland-Yutani")
+    expect(result.contact.company).to eq(result.company)
+    expect(result.deal).to have_attributes(name: "Terraforming", amount: 50_000, contact: result.contact, company: result.company)
+    expect(lead.reload).to have_attributes(status: "converted", contact: result.contact, deal: result.deal)
+    expect(lead.converted_at).to be_present
+  end
+
+  it "joins an existing company by name, whatever its case" do
+    acme = create(:appwork_crm_company, name: "Weyland-Yutani")
+    lead.update!(company_name: "  weyland-yutani ")
+
+    expect(described_class.call(lead: lead).contact.company).to eq(acme)
+    expect(Appwork::Crm::Company.count).to eq(1)
+  end
+
+  it "opens no deal without a deal name" do
+    result = described_class.call(lead: lead, deal: { name: "", amount: "10" })
+
+    expect(result.deal).to be_nil
+    expect(Appwork::Crm::Deal.count).to eq(0)
+  end
+
+  it "makes no company in individual mode" do
+    with_mode("individual") do
+      result = described_class.call(lead: lead)
+
+      expect(result.contact.company).to be_nil
+      expect(Appwork::Crm::Company.count).to eq(0)
+    end
+  end
+
+  it "refuses a lead already converted or disqualified, changing nothing" do
+    lead.update!(status: :disqualified)
+
+    result = described_class.call(lead: lead)
+
+    expect(result).not_to be_success
+    expect(Appwork::Crm::Contact.count).to eq(0)
+  end
+
+  it "rolls everything back when the deal is invalid" do
+    result = described_class.call(lead: lead, deal: { name: "Bad", amount: "-5" })
+
+    expect(result.error).to match(/Amount/)
+    expect(Appwork::Crm::Contact.count).to eq(0)
+    expect(Appwork::Crm::Company.count).to eq(0)
+    expect(lead.reload).to be_open
+  end
+end

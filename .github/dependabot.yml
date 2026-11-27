@@ -4,6 +4,7 @@ updates:
   directories:
     - "/chatter"
     - "/chorus"
+    - "/crm"
     - "/gtd"
     - "/manager"
     - "/okf"

@@ -1,6 +1,6 @@
 # AGENTS.md — appwork
 
-Rails engines for functionality only some CNFS apps need: chatter, chorus, gtd, manager, okf.
+Rails engines for functionality only some CNFS apps need: chatter, chorus, crm, gtd, manager, okf.
 One gem per directory (`<dir>/appwork-<dir>.gemspec`, module `Appwork::<Name>`), built on
 partitia's engines (`partitia-support` everywhere) and held to partitia's engine contract.
 

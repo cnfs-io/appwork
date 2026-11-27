@@ -72,6 +72,28 @@
 - The URN partition is `Partitia::Support::UrnConfig` (ADR 0007); no appwork gem mints URNs
   yet.
 
+## CRM spike (2026-11-27)
+
+- [x] `appwork-crm`: Lead, Contact, Company, Deal, Activity (`appwork_crm_*`); `ConvertLead`
+      (service), `Dashboard` (query); Phlex screens on partitia-ui for every resource (index,
+      show, new/edit), section tabs under one "CRM" item in support's `:main` registry;
+      `appwork:crm:install`; the dummy is a host with seeds and the fake switcher. 45
+      examples, RuboCop clean, `cnfs engine check` passes, in the CI matrix
+- [x] `Appwork::Crm::Config.mode`: `company` (B2B) or `individual` (B2C, no Companies
+      screens or fields); same tables in both
+- [ ] Single-tenant only for now (`partitia.tenancy = "single"`); revisit for multi
+- [ ] Later: events (`deal.won` for books; blocked on the `component_tag` item above),
+      URNs, custom fields, a pipeline board (gtd's Kanban gap), configurable stages, a
+      testbed recipe
+
+**What an agent needs to know (crm):**
+- Phlex dasherizes symbol attribute values: `data: { crm_stat: :open_deals }` renders
+  `open-deals`; pass strings.
+- RubyUI's `NativeSelect` wraps the select in a `w-fit` div; crm's `full_width` stretches it.
+- Inputs get `input_value`: a BigDecimal's `to_s` is `0.1e4`, and Phlex refuses a Float.
+- The dummy's `DUMMY_USER=Ada` (development only) signs in without the switcher, for
+  headless screenshots and curl.
+
 ## Later: feature flags
 
 - [ ] appwork engines gate their features through partitia-support's seam
