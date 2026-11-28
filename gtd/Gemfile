@@ -22,8 +22,16 @@ end
 
 group :development do
   gem "ruby-lsp-rspec", require: false
-  gem "ruby-lsp-rails", require: false
 end
+# spec/dummy is a host app, with the front end a Rails 8.1 app has (gtd's gemspec forces
+# none of these)
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+gem "tailwindcss-rails"
+
+gem "amazing_print"
+gem "pry-rails"
 
 # Partitia's engines, by gem name from gem-local's links (gem-local list); appwork's own
 # gems from their sibling dirs
@@ -31,4 +39,3 @@ partitia_gems = ENV.fetch("RUBY_LOCAL_GEMS_HOME") { File.join(ENV.fetch("XDG_DAT
 gem "partitia-support", path: "#{partitia_gems}/partitia-support"
 gem "partitia-dev", path: "#{partitia_gems}/partitia-dev"
 gem "partitia-ui", path: "#{partitia_gems}/partitia-ui"
-gem "appwork-okf", path: "../okf"

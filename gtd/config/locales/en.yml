@@ -1,0 +1,163 @@
+en:
+  activerecord:
+    attributes:
+      appwork/gtd/action:
+        context: "Context"
+        project: "Project"
+        waiting_for: "Waiting for"
+        start_on: "Start on"
+        due_on: "Due on"
+        completed_at: "Done on"
+  appwork_gtd:
+    navigation:
+      gtd: "GTD"
+    sections:
+      inbox: "Inbox"
+      next: "Next"
+      waiting: "Waiting"
+      someday: "Someday"
+      projects: "Projects"
+      review: "Review"
+      done: "Done"
+    owners:
+      missing:
+        title: "Sign in to see your lists"
+        description: "Your inbox, next actions and projects are yours alone; sign in to see them."
+        sign_in: "Sign in"
+    filter: "Filter"
+    edit: "Edit"
+    delete: "Delete"
+    confirm_delete: "Delete “%{title}”?"
+    form:
+      save: "Save"
+      cancel: "Cancel"
+      errors:
+        one: "1 thing to fix"
+        other: "%{count} things to fix"
+    flash:
+      captured: "Captured “%{title}”."
+      saved: "Saved “%{title}”."
+      added: "Added %{title}."
+      deleted: "Deleted “%{title}”."
+      completed: "Done: “%{title}”."
+      reopened: "Back on the list: “%{title}”."
+      reviewed: "Review done. See you next week."
+      clarified:
+        next: "On your next actions."
+        waiting: "On your waiting-for list."
+        someday: "Parked for someday."
+        done: "Done in two minutes."
+        project: "Now a project: give it a next action."
+        trash: "Trashed."
+    inbox:
+      title: "Inbox"
+      description: "Capture everything; clarify each item until it is empty."
+      placeholder: "What has your attention?"
+      capture: "Capture"
+      clarify: "Clarify"
+      empty: "Inbox zero."
+    clarify:
+      question: "What is it, and what is the next step?"
+      unknown: "Choose what this item is."
+      waiting_for: "Say who you are waiting for."
+      other: "Or"
+      done: "Done (under 2 minutes)"
+      project: "It's a project"
+      someday: "Someday / maybe"
+      trash: "Trash"
+      next:
+        title: "A next action"
+        description: "The next physical, visible step. Where can you do it?"
+        submit: "Make it a next action"
+      waiting:
+        title: "Someone else's"
+        description: "Delegated, or waiting on someone."
+        placeholder: "Who?"
+        submit: "Waiting for"
+    actions:
+      edit: "Edit “%{title}”"
+      complete: "Complete"
+      reopen: "Reopen"
+      due: "due %{date}"
+      starts: "from %{date}"
+      waiting_on: "waiting on %{who}"
+      statuses:
+        inbox: "Inbox"
+        next: "Next"
+        waiting: "Waiting for"
+        someday: "Someday"
+        done: "Done"
+    next:
+      title: "Next actions"
+      description: "What you can do now, by context."
+      deferred:
+        one: "1 more starts later."
+        other: "%{count} more start later."
+      all: "All"
+      no_context: "Anywhere"
+      empty: "No next actions. Clarify your inbox, or give a project its next step."
+    waiting:
+      title: "Waiting for"
+      description: "What others owe you, the longest waiting first."
+      empty: "Waiting on no one."
+    someday:
+      title: "Someday / maybe"
+      description: "Parked until a review brings it back."
+      empty: "Nothing parked."
+      no_projects: "No someday projects."
+    done:
+      title: "Done"
+      description: "The latest done, newest first."
+      empty: "Nothing done yet."
+    projects:
+      title: "Projects"
+      description: "Outcomes that take more than one step."
+      new: "New project"
+      edit: "Edit %{title}"
+      outcome: "Outcome (what does done look like?)"
+      empty: "No projects here."
+      no_actions: "No actions yet."
+      stalled: "Stalled"
+      stalled_hint: "This project has no next action. Add one below."
+      add_action: "Add"
+      action_placeholder: "The next action for this project"
+      confirm_delete: "Delete %{title} and its actions?"
+      next_count:
+        one: "1 next action"
+        other: "%{count} next actions"
+      statuses:
+        active: "Active"
+        someday: "Someday"
+        done: "Done"
+        dropped: "Dropped"
+    contexts:
+      title: "Contexts"
+      description: "Where, or with what, you can do an action. Order them as you like."
+      manage: "Contexts"
+      placeholder: "@home, @computer, @calls…"
+      add: "Add"
+      empty: "No contexts yet."
+      confirm_delete: "Delete %{title}? Its actions keep going, with no context."
+      open_actions:
+        one: "1 open"
+        other: "%{count} open"
+    review:
+      title: "Weekly review"
+      last: "Last done on %{date}."
+      never: "Not done yet."
+      due: "Your weekly review is due."
+      clear: "All clear."
+      notes: "Notes (optional)"
+      complete: "Mark the review done"
+      steps:
+        inbox:
+          title: "Get clear: empty the inbox"
+        stalled:
+          title: "Projects with no next action"
+        waiting:
+          title: "Waiting for a while"
+        due:
+          title: "Due this week"
+        someday:
+          title: "Someday / maybe"
+          hint: "Anything to bring back, or drop?"

@@ -1,12 +1,16 @@
 module Appwork
   module Gtd
-    # A GTD context (@home / @work / @calls) — a small grouping label. Not
-    # concept-owning and not a placement subject: the context board is a pure view
-    # (ADR 0005), so a Context only names a bucket that actions are grouped into.
+    # Where or with what an action can be done: @home, @computer, @calls, @errands
     class Context < ApplicationRecord
-      self.table_name = "appwork_gtd_contexts"
+      include Owned
 
-      has_many :actions, class_name: "Appwork::Gtd::Action", dependent: :nullify
+      has_many :actions, dependent: :nullify
+
+      validates :name, presence: true, uniqueness: { scope: %i[owner_type owner_id], case_sensitive: false }
+
+      scope :ordered, -> { order(:position, :name) }
+
+      def to_s = name
     end
   end
 end

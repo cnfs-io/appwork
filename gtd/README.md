@@ -1,42 +1,53 @@
-# Gtd (appwork-gtd)
+# appwork-gtd
 
-`Appwork::Gtd` is Getting Things Done on appwork's layers: `Action`, `Project` and
-`Context` (tables `appwork_gtd_*`). An `Action` owns an OKF concept (its content lives on
-disk, through `appwork-okf`), carries a workflow `status`, and is meant to appear on
-partitia-ui boards as a placement subject (ADR 0005), where a move between workflow
-columns asserts a status change (ADR 0006).
+Getting Things Done as an engine: capture into the inbox, clarify each item, next actions by
+context, waiting for, someday/maybe, projects that need a next action, and the weekly review.
+Database-backed; every record belongs to its owner and each owner sees only their own. Phlex
+screens on partitia-ui, in the host's layout (ADR 0008). A spike: the MyGTD app comes later.
 
-**Status: the board half does not work.** It needs partitia-ui's
-`Board`/`Column`/`Placement` and Kanban components, which partitia-ui does not have; the
-specs that need them are skipped with that reason (see the repo `ROADMAP.md`). The OKF
-content half works.
+The earlier OKF- and board-based spike is kept, unbuilt, in `../gtd.orig` for reference.
 
-## Installation
+## Install
 
 ```ruby
-# Gemfile: appwork's and partitia's gems by name, from gem-local's links (gem-local list)
-local_gems = ENV.fetch("RUBY_LOCAL_GEMS_HOME") { File.join(ENV.fetch("XDG_DATA_HOME") { File.join(Dir.home, ".local/share") }, "gems") }
-gem "partitia-support", path: "#{local_gems}/partitia-support"
-gem "partitia-ui", path: "#{local_gems}/partitia-ui"
-gem "appwork-okf", path: "#{local_gems}/appwork-okf"
-gem "appwork-gtd", path: "#{local_gems}/appwork-gtd"
+gem "appwork-gtd"
 ```
 
-```bash
-bin/rails generate partitia:support:install   # database.yml reads the engines' migrations
-bin/rails generate appwork:okf:install
-bin/rails generate appwork:gtd:install        # checks the wiring, prints what is left; re-runnable
+```sh
+bin/rails generate appwork:gtd:install   # mount /gtd, seams initializer, RubyUI components, Tailwind sources
 bin/rails db:migrate
 ```
 
+## Settings and seams
+
+`Appwork::Gtd::Config` (`config/appwork_gtd.yml`, credentials `appwork_gtd`, `APPWORK_GTD_*`):
+`review_interval_days` (7: when the review is due), `waiting_stale_days` (7: when a
+waiting-for is flagged).
+
+Set these hooks in `config/initializers/appwork_gtd.rb`. gtd never names a host model.
+
+- `Appwork::Gtd.current_owner`: callable `(controller)`, whose GTD it is. Default: `current_user`.
+- `Appwork::Gtd.sign_in_path`: callable `(controller)`, the link shown to a signed-out visitor.
+- `Appwork::Gtd.parent_controller`: default `"::ApplicationController"`.
+
+## Domain
+
+| model   | |
+|---------|--|
+| Action  | status inbox → (clarified) next / waiting / someday → done; optional context, project, `start_on` (hidden until then), `due_on`, `waiting_for` |
+| Project | active / someday / done / dropped; *stalled* when active with no next action to do now |
+| Context | the owner's, ordered (`position`) |
+| Review  | one row per weekly review done |
+
+`Clarify` (service) takes an inbox item to its outcome: next, waiting, someday, done, project
+(the item becomes a project), or trash. `NextActions` and `WeeklyReview` (queries) feed those
+screens.
+
+An Action's form posts as `gtd_action[...]`: `params[:action]` is Rails' own.
+
 ## Development
 
-```bash
-bundle exec rspec     # 8 board examples pending until partitia-ui has boards
-bin/rubocop
+```sh
+bundle exec rspec && bin/rubocop
+cd spec/dummy && bin/rails db:prepare && bin/dev    # seeded; the switcher at the top picks who you are
 ```
-
-## License
-
-The gem is available as open source under the terms of the
-[MIT License](https://opensource.org/licenses/MIT).

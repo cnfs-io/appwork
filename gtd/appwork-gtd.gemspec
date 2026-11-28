@@ -6,8 +6,9 @@ Gem::Specification.new do |spec|
   spec.authors     = [ "Robert Roach" ]
   spec.email       = [ "rjayroach@gmail.com" ]
   spec.homepage    = "TODO"
-  spec.summary     = "TODO: Summary of Appwork::Gtd."
-  spec.description = "TODO: Description of Appwork::Gtd."
+  spec.summary     = "Getting Things Done: capture, clarify, next actions by context, projects, weekly review."
+  spec.description = "appwork's GTD engine: database-backed actions, projects and contexts per owner, " \
+                     "Phlex screens on partitia-ui (ADR 0008), the host's users through seams."
   spec.license     = "MIT"
   spec.required_ruby_version = ">= 3.2"
 
@@ -23,26 +24,19 @@ Gem::Specification.new do |spec|
   # `cnfs engine list`: what this engine needs (gem names), the apps it fits (single, multi,
   # any), where its tables go in a multi-tenant app, what it provides (tags), which installers
   # run before its own, and a note. Lists are space-separated; a missing key is none.
-  spec.metadata["partitia.requires"] = "partitia-support appwork-okf partitia-ui"
-  spec.metadata["partitia.tenancy"] = "any"
+  spec.metadata["partitia.requires"] = "partitia-support partitia-ui"
+  spec.metadata["partitia.tenancy"] = "single"
   spec.metadata["partitia.tables"] = "tenant"
-  spec.metadata["partitia.provides"] = "gtd actions projects contexts"
-  spec.metadata["partitia.notes"] = "Boards need Board/Column/Placement and Kanban components nobody has built yet (appwork ROADMAP); actions, projects and contexts install and work without them"
+  spec.metadata["partitia.provides"] = "gtd actions projects contexts review"
+  spec.metadata["partitia.notes"] = "Each owner has their own GTD; the host wires who that is (Appwork::Gtd.current_owner, default current_user)"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
   end
 
   spec.add_dependency "rails", ">= 8.1.3"
-
+  # The plugin registry (migrations, Tailwind sources), the navigation contract and the config base.
   spec.add_dependency "partitia-support"
-  # The ADR 0005 composition root depends on BOTH flanking layers — storage
-  # (appwork-okf: Concept + disk write path) and presentation (partitia-ui: Board /
-  # Column / Placement + Kanban components). Appwork::Gtd::Action is the ONLY place
-  # they meet; the two gems never reference each other. The UI stack (turbo,
-  # stimulus, importmap, tailwindcss, phlex) arrives transitively through
-  # partitia-ui. NOTE: partitia-ui has no Board/Column/Placement or Kanban
-  # components today (see ROADMAP.md), so the board half of gtd does not load.
-  spec.add_dependency "appwork-okf"
+  # The screens' bases (Partitia::Ui::View, ::Component), Phlex and RubyUI (ADR 0008 §3).
   spec.add_dependency "partitia-ui"
 end

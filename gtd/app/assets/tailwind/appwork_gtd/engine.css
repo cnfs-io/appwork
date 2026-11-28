@@ -1,0 +1,11 @@
+/*
+ * gtd's classes, for the host's Tailwind build (ADR 0008 §5). tailwindcss-rails (4.x, its
+ * engines support) writes app/assets/builds/tailwind/appwork_gtd.css in the host, importing
+ * this file by its absolute path, on every tailwindcss:build and :watch; appwork:gtd:install
+ * adds `@import "../builds/tailwind/appwork_gtd";` to the host's
+ * app/assets/tailwind/application.css. Paths here are relative to this file.
+ *
+ * No colours or tokens here: the host defines them (partitia-ui's token block).
+ */
+@source "../../../components/appwork/gtd";
+@source "../../../views/appwork/gtd";

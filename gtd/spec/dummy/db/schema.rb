@@ -10,75 +10,68 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_16_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_000004) do
   create_table "appwork_gtd_actions", force: :cascade do |t|
-    t.integer "context_id"
-    t.datetime "created_at", null: false
+    t.string "title", null: false
+    t.text "notes"
+    t.integer "status", default: 0, null: false
     t.integer "project_id"
-    t.string "status"
+    t.integer "context_id"
+    t.string "waiting_for"
+    t.datetime "waiting_since"
+    t.date "start_on"
+    t.date "due_on"
+    t.datetime "completed_at"
+    t.string "owner_type", null: false
+    t.integer "owner_id", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["context_id"], name: "index_appwork_gtd_actions_on_context_id"
+    t.index ["owner_type", "owner_id", "status"], name: "idx_on_owner_type_owner_id_status_6f3a2dc937"
+    t.index ["owner_type", "owner_id"], name: "index_appwork_gtd_actions_on_owner"
     t.index ["project_id"], name: "index_appwork_gtd_actions_on_project_id"
   end
 
   create_table "appwork_gtd_contexts", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.string "owner_type", null: false
+    t.integer "owner_id", null: false
     t.datetime "created_at", null: false
-    t.string "name"
     t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id", "name"], name: "index_appwork_gtd_contexts_on_owner_and_name", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_appwork_gtd_contexts_on_owner"
   end
 
   create_table "appwork_gtd_projects", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "outcome"
+    t.integer "status", default: 0, null: false
+    t.datetime "completed_at"
+    t.string "owner_type", null: false
+    t.integer "owner_id", null: false
     t.datetime "created_at", null: false
-    t.string "name"
     t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id", "status"], name: "idx_on_owner_type_owner_id_status_bd2d8956e8"
+    t.index ["owner_type", "owner_id"], name: "index_appwork_gtd_projects_on_owner"
   end
 
-  create_table "appwork_okf_bundles", force: :cascade do |t|
+  create_table "appwork_gtd_reviews", force: :cascade do |t|
+    t.text "notes"
+    t.datetime "completed_at", null: false
+    t.string "owner_type", null: false
+    t.integer "owner_id", null: false
     t.datetime "created_at", null: false
-    t.integer "dev"
-    t.integer "ino"
-    t.integer "owner_id"
-    t.string "owner_type"
-    t.string "path", null: false
     t.datetime "updated_at", null: false
-    t.index ["owner_type", "owner_id"], name: "index_appwork_okf_bundles_on_owner"
+    t.index ["owner_type", "owner_id"], name: "index_appwork_gtd_reviews_on_owner"
   end
 
-  create_table "appwork_okf_concepts", force: :cascade do |t|
-    t.integer "bundle_id", null: false
-    t.string "content_hash"
+  create_table "people", force: :cascade do |t|
+    t.string "name", null: false
     t.datetime "created_at", null: false
-    t.text "custom_frontmatter"
-    t.string "description"
-    t.integer "ino"
-    t.integer "owner_id"
-    t.string "owner_type"
-    t.string "path", null: false
-    t.string "resource"
-    t.json "tags", default: []
-    t.datetime "timestamp"
-    t.string "title"
-    t.string "type"
     t.datetime "updated_at", null: false
-    t.index ["bundle_id", "path"], name: "index_appwork_okf_concepts_on_bundle_id_and_path", unique: true
-    t.index ["bundle_id"], name: "index_appwork_okf_concepts_on_bundle_id"
-    t.index ["owner_type", "owner_id"], name: "index_appwork_okf_concepts_on_owner"
-  end
-
-  create_table "appwork_okf_view_ports", force: :cascade do |t|
-    t.integer "bundle_id", null: false
-    t.datetime "created_at", null: false
-    t.integer "ino"
-    t.integer "owner_id"
-    t.string "owner_type"
-    t.string "path", default: "", null: false
-    t.datetime "updated_at", null: false
-    t.index ["bundle_id"], name: "index_appwork_okf_view_ports_on_bundle_id"
-    t.index ["owner_type", "owner_id"], name: "index_appwork_okf_view_ports_on_owner"
   end
 
   add_foreign_key "appwork_gtd_actions", "appwork_gtd_contexts", column: "context_id"
   add_foreign_key "appwork_gtd_actions", "appwork_gtd_projects", column: "project_id"
-  add_foreign_key "appwork_okf_concepts", "appwork_okf_bundles", column: "bundle_id"
-  add_foreign_key "appwork_okf_view_ports", "appwork_okf_bundles", column: "bundle_id"
 end

@@ -1,19 +1,24 @@
 module Appwork
   module Gtd
-    # A GTD project groups actions and owns its own content (title/notes) on disk
-    # via an OKF concept — a lighter consumer than Action (no placement/assertion
-    # hats; the project board reads its title, it is not a placement subject itself).
+    # A desired outcome that takes more than one action. An active project with no next
+    # action is stalled: the weekly review surfaces it.
     class Project < ApplicationRecord
-      self.table_name = "appwork_gtd_projects"
-      include Appwork::Okf::Consumer
+      include Owned
 
-      has_many :actions, class_name: "Appwork::Gtd::Action", dependent: :nullify
+      enum :status, { active: 0, someday: 1, done: 2, dropped: 3 }, validate: true
 
-      has_one_okf :concept
+      has_many :actions, dependent: :destroy
 
-      delegate :title, to: :concept, allow_nil: true
+      validates :name, presence: true
 
-      def body = concept&.content
+      before_save { self.completed_at = done? ? (completed_at || Time.current) : nil if will_save_change_to_status? }
+
+      scope :ordered, -> { order(:name) }
+      scope :stalled, -> { active.where.not(id: Action.next_up.where.not(project_id: nil).select(:project_id)) }
+
+      def stalled? = active? && actions.next_up.none?
+
+      def to_s = name
     end
   end
 end

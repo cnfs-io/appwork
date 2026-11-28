@@ -1,0 +1,80 @@
+module Appwork
+  module Gtd
+    # Clarifies an inbox item, the GTD way: what is it, and what is the next step?
+    #
+    #   next     — an action to do (context, project, start and due days optional)
+    #   waiting  — someone else's to do (waiting_for: who)
+    #   someday  — maybe later
+    #   done     — took less than two minutes: done now
+    #   project  — more than one step: becomes a project (the item's title its name, its
+    #              notes the outcome); the item itself is gone
+    #   trash    — not actionable: deleted
+    #
+    #   result = Clarify.call(action:, as: "next", context_id: 3)
+    #   result.success? # => true; result.record is the action, or the project
+    class Clarify
+      OUTCOMES = %w[next waiting someday done project trash].freeze
+      ATTRIBUTES = %i[context_id project_id waiting_for start_on due_on].freeze
+      # What each outcome keeps of the attributes given
+      KEEPS = {
+        "next" => ATTRIBUTES,
+        "waiting" => %i[waiting_for project_id context_id due_on],
+        "someday" => %i[project_id context_id],
+        "done" => %i[project_id context_id]
+      }.freeze
+
+      Result = Data.define(:record, :error) do
+        def success? = error.nil?
+      end
+
+      def self.call(...) = new(...).call
+
+      def initialize(action:, as:, **attributes)
+        @action = action
+        @as = as.to_s
+        @attributes = attributes.slice(*ATTRIBUTES).transform_values(&:presence)
+      end
+
+      def call
+        return failure(I18n.t("appwork_gtd.clarify.unknown")) unless OUTCOMES.include?(@as)
+
+        case @as
+        when "project" then to_project
+        when "trash" then trash
+        else to_status
+        end
+      end
+
+      private
+
+      def failure(error) = Result.new(record: @action, error: error)
+
+      def to_status
+        attributes = @attributes.slice(*KEEPS.fetch(@as))
+        return failure(I18n.t("appwork_gtd.clarify.waiting_for")) if @as == "waiting" && attributes[:waiting_for].blank?
+
+        if @action.update(attributes.merge(status: @as))
+          Result.new(record: @action, error: nil)
+        else
+          failure(@action.errors.full_messages.to_sentence)
+        end
+      end
+
+      def to_project
+        project = nil
+        ActiveRecord::Base.transaction do
+          project = Project.create!(name: @action.title, outcome: @action.notes, owner: @action.owner)
+          @action.destroy!
+        end
+        Result.new(record: project, error: nil)
+      rescue ActiveRecord::RecordInvalid => e
+        failure(e.record.errors.full_messages.to_sentence)
+      end
+
+      def trash
+        @action.destroy!
+        Result.new(record: nil, error: nil)
+      end
+    end
+  end
+end

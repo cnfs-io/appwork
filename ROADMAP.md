@@ -32,12 +32,9 @@
 
 ## What is left, per gem
 
-- [ ] **gtd:** the board half needs partitia-ui's `Board`/`Column`/`Placement`, the Kanban
-      components and the reposition endpoint, which partitia-ui does not have (it never
-      did in this repo either). 8 examples are skipped with that reason; the dummy's
-      `BoardsController`, views and seeds still reference them, and its Tailwind entry
-      imports a partitia-ui `tokens.css` that does not exist. Decide whether boards belong
-      in partitia-ui (D9) or here
+- [x] **gtd:** rebuilt fresh (2026-11-28), database-backed, no OKF and no boards; the old
+      spike is kept unbuilt in `gtd.orig/` (its gemspec renamed `.orig` so gem-local and
+      `cnfs engine check` skip it). Below, "GTD spike"
 - [ ] **events:** `Partitia::Support.component_tag` tags by the first namespace segment, so
       every appwork event is `partitia_appwork.<class>.<verb>` (okf's `sync.run` and chorus'
       `source.fetch` share one component). `appwork_<name>.*` needs support to treat
@@ -102,6 +99,24 @@
   `data-crm-stage` use the stage's id. Specs start with the default pipeline
   (`spec/support/stages.rb`; `stage(:won)` finds one by name).
 - Badge colour: won/lost by kind, open stages cycle `OPEN_STAGE_BADGES` by position (Base).
+
+## GTD spike (2026-11-28)
+
+- [x] `appwork-gtd`, fresh: Action (inbox → next / waiting / someday → done; context,
+      project, start and due days, waiting for), Project (active / someday / done / dropped;
+      stalled), Context, Review (`appwork_gtd_*`), each owned (`current_owner` seam) and read
+      only by its owner; `Clarify` (service), `NextActions` and `WeeklyReview` (queries);
+      Phlex screens: Inbox (capture, clarify), Next (by context), Waiting, Someday, Projects,
+      Review, Done, Contexts; "GTD" in support's `:main` registry. 46 examples, RuboCop clean
+- [ ] The MyGTD app (single user, container, desktop and mobile) around it
+- [ ] Later: boards (the Kanban gap), recurring actions, areas of focus, a testbed recipe
+
+**What an agent needs to know (gtd):**
+- `params[:action]` is Rails' (the controller action): an Action's form posts as
+  `gtd_action[...]` (`ActionsController::PARAM_KEY`, `Views::Base#param_key`).
+- Don't name a view helper after an HTML element: Phlex's `section` is the element (the
+  current tab is `current_tab`).
+- Action's enum has `scopes: false` (`next` is a keyword); use `in_status(:next)` or `next_up`.
 
 ## Later: feature flags
 
