@@ -7,6 +7,10 @@ Appwork::Crm::Engine.routes.draw do
   resources :deals do
     patch :stage, on: :member
   end
+  # The pipeline's stages (the "Pipeline" tab)
+  resources :stages, path: "pipeline", only: [ :index, :create, :update, :destroy ] do
+    patch :move, on: :member
+  end
   resources :activities, only: [ :create, :destroy ]
 
   root to: "dashboard#show"

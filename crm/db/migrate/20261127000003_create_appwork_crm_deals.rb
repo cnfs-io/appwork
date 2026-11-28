@@ -3,7 +3,7 @@ class CreateAppworkCrmDeals < ActiveRecord::Migration[8.1]
     create_table :appwork_crm_deals do |t|
       t.string :name, null: false
       t.decimal :amount, precision: 12, scale: 2, null: false, default: 0
-      t.integer :stage, null: false, default: 0
+      t.references :stage, null: false, foreign_key: { to_table: :appwork_crm_stages }
       t.date :expected_close_on
       t.datetime :closed_at
       t.text :notes
@@ -13,7 +13,5 @@ class CreateAppworkCrmDeals < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-
-    add_index :appwork_crm_deals, :stage
   end
 end

@@ -6,12 +6,14 @@ module Appwork
       class Base < Partitia::Ui::View
         include Phlex::Rails::Helpers::NumberToCurrency
 
-        STAGE_BADGES = { "qualification" => :sky, "proposal" => :indigo, "negotiation" => :amber, "won" => :success, "lost" => :destructive }.freeze
+        # Stages are data: won and lost by kind; open stages cycle through these by position
+        OPEN_STAGE_BADGES = %i[sky indigo amber violet teal fuchsia].freeze
+        CLOSING_STAGE_BADGES = { "won" => :success, "lost" => :destructive }.freeze
         STATUS_BADGES = { "open" => :sky, "contacted" => :indigo, "qualified" => :success, "disqualified" => :gray, "converted" => :primary }.freeze
 
         private
 
-        # Which tab is current (:dashboard, :leads, :contacts, :companies, :deals)
+        # Which tab is current (:dashboard, :leads, :contacts, :companies, :deals, :stages)
         def section = nil
 
         def crm_header(title, description: nil, &actions)
@@ -28,11 +30,17 @@ module Appwork
 
         def date(value) = value && I18n.l(value.to_date, format: :long)
 
-        def stage_label(stage) = t("appwork_crm.deals.stages.#{stage}")
+        def kind_label(kind) = t("appwork_crm.stages.kinds.#{kind}")
 
         def status_label(status) = t("appwork_crm.leads.statuses.#{status}")
 
-        def stage_badge(stage) = Badge(variant: STAGE_BADGES.fetch(stage.to_s, :outline), size: :sm) { stage_label(stage) }
+        def stage_badge(stage) = Badge(variant: stage_variant(stage), size: :sm) { stage.name }
+
+        def stage_variant(stage)
+          return CLOSING_STAGE_BADGES.fetch(stage.kind, :outline) if stage.closing?
+
+          OPEN_STAGE_BADGES[(stage.position - 1) % OPEN_STAGE_BADGES.size]
+        end
 
         def status_badge(status) = Badge(variant: STATUS_BADGES.fetch(status.to_s, :outline), size: :sm) { status_label(status) }
 

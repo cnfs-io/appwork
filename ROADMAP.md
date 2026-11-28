@@ -81,10 +81,15 @@
       examples, RuboCop clean, `cnfs engine check` passes, in the CI matrix
 - [x] `Appwork::Crm::Config.mode`: `company` (B2B) or `individual` (B2C, no Companies
       screens or fields); same tables in both
+- [x] Configurable stages (2026-11-28): `Stage` (`appwork_crm_stages`: name, position, kind
+      open/won/lost) replaces Deal's fixed enum; `Deal belongs_to :stage`, `closed_at` and
+      `open`/`closed`/`won`/`lost` by kind. "Pipeline" tab: add, rename, change kind, move
+      up/down, delete (refused while a deal is at it; an open and a won stage always kept).
+      `Stage.seed_defaults!` / `appwork:crm:seed_stages` (the installer prints it). Deal show:
+      stages and parties in the right-hand column
 - [ ] Single-tenant only for now (`partitia.tenancy = "single"`); revisit for multi
 - [ ] Later: events (`deal.won` for books; blocked on the `component_tag` item above),
-      URNs, custom fields, a pipeline board (gtd's Kanban gap), configurable stages, a
-      testbed recipe
+      URNs, custom fields, a pipeline board (gtd's Kanban gap), a testbed recipe
 
 **What an agent needs to know (crm):**
 - Phlex dasherizes symbol attribute values: `data: { crm_stat: :open_deals }` renders
@@ -93,6 +98,10 @@
 - Inputs get `input_value`: a BigDecimal's `to_s` is `0.1e4`, and Phlex refuses a Float.
 - The dummy's `DUMMY_USER=Ada` (development only) signs in without the switcher, for
   headless screenshots and curl.
+- Stage names are data: no i18n for them (only `appwork_crm.stages.kinds.*`); filters and
+  `data-crm-stage` use the stage's id. Specs start with the default pipeline
+  (`spec/support/stages.rb`; `stage(:won)` finds one by name).
+- Badge colour: won/lost by kind, open stages cycle `OPEN_STAGE_BADGES` by position (Base).
 
 ## Later: feature flags
 

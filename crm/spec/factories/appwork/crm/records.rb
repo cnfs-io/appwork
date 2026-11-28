@@ -13,6 +13,13 @@ FactoryBot.define do
     last_name { "Jones" }
   end
 
+  # Specs start with the default pipeline (spec/support/stages.rb); a deal without a stage
+  # gets its first open one
+  factory :appwork_crm_stage, class: "Appwork::Crm::Stage" do
+    sequence(:name) { |n| "Stage #{n}" }
+    kind { :open }
+  end
+
   factory :appwork_crm_deal, class: "Appwork::Crm::Deal" do
     sequence(:name) { |n| "Deal #{n}" }
     amount { 1000 }

@@ -6,8 +6,8 @@ require "appwork/crm/engine"
 
 module Appwork
   # A light CRM: leads qualified and converted into contacts (and their companies) and deals,
-  # deals moved through a fixed set of stages, and the activity (notes, calls, emails,
-  # meetings) on any of them. Company-based or individual-based (Appwork::Crm::Config.mode).
+  # deals moved through the app's pipeline of stages (Stage), and the activity (notes, calls,
+  # emails, meetings) on any of them. Company-based or individual-based (Appwork::Crm::Config.mode).
   # Screens are Phlex (partitia-ui's bases, the host's RubyUI kit) and render in the host's
   # layout (ADR 0008).
   #

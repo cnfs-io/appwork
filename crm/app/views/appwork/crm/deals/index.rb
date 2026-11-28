@@ -2,10 +2,11 @@ module Appwork
   module Crm
     module Views
       module Deals
-        # Open deals by default; a stage pill shows only that stage (won and lost included)
+        # Open deals by default; a stage pill (by stage id) shows only that stage, closing ones included
         class Index < Base
-          def initialize(deals:, stage: nil)
+          def initialize(deals:, stages:, stage: nil)
             @deals = deals
+            @stages = stages
             @stage = stage
           end
 
@@ -14,8 +15,8 @@ module Appwork
               Link(href: appwork_crm.new_deal_path, variant: :primary) { t("appwork_crm.deals.new") }
             end
 
-            filter_pills(->(stage) { appwork_crm.deals_path(stage: stage) }, current: @stage,
-                         options: Deal.stages.keys.map { |s| [ s, stage_label(s) ] }, default_label: t("appwork_crm.deals.open"))
+            filter_pills(->(id) { appwork_crm.deals_path(stage: id) }, current: @stage&.id,
+                         options: @stages.map { |s| [ s.id, s.name ] }, default_label: t("appwork_crm.deals.open"))
 
             Card(class: "overflow-hidden") do
               Table(id: "deals") do

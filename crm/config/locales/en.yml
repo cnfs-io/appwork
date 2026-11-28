@@ -8,6 +8,7 @@ en:
       contacts: "Contacts"
       companies: "Companies"
       deals: "Deals"
+      stages: "Pipeline"
     owners:
       missing:
         title: "Sign in to use the CRM"
@@ -121,15 +122,30 @@ en:
       edit: "Edit %{name}"
       open: "Open"
       empty: "No deals here."
+      no_contact: "No contact."
+      no_company: "No company."
       count:
         one: "1 deal"
         other: "%{count} deals"
-      stages:
-        qualification: "Qualification"
-        proposal: "Proposal"
-        negotiation: "Negotiation"
+    stages:
+      title: "Pipeline"
+      description: "The stages deals move through, in order. Won and lost stages close a deal."
+      new: "Add a stage"
+      new_description: "It goes at the end; move it into place."
+      kind: "Kind"
+      move_up: "Move up"
+      move_down: "Move down"
+      # Stage names are data (Stage); only their kinds are translated
+      kinds:
+        open: "Open"
         won: "Won"
         lost: "Lost"
+      errors:
+        last_kind: "can't change: this is the only %{kind} stage, and the pipeline needs an open stage and a won stage"
+        last_stage: "%{name} is the only %{kind} stage, and the pipeline needs an open stage and a won stage."
+        in_use:
+          one: "%{name} has 1 deal; move it to another stage first."
+          other: "%{name} has %{count} deals; move them to another stage first."
     activities:
       title: "Activity"
       empty: "Nothing logged yet."

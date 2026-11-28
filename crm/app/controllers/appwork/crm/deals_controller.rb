@@ -4,18 +4,19 @@ module Appwork
       before_action :set_deal, except: %i[index new create]
 
       def index
-        stage = params[:stage].presence_in(Deal.stages.keys)
-        deals = Deal.includes(:contact, :company, :owner).recent
+        stages = Stage.ordered.to_a
+        stage = stages.find { |s| s.id.to_s == params[:stage].to_s }
+        deals = Deal.includes(:stage, :contact, :company, :owner).recent
         deals = stage ? deals.where(stage: stage) : deals.open
-        render Views::Deals::Index.new(deals: deals.to_a, stage: stage)
+        render Views::Deals::Index.new(deals: deals.to_a, stages: stages, stage: stage)
       end
 
       def show
-        render Views::Deals::Show.new(deal: @deal, activities: @deal.activities.includes(:author).to_a)
+        render Views::Deals::Show.new(deal: @deal, stages: Stage.ordered.to_a, activities: @deal.activities.includes(:author).to_a)
       end
 
       def new
-        render form(Deal.new(contact_id: params[:contact_id], company_id: params[:company_id]))
+        render form(Deal.new(contact_id: params[:contact_id], company_id: params[:company_id], stage: Stage.initial))
       end
 
       def create
@@ -35,10 +36,10 @@ module Appwork
         render form(@deal), status: :unprocessable_content
       end
 
-      # Move the deal to another stage (the stage buttons on its screen)
+      # Move the deal to another stage (the stage buttons on its screen: stage_id)
       def stage
-        if @deal.update(stage: params[:stage])
-          redirect_to @deal, notice: t("appwork_crm.flash.stage", stage: t("appwork_crm.deals.stages.#{@deal.stage}")), status: :see_other
+        if @deal.update(stage: Stage.find_by(id: params[:stage_id]))
+          redirect_to @deal, notice: t("appwork_crm.flash.stage", stage: @deal.stage.name), status: :see_other
         else
           redirect_to @deal, alert: @deal.errors.full_messages.to_sentence, status: :see_other
         end
@@ -56,13 +57,13 @@ module Appwork
       end
 
       def deal_params
-        permitted = %i[name amount stage expected_close_on contact_id notes]
+        permitted = %i[name amount stage_id expected_close_on contact_id notes]
         permitted << :company_id if Appwork::Crm.companies?
         params.expect(deal: permitted)
       end
 
       def form(deal)
-        Views::Deals::Form.new(deal: deal, owners: owner_options, contacts: Contact.by_name.to_a,
+        Views::Deals::Form.new(deal: deal, owners: owner_options, stages: Stage.ordered.to_a, contacts: Contact.by_name.to_a,
                                companies: Appwork::Crm.companies? ? Company.by_name.to_a : [])
       end
     end

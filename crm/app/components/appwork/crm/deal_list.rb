@@ -23,7 +23,7 @@ module Appwork
                 @deals.each do |deal|
                   li(id: dom_id(deal), class: "flex items-center justify-between gap-2") do
                     a(href: appwork_crm.deal_path(deal), class: "truncate font-medium hover:underline") { deal.name }
-                    span(class: "shrink-0 tabular-nums text-muted-foreground") { "#{t("appwork_crm.deals.stages.#{deal.stage}")} · #{money(deal.amount)}" }
+                    span(class: "shrink-0 tabular-nums text-muted-foreground") { "#{deal.stage.name} · #{money(deal.amount)}" }
                   end
                 end
               end

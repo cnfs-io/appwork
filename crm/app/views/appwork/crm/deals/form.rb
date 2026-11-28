@@ -3,9 +3,10 @@ module Appwork
     module Views
       module Deals
         class Form < Base
-          def initialize(deal:, owners:, contacts:, companies: [])
+          def initialize(deal:, owners:, stages:, contacts:, companies: [])
             @deal = deal
             @owners = owners
+            @stages = stages
             @contacts = contacts
             @companies = companies
           end
@@ -20,7 +21,7 @@ module Appwork
                   text_field(@deal, :name, required: true)
                   div(class: "grid gap-4 sm:grid-cols-2") do
                     text_field(@deal, :amount, type: :number, step: "0.01")
-                    select_field(@deal, :stage, Deal.stages.keys.map { |s| [ s, stage_label(s) ] })
+                    select_field(@deal, :stage_id, @stages.map { |s| [ s.id, s.name ] }, label: t("appwork_crm.columns.stage"))
                     select_field(@deal, :contact_id, @contacts.map { |c| [ c.id, c.name ] }, blank: "—", label: t("appwork_crm.columns.contact"))
                     select_field(@deal, :company_id, @companies.map { |c| [ c.id, c.name ] }, blank: "—", label: t("appwork_crm.columns.company")) if companies?
                     text_field(@deal, :expected_close_on, type: :date, label: t("appwork_crm.columns.expected_close"))

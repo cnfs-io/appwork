@@ -18,7 +18,7 @@ module Appwork
               stat(:active_leads, @dashboard.active_leads, appwork_crm.leads_path)
               stat(:open_deals, @dashboard.open_deals, appwork_crm.deals_path)
               stat(:pipeline, money(@dashboard.pipeline_amount), appwork_crm.deals_path)
-              stat(:won_this_month, money(@dashboard.won_this_month), appwork_crm.deals_path(stage: "won"))
+              stat(:won_this_month, money(@dashboard.won_this_month), appwork_crm.deals_path(stage: @dashboard.won_stage&.id))
             end
 
             div(class: "grid gap-6 lg:grid-cols-2") do
@@ -49,9 +49,9 @@ module Appwork
               CardHeader { CardTitle(class: "text-base") { t("appwork_crm.dashboard.pipeline") } }
               CardContent(class: "space-y-4") do
                 stages.each do |total|
-                  a(href: appwork_crm.deals_path(stage: total.stage), class: "block space-y-1", data: { crm_stage: total.stage }) do
+                  a(href: appwork_crm.deals_path(stage: total.stage.id), class: "block space-y-1", data: { crm_stage: total.stage.id.to_s }) do
                     div(class: "flex items-baseline justify-between text-sm") do
-                      span(class: "font-medium") { stage_label(total.stage) }
+                      span(class: "font-medium") { total.stage.name }
                       span(class: "tabular-nums text-muted-foreground") { "#{t('appwork_crm.deals.count', count: total.count)} · #{money(total.amount)}" }
                     end
                     div(class: "h-2 rounded-full bg-muted") do

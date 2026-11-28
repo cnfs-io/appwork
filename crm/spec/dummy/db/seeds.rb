@@ -2,6 +2,9 @@
 ada, grace = %w[Ada Grace].map { |name| Person.find_or_create_by!(name: name) }
 Person.find_or_create_by!(name: "Linus")
 
+# The default pipeline (what bin/rails appwork:crm:seed_stages makes), when there is none
+Appwork::Crm::Stage.seed_defaults!
+
 if Appwork::Crm::Lead.exists?
   puts "Already seeded."
   return
@@ -14,10 +17,11 @@ wile = Appwork::Crm::Contact.create!(first_name: "Wile", last_name: "Coyote", em
 hank = Appwork::Crm::Contact.create!(first_name: "Hank", last_name: "Scorpio", email: "hank@globex.example", title: "CEO", company: globex, owner: grace)
 Appwork::Crm::Contact.create!(first_name: "Sam", last_name: "Lowry", email: "sam@example.com", owner: ada)
 
-rockets = Appwork::Crm::Deal.create!(name: "Rocket skates", amount: 12_000, stage: :proposal, contact: wile, company: acme, owner: ada, expected_close_on: 3.weeks.from_now)
-Appwork::Crm::Deal.create!(name: "Anvil subscription", amount: 4_800, stage: :negotiation, contact: wile, company: acme, owner: ada, expected_close_on: 1.week.from_now)
-Appwork::Crm::Deal.create!(name: "Fleet tracking", amount: 30_000, stage: :qualification, contact: hank, company: globex, owner: grace)
-Appwork::Crm::Deal.create!(name: "Pilot", amount: 2_500, stage: :won, contact: hank, company: globex, owner: grace)
+stages = Appwork::Crm::Stage.ordered.index_by(&:name)
+rockets = Appwork::Crm::Deal.create!(name: "Rocket skates", amount: 12_000, stage: stages.fetch("Proposal"), contact: wile, company: acme, owner: ada, expected_close_on: 3.weeks.from_now)
+Appwork::Crm::Deal.create!(name: "Anvil subscription", amount: 4_800, stage: stages.fetch("Negotiation"), contact: wile, company: acme, owner: ada, expected_close_on: 1.week.from_now)
+Appwork::Crm::Deal.create!(name: "Fleet tracking", amount: 30_000, stage: stages.fetch("Qualification"), contact: hank, company: globex, owner: grace)
+Appwork::Crm::Deal.create!(name: "Pilot", amount: 2_500, stage: stages.fetch("Won"), contact: hank, company: globex, owner: grace)
 
 Appwork::Crm::Lead.create!(first_name: "Marge", last_name: "Gunderson", email: "marge@brainerd.example", company_name: "Brainerd PD", source: "referral", owner: ada)
 Appwork::Crm::Lead.create!(first_name: "Jeff", last_name: "Lebowski", email: "dude@example.com", source: "website", status: :contacted, owner: grace)

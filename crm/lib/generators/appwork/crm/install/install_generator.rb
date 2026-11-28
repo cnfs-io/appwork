@@ -16,7 +16,8 @@ module Appwork
       # 5. the app's Tailwind (tailwindcss-rails 4): an @import of crm's sources
       #    (app/assets/tailwind/appwork_crm/engine.css, through tailwindcss-rails' engines
       #    support);
-      # 6. prints what is left: the seams (who owns records), the mode.
+      # 6. prints what is left: the seams (who owns records), the mode, the default pipeline
+      #    (appwork:crm:seed_stages).
       #
       # Idempotent: every write is guarded; a second run changes nothing.
       class InstallGenerator < Rails::Generators::Base
@@ -106,6 +107,8 @@ module Appwork
           say "appwork-crm is mounted at #{MOUNT_PATH} (\"CRM\" in the shell's menu, for a signed-in user).", :green
           say "  Mode: company (B2B) by default; APPWORK_CRM_MODE=individual (or config/appwork_crm.yml) for B2C"
           say "  bin/rails db:migrate  (its tables, through partitia-support's registry)"
+          say "  bin/rails appwork:crm:seed_stages  (the default pipeline, once: Qualification, Proposal, Negotiation, Won, Lost; " \
+              "edit it under CRM > Pipeline)"
           return if left.empty?
 
           say "Left to do:", :yellow

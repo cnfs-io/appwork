@@ -17,12 +17,15 @@ module Appwork
 
       def won_this_month = Deal.won.where(closed_at: @now.all_month).sum(:amount)
 
-      # Every open stage, in order, with its count and value (zero when empty)
+      # Every open stage (a Stage), in position order, with its count and value (zero when empty)
       def pipeline
-        counts = Deal.open.group(:stage).count
-        amounts = Deal.open.group(:stage).sum(:amount)
-        Deal::OPEN_STAGES.map { |stage| StageTotal.new(stage: stage, count: counts[stage] || 0, amount: amounts[stage] || 0) }
+        counts = Deal.open.group(:stage_id).count
+        amounts = Deal.open.group(:stage_id).sum(:amount)
+        Stage.open.ordered.map { |stage| StageTotal.new(stage: stage, count: counts[stage.id] || 0, amount: amounts[stage.id] || 0) }
       end
+
+      # Where "won this month" links: the first won stage's deals
+      def won_stage = Stage.won.ordered.first
 
       def recent_activities(limit: 10) = Activity.recent.includes(:subject, :author).limit(limit).to_a
     end

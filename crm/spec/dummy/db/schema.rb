@@ -70,12 +70,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.text "notes"
     t.integer "owner_id"
     t.string "owner_type"
-    t.integer "stage", default: 0, null: false
+    t.integer "stage_id", null: false
     t.datetime "updated_at", null: false
     t.index ["company_id"], name: "index_appwork_crm_deals_on_company_id"
     t.index ["contact_id"], name: "index_appwork_crm_deals_on_contact_id"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_deals_on_owner"
-    t.index ["stage"], name: "index_appwork_crm_deals_on_stage"
+    t.index ["stage_id"], name: "index_appwork_crm_deals_on_stage_id"
   end
 
   create_table "appwork_crm_leads", force: :cascade do |t|
@@ -101,6 +101,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.index ["status"], name: "index_appwork_crm_leads_on_status"
   end
 
+  create_table "appwork_crm_stages", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "name", null: false
+    t.integer "position", null: false
+    t.datetime "updated_at", null: false
+    t.index ["position"], name: "index_appwork_crm_stages_on_position"
+  end
+
   create_table "people", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
@@ -110,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
   add_foreign_key "appwork_crm_contacts", "appwork_crm_companies", column: "company_id"
   add_foreign_key "appwork_crm_deals", "appwork_crm_companies", column: "company_id"
   add_foreign_key "appwork_crm_deals", "appwork_crm_contacts", column: "contact_id"
+  add_foreign_key "appwork_crm_deals", "appwork_crm_stages", column: "stage_id"
   add_foreign_key "appwork_crm_leads", "appwork_crm_contacts", column: "contact_id"
   add_foreign_key "appwork_crm_leads", "appwork_crm_deals", column: "deal_id"
 end

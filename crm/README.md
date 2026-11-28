@@ -1,7 +1,7 @@
 # appwork-crm
 
 A light CRM engine: leads worked and converted into contacts (and, in company mode, their
-companies) and deals; deals moved through fixed stages until won or lost; activity (notes,
+companies) and deals; deals moved through the app's pipeline of stages until won or lost; activity (notes,
 calls, emails, meetings) on any of them. Phlex screens on partitia-ui, in the host's layout
 (ADR 0008). A spike: single-tenant, no custom fields, no events yet.
 
@@ -14,6 +14,7 @@ gem "appwork-crm"
 ```sh
 bin/rails generate appwork:crm:install   # mount /crm, seams initializer, RubyUI components, Tailwind sources
 bin/rails db:migrate
+bin/rails appwork:crm:seed_stages        # the default pipeline, once (CRM > Pipeline edits it)
 ```
 
 ## Mode
@@ -44,7 +45,8 @@ Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
 | Lead     | status open → contacted → qualified (or disqualified) → converted (`ConvertLead`) |
 | Contact  | a person; at a company in company mode |
 | Company  | company mode only |
-| Deal     | stage qualification → proposal → negotiation → won / lost (`closed_at` stamped) |
+| Stage    | the pipeline, in `position` order; `kind` open, won or lost (won and lost close a deal). Always an open and a won stage; one a deal is at can't be deleted. `Stage.seed_defaults!` (`appwork:crm:seed_stages`): Qualification, Proposal, Negotiation, Won, Lost, when there are none |
+| Deal     | `belongs_to :stage`, starting at the first open one; `closed_at` stamped at a won/lost stage, cleared when it reopens; `Deal.open`/`closed`/`won`/`lost` by kind |
 | Activity | polymorphic `subject` (any of the above), `kind` note/call/email/meeting, `author` (host model) |
 
 `Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.

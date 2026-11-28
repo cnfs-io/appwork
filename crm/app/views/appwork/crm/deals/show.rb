@@ -2,10 +2,12 @@ module Appwork
   module Crm
     module Views
       module Deals
-        # A deal: its stage (one click to move it), who it is with, and its activity
+        # A deal: its details and activity on the left; on the right its stage (one click to
+        # move it) and whom it is with (its contact, and its company in company mode)
         class Show < Base
-          def initialize(deal:, activities:)
+          def initialize(deal:, stages:, activities:)
             @deal = deal
+            @stages = stages
             @activities = activities
           end
 
@@ -15,12 +17,15 @@ module Appwork
               delete_button(appwork_crm.deal_path(@deal), confirm: t("appwork_crm.confirm_delete", name: @deal.name))
             end
 
-            stages
-
             div(class: "grid gap-6 lg:grid-cols-3") do
               div(class: "space-y-6 lg:col-span-2") do
                 details(rows)
                 render ActivityFeed.new(subject: @deal, activities: @activities)
+              end
+              div(class: "space-y-6") do
+                stages_card
+                party_card(:contact, @deal.contact, [ @deal.contact&.title, @deal.contact&.email ])
+                party_card(:company, @deal.account, [ @deal.account&.industry, @deal.account&.website ]) if companies?
               end
             end
           end
@@ -31,36 +36,48 @@ module Appwork
 
           def page_title = @deal.name
 
-          # The stages as a row of buttons, the current one marked; each a PATCH to stage
-          def stages
-            div(class: "mb-6 flex flex-wrap items-center gap-2", id: "stages") do
-              Deal.stages.each_key do |stage|
-                current = stage == @deal.stage
-                form_for_action(action: appwork_crm.stage_deal_path(@deal), method: :patch) do
-                  input(type: "hidden", name: "stage", value: stage, autocomplete: "off")
-                  Button(type: :submit, size: :sm, variant: (current ? :primary : :outline), disabled: current,
-                         aria_current: (current ? "step" : nil), data: { crm_stage: stage }) { stage_label(stage) }
+          # The pipeline's stages as a column of buttons, the current one marked; each a PATCH
+          # to stage with its stage_id
+          def stages_card
+            Card(id: "stages") do
+              CardHeader { CardTitle(class: "text-base") { t("appwork_crm.columns.stage") } }
+              CardContent(class: "space-y-2") do
+                @stages.each do |stage|
+                  current = stage.id == @deal.stage_id
+                  form_for_action(action: appwork_crm.stage_deal_path(@deal), method: :patch) do
+                    input(type: "hidden", name: "stage_id", value: stage.id, autocomplete: "off")
+                    Button(type: :submit, size: :sm, variant: (current ? :primary : :outline), disabled: current, class: "w-full justify-start",
+                           aria_current: (current ? "step" : nil), data: { crm_stage: stage.id.to_s }) { stage.name }
+                  end
+                end
+              end
+            end
+          end
+
+          # Whom the deal is with: a card linking the contact or company, with a line about it
+          def party_card(key, record, lines)
+            Card(id: "deal_#{key}") do
+              CardHeader { CardTitle(class: "text-base") { t("appwork_crm.columns.#{key}") } }
+              CardContent(class: "space-y-1 text-sm") do
+                if record
+                  p { a(href: appwork_crm.polymorphic_path(record), class: "font-medium hover:underline") { record.to_s } }
+                  lines.compact_blank.each { |line| p(class: "text-muted-foreground") { line } }
+                else
+                  p(class: "text-muted-foreground") { t("appwork_crm.deals.no_#{key}") }
                 end
               end
             end
           end
 
           def rows
-            rows = {
+            {
               t("appwork_crm.columns.stage") => -> { stage_badge(@deal.stage) },
               t("appwork_crm.columns.amount") => money(@deal.amount),
-              t("appwork_crm.columns.contact") => @deal.contact && -> { a(href: appwork_crm.contact_path(@deal.contact), class: "hover:underline") { @deal.contact.name } }
-            }
-            if companies?
-              account = @deal.account
-              rows[t("appwork_crm.columns.company")] = account && -> { a(href: appwork_crm.company_path(account), class: "hover:underline") { account.name } }
-            end
-            rows.merge(
               t("appwork_crm.columns.expected_close") => date(@deal.expected_close_on),
               t("appwork_crm.columns.closed") => date(@deal.closed_at),
               t("appwork_crm.columns.owner") => @deal.owner_label,
               t("appwork_crm.columns.notes") => @deal.notes
-            )
+            }
           end
         end
       end

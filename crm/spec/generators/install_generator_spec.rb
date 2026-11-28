@@ -55,7 +55,7 @@ RSpec.describe Appwork::Crm::Generators::InstallGenerator do
     expect(routes.read).to include(%(mount Appwork::Crm::Engine => "/crm"))
     initializer = root.join("config/initializers/appwork_crm.rb").read
     expect(initializer).to include("# Appwork::Crm.current_owner", "# Appwork::Crm.owner_candidates", "APPWORK_CRM_MODE")
-    expect(output).to include("mounted at /crm", "Who works the CRM", "partitia:support:install", "partitia:ui:install")
+    expect(output).to include("mounted at /crm", "appwork:crm:seed_stages", "Who works the CRM", "partitia:support:install", "partitia:ui:install")
   end
 
   it "adds crm's Tailwind sources after @import \"tailwindcss\", and only the missing RubyUI components" do

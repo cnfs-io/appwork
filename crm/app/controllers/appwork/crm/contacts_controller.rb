@@ -9,7 +9,7 @@ module Appwork
       end
 
       def show
-        render Views::Contacts::Show.new(contact: @contact, deals: @contact.deals.recent.to_a,
+        render Views::Contacts::Show.new(contact: @contact, deals: @contact.deals.includes(:stage).recent.to_a,
                                          activities: @contact.activities.includes(:author).to_a)
       end
 

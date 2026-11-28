@@ -12,6 +12,7 @@ RSpec.describe Appwork::Crm::ConvertLead do
     expect(result.company.name).to eq("Weyland-Yutani")
     expect(result.contact.company).to eq(result.company)
     expect(result.deal).to have_attributes(name: "Terraforming", amount: 50_000, contact: result.contact, company: result.company)
+    expect(result.deal.stage).to eq(stage(:qualification))
     expect(lead.reload).to have_attributes(status: "converted", contact: result.contact, deal: result.deal)
     expect(lead.converted_at).to be_present
   end

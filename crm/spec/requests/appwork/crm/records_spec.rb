@@ -50,13 +50,83 @@ RSpec.describe "Appwork::Crm records", type: :request do
   end
 
   it "moves a deal to another stage" do
-    deal = create(:appwork_crm_deal, stage: :proposal)
+    deal = create(:appwork_crm_deal, stage: stage(:proposal))
 
-    patch "/crm/deals/#{deal.id}/stage", params: { stage: "won" }
+    patch "/crm/deals/#{deal.id}/stage", params: { stage_id: stage(:won).id }
 
     expect(deal.reload).to be_won
+    expect(deal.closed_at).to be_present
     follow_redirect!
     expect(page.text).to include("Moved to Won.")
+    expect(page.at("#stages [aria-current=step]").text).to include("Won")
+  end
+
+  it "says why a deal cannot move to a stage that is not there" do
+    deal = create(:appwork_crm_deal)
+
+    patch "/crm/deals/#{deal.id}/stage", params: { stage_id: 0 }
+
+    expect(deal.reload.stage).to eq(stage(:qualification))
+    follow_redirect!
+    expect(page.at("#alert").text).to include("Stage must exist")
+  end
+
+  it "creates a deal at the stage the form chose, else the first open one" do
+    post "/crm/deals", params: { deal: { name: "Picked", stage_id: stage(:negotiation).id } }
+    post "/crm/deals", params: { deal: { name: "Default" } }
+
+    expect(Appwork::Crm::Deal.find_by!(name: "Picked").stage).to eq(stage(:negotiation))
+    expect(Appwork::Crm::Deal.find_by!(name: "Default").stage).to eq(stage(:qualification))
+  end
+
+  describe "the pipeline" do
+    it "adds a stage at the end, and answers 422 without a name" do
+      post "/crm/pipeline", params: { stage: { name: "Churned", kind: "lost" } }
+
+      expect(response).to redirect_to("/crm/pipeline")
+      expect(Appwork::Crm::Stage.ordered.last).to have_attributes(name: "Churned", kind: "lost", position: 6)
+
+      post "/crm/pipeline", params: { stage: { name: "", kind: "open" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.at("#form_errors").text).to include("Name can't be blank")
+    end
+
+    it "renames a stage and changes its kind" do
+      patch "/crm/pipeline/#{stage(:negotiation).id}", params: { stage: { name: "Contract", kind: "won" } }
+
+      expect(Appwork::Crm::Stage.find_by!(name: "Contract")).to be_won
+      follow_redirect!
+      expect(page.text).to include("Contract saved.")
+    end
+
+    it "says why the last open stage keeps its kind" do
+      %i[qualification proposal].each { |name| stage(name).update!(kind: :lost) }
+
+      patch "/crm/pipeline/#{stage(:negotiation).id}", params: { stage: { name: "Negotiation", kind: "lost" } }
+
+      expect(stage(:negotiation)).to be_open
+      follow_redirect!
+      expect(page.at("#alert").text).to include("only open stage")
+    end
+
+    it "moves a stage up and down" do
+      patch "/crm/pipeline/#{stage(:lost).id}/move", params: { direction: "up" }
+      patch "/crm/pipeline/#{stage(:qualification).id}/move", params: { direction: "down" }
+
+      expect(Appwork::Crm::Stage.ordered.map(&:name)).to eq(%w[Proposal Qualification Negotiation Lost Won])
+    end
+
+    it "deletes an unused stage, and refuses one a deal is at, saying why" do
+      create(:appwork_crm_deal, stage: stage(:proposal))
+
+      delete "/crm/pipeline/#{stage(:negotiation).id}"
+      expect(Appwork::Crm::Stage.exists?(name: "Negotiation")).to be(false)
+
+      delete "/crm/pipeline/#{stage(:proposal).id}"
+      expect(Appwork::Crm::Stage.exists?(name: "Proposal")).to be(true)
+      follow_redirect!
+      expect(page.at("#alert").text).to include("Proposal has 1 deal; move it to another stage first.")
+    end
   end
 
   it "converts a lead into a contact, company and deal, landing on the deal" do
