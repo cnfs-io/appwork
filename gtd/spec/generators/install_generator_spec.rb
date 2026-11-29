@@ -83,6 +83,18 @@ RSpec.describe Appwork::Gtd::Generators::InstallGenerator do
     expect(run_generator).not_to include("Whose GTD")
   end
 
+  it "asks for the sign-in link with partitia-cognito, until the app sets sign_in_path" do
+    root.join("Gemfile.lock").write("GEM\n  specs:\n    partitia-cognito (0.1.0)\n")
+    expect(run_generator).to include("Sign-in link", "partitia_cognito.login_path")
+
+    root.join("config/initializers/appwork_gtd.rb").open("a") { |f| f.puts "Appwork::Gtd.sign_in_path = ->(_c) { \"/auth/login\" }" }
+    expect(run_generator).not_to include("Sign-in link")
+  end
+
+  it "does not ask for a sign-in link without partitia-cognito" do
+    expect(run_generator).not_to include("Sign-in link")
+  end
+
   it "is safe to re-run: a second run changes nothing" do
     partitia_ui_installed
     run_generator

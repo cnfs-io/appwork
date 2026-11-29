@@ -16,7 +16,8 @@ module Appwork
       # 5. the app's Tailwind (tailwindcss-rails 4): an @import of gtd's sources
       #    (app/assets/tailwind/appwork_gtd/engine.css, through tailwindcss-rails' engines
       #    support);
-      # 6. prints what is left: who the owner is (the seams).
+      # 6. prints what is left: who the owner is, and the sign-in link with partitia-cognito
+      #    (the seams).
       #
       # Idempotent: every write is guarded; a second run changes nothing.
       class InstallGenerator < Rails::Generators::Base
@@ -98,6 +99,15 @@ module Appwork
           return if wired || locked?("partitia-iam")
 
           left << "Whose GTD: in #{INITIALIZER}, set current_owner unless the controller's current_user is the user"
+        end
+
+        # With partitia-cognito, a signed-out visitor's card can link to its sign-in; unset, it has none
+        def check_sign_in
+          wired = exist?(INITIALIZER) && read(INITIALIZER).match?(/^\s*Appwork::Gtd\.sign_in_path\s*=/)
+          return if wired || !locked?("partitia-cognito")
+
+          left << "Sign-in link: in #{INITIALIZER}, set Appwork::Gtd.sign_in_path = " \
+                  "->(controller) { controller.partitia_cognito.login_path }"
         end
 
         def print_post_install
