@@ -9,4 +9,12 @@ RSpec.describe Appwork::Chatter::Delivery do
       expect(payload).to include(%(target="conversation_#{conversation.id}_messages"), %(id="message_#{message.id}"))
     }
   end
+
+  it "replaces an edited message in its conversation's stream" do
+    message = create(:appwork_chatter_message, content: "Draft")
+
+    expect { message.update!(content: "Draft, finished") }.to have_broadcasted_to(message.conversation.to_gid_param).with { |payload|
+      expect(payload).to include(%(action="replace"), %(target="message_#{message.id}"), "Draft, finished")
+    }
+  end
 end
