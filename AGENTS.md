@@ -39,4 +39,14 @@ Working here:
   model (its README; partitia ROADMAP, "What an agent needs to know (D9 first cut)"). The
   dummy of an engine with screens is a host (front-end gems in its Gemfile, the installers' output
   committed).
+- Check RubyGems before building a utility. Before writing general-purpose infrastructure
+  (soft delete, auditing and versioning, state machines, pagination, money, search, rate
+  limiting, file handling, ...), look for a maintained gem: a release within about 18 months,
+  an active repository, a manageable issue count, broad use. Prefer it over our own code
+  unless it conflicts with a partitia convention (events, Phlex screens, engine boundaries) or
+  costs more than it saves. Prefer database-agnostic gems: our apps run SQLite
+  (activerecord-tenanted supports only SQLite). Record the choice and the alternatives
+  weighed in the gem's README or ROADMAP, including a decision to build it ourselves.
+- Avoid `default_scope`: it applies everywhere unseen (associations, joins, counts,
+  validations) and `unscoped` drops every scope. Use a named scope, called where it applies.
 - Commit to main; the person reviews and pushes.
