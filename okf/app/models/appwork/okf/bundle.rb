@@ -31,7 +31,7 @@ module Appwork
 
       # On a fresh bundle every file on disk is a create — exactly what Sync does.
       # Routing through Sync means ONE code path builds concepts, forever, and its
-      # "partitia_appwork.sync.run" event covers the create the same as any reconcile.
+      # "appwork_okf.sync.run" event covers the create the same as any reconcile.
       def create_concepts
         Appwork::Okf::Sync.call(bundle: self)
       end

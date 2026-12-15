@@ -28,7 +28,7 @@ RSpec.describe "Appwork::Okf filesystem instrumentation" do
     end
   end
 
-  describe "partitia_appwork.sync.run" do
+  describe "appwork_okf.sync.run" do
     it "fires with reconciliation counts when the bundle path changes" do
       src = File.join(@root, "src")
       write_md(src, "alpha.md")
@@ -40,7 +40,7 @@ RSpec.describe "Appwork::Okf filesystem instrumentation" do
       dest = File.join(@root, "dest")
       write_md(dest, "beta.md")
 
-      events = capture_events("partitia_appwork.sync.run") do
+      events = capture_events("appwork_okf.sync.run") do
         bundle.update!(path: dest)
       end
 
@@ -54,14 +54,14 @@ RSpec.describe "Appwork::Okf filesystem instrumentation" do
     end
   end
 
-  describe "partitia_appwork.concept.persist" do
+  describe "appwork_okf.concept.persist" do
     it "fires when a frontmatter attribute changes and writes to disk" do
       src = File.join(@root, "bundle")
       write_md(src, "note.md", frontmatter: "title: Original\n")
       bundle = Appwork::Okf::Bundle.create!(path: src)
       concept = bundle.concepts.find_by!(path: "note.md")
 
-      events = capture_events("partitia_appwork.concept.persist") do
+      events = capture_events("appwork_okf.concept.persist") do
         concept.update!(title: "Changed")
       end
 

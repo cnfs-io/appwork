@@ -58,12 +58,12 @@ module Appwork
 
       private
 
-      # Emit all Source instrumentation under the `partitia_appwork.source.*` prefix,
+      # Emit all Source instrumentation under the `appwork_chorus.source.*` prefix,
       # regardless of STI subclass. The default Instrumentable#instrument derives
       # the subject from the demodulized class name, so a three-level subclass
-      # like Appwork::Chorus::Source::Git would emit "partitia_appwork.git.<verb>". Pinning the
+      # like Appwork::Chorus::Source::Git would emit "appwork_chorus.git.<verb>". Pinning the
       # subject to "Appwork::Chorus::Source" (matching the logging tag) gives every kind a
-      # stable "partitia_appwork.source.<verb>" event name.
+      # stable "appwork_chorus.source.<verb>" event name.
       def instrument(verb, **payload, &block)
         name = Partitia::Support::Instrumentable.event_name("Appwork::Chorus::Source", verb)
         ActiveSupport::Notifications.instrument(name, **payload, &block)

@@ -13,7 +13,7 @@ module Appwork
 
       # Real-time delivery: every saved message is appended to its conversation's stream for
       # all subscribers (the show screen's turbo_stream_from), sender included. Then the host
-      # hears of it: "partitia_appwork.message.created" (ActiveSupport::Notifications, the
+      # hears of it: "appwork_chatter.message.created" (ActiveSupport::Notifications, the
       # family's Instrumentable name, so partitia-telemetry makes it a span), payload
       # message_id, conversation_id and sender (a GlobalID), e.g. to have a non-human
       # participant answer

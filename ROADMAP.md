@@ -35,11 +35,10 @@
 - [x] **gtd:** rebuilt fresh (2026-11-28), database-backed, no OKF and no boards; the old
       spike is kept unbuilt in `gtd.orig/` (its gemspec renamed `.orig` so gem-local and
       `cnfs engine check` skip it). Below, "GTD spike"
-- [ ] **events:** `Partitia::Support.component_tag` tags by the first namespace segment, so
-      every appwork event is `partitia_appwork.<class>.<verb>` (okf's `sync.run` and chorus'
-      `source.fetch` share one component). `appwork_<name>.*` needs support to treat
-      `Appwork::<Name>` like `Partitia::<Name>`, and telemetry to subscribe to it (a
-      partitia change)
+- [x] **events:** each engine is its own component, `appwork_<name>.<class>.<verb>`
+      (`appwork_okf.sync.run`, `appwork_chatter.message.created`): every engine registers
+      the `Appwork` family with `Partitia::Support.component_namespaces`, and telemetry
+      subscribes to it (partitia branch `component-families`, 2026-12-15)
 - [x] **chatter:** screens in Phlex on partitia-ui (wave 4, 2026-10-23; below, "UI")
 - [ ] **chorus:** `AGENTS.md`, `README.md` and `ARCHITECTURE-testing-scope.md` still describe
       the Workspace as the occupier of a workable in places; since plan 011 the subject

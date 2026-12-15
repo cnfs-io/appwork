@@ -196,7 +196,7 @@ module Appwork
       # non-raising. Callers that only care about the effect check #success?; callers
       # that parse read #merged_output. Array form, no shell; `chdir:` scopes the
       # working directory (project-scoped installs / scaffolds land there). The
-      # `partitia_appwork.skill_catalog.npx_exec` event is preserved by wrapping the
+      # `appwork_chorus.skill_catalog.npx_exec` event is preserved by wrapping the
       # adapter (which emits its own `partitia_support.shell.run` span inside).
       def npx(*args, chdir: nil)
         argv = npx_argv(*args)
@@ -213,7 +213,7 @@ module Appwork
       end
 
       # Emit all SkillCatalog instrumentation under a stable
-      # `partitia_appwork.skill_catalog.<verb>` prefix (mirrors Source/ExternalAccount).
+      # `appwork_chorus.skill_catalog.<verb>` prefix (mirrors Source/ExternalAccount).
       # Never place a token, credential, or unbounded blob in the payload.
       def instrument(verb, **payload, &block)
         name = Partitia::Support::Instrumentable.event_name("Appwork::Chorus::SkillCatalog", verb)

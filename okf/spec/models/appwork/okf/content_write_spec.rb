@@ -75,7 +75,7 @@ RSpec.describe "Appwork::Okf::Concept body write path" do
       concept.content = "new body"
       concept.title = "Changed"
 
-      events = capture_events("partitia_appwork.concept.persist") { concept.save! }
+      events = capture_events("appwork_okf.concept.persist") { concept.save! }
 
       expect(events.size).to eq(1)
       raw = concept.pathname.read
@@ -112,10 +112,10 @@ RSpec.describe "Appwork::Okf::Concept body write path" do
       concept.save!
     end
 
-    it "fires partitia_appwork.concept.persist on a body-only edit" do
+    it "fires appwork_okf.concept.persist on a body-only edit" do
       concept = concept_for("note.md", frontmatter: "title: Original\n")
 
-      events = capture_events("partitia_appwork.concept.persist") do
+      events = capture_events("appwork_okf.concept.persist") do
         concept.content = "body only"
         concept.save!
       end
