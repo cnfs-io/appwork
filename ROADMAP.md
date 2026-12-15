@@ -87,6 +87,8 @@
 - [ ] Single-tenant only for now (`partitia.tenancy = "single"`); revisit for multi
 - [ ] Later: events (`deal.won` for books; blocked on the `component_tag` item above),
       URNs, custom fields, a pipeline board (gtd's Kanban gap), a testbed recipe
+- [ ] Features by area and priority (P1–P3), from a survey of Twenty: `crm/FEATURES.md`;
+      P1 in its suggested order next
 
 **What an agent needs to know (crm):**
 - Phlex dasherizes symbol attribute values: `data: { crm_stat: :open_deals }` renders
