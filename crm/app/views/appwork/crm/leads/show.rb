@@ -4,9 +4,11 @@ module Appwork
       module Leads
         # A lead: who they are, where they came from, its activity, and converting it
         class Show < Base
-          def initialize(lead:, activities:)
+          def initialize(lead:, activities:, tasks:, owners:)
             @lead = lead
             @activities = activities
+            @tasks = tasks
+            @owners = owners
           end
 
           def view_template
@@ -21,7 +23,10 @@ module Appwork
                 render ActivityFeed.new(subject: @lead, activities: @activities)
                 record_history(@lead)
               end
-              div(class: "space-y-6") { @lead.converted? ? converted_card : convert_card }
+              div(class: "space-y-6") do
+                render TaskCard.new(subject: @lead, tasks: @tasks, owners: @owners)
+                @lead.converted? ? converted_card : convert_card
+              end
             end
           end
 

@@ -6,6 +6,7 @@ module Appwork
       include Recorded
       include PersonName
       include WithActivities
+      include WithTasks
 
       belongs_to :company, optional: true
       has_many :deals, dependent: :nullify

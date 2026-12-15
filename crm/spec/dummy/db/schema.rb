@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
   create_table "appwork_crm_activities", force: :cascade do |t|
     t.integer "author_id"
     t.string "author_type"
@@ -132,6 +132,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
     t.integer "position", null: false
     t.datetime "updated_at", null: false
     t.index ["position"], name: "index_appwork_crm_stages_on_position"
+  end
+
+  create_table "appwork_crm_tasks", force: :cascade do |t|
+    t.integer "assignee_id"
+    t.string "assignee_type"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.integer "creator_id"
+    t.string "creator_type"
+    t.date "due_on"
+    t.text "notes"
+    t.integer "status", default: 0, null: false
+    t.integer "subject_id"
+    t.string "subject_type"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.integer "updater_id"
+    t.string "updater_type"
+    t.index ["assignee_type", "assignee_id", "status", "due_on"], name: "index_appwork_crm_tasks_on_assignee_status_due"
+    t.index ["creator_type", "creator_id"], name: "index_appwork_crm_tasks_on_creator"
+    t.index ["subject_type", "subject_id"], name: "index_appwork_crm_tasks_on_subject"
+    t.index ["updater_type", "updater_id"], name: "index_appwork_crm_tasks_on_updater"
   end
 
   create_table "people", force: :cascade do |t|

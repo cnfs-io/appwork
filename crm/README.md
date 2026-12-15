@@ -48,8 +48,9 @@ Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
 | Stage    | the pipeline, in `position` order; `kind` open, won or lost (won and lost close a deal). Always an open and a won stage; one a deal is at can't be deleted. `Stage.seed_defaults!` (`appwork:crm:seed_stages`): Qualification, Proposal, Negotiation, Won, Lost, when there are none |
 | Deal     | `belongs_to :stage`, starting at the first open one; `closed_at` stamped at a won/lost stage, cleared when it reopens; `Deal.open`/`closed`/`won`/`lost` by kind |
 | Activity | polymorphic `subject` (any of the above), `kind` note/call/email/meeting, `author` (host model) |
+| Task     | `title`, `notes`, `due_on`; `status` todo → in_progress → done (`completed_at` stamped when done, cleared when reopened); optional polymorphic `subject` (a lead, contact, company or deal, or none); `assignee` (host model, among `owner_candidates`; default the creator). Scopes `open`, `overdue`, `due_today`, `upcoming`, `undated`, `assigned_to(x)`, `by_due`, `recently_completed` (no default scope). "My tasks" (`MyTasks` query: overdue, today, upcoming, no date; done) and a Tasks card on each record |
 
-Leads, contacts, companies and deals are `Recorded`:
+Leads, contacts, companies, deals and tasks are `Recorded`:
 
 - **Who:** `creator` and `updater` are the request's actor (`Appwork::Crm::Current.actor`, the
   `current_owner` seam), polymorphic like `owner`, blank from the console.
@@ -61,6 +62,7 @@ Leads, contacts, companies and deals are `Recorded`:
   | `appwork_crm.deal.stage_changed` | `from_stage_id`, `to_stage_id` |
   | `appwork_crm.deal.won`, `.lost` | `amount` |
   | `appwork_crm.lead.converted` | `contact_id`, `deal_id` |
+  | `appwork_crm.task.completed` | `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
 
 `Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.
 

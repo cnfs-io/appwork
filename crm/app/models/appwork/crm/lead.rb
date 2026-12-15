@@ -8,6 +8,7 @@ module Appwork
       include Recorded
       include PersonName
       include WithActivities
+      include WithTasks
 
       SOURCES = %w[website referral event outbound partner other].freeze
 

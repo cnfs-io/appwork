@@ -88,6 +88,10 @@
 - [x] P1 #1 (branch `crm-p1`, 2026-12-15): `Recorded` on leads, contacts, companies and
       deals: creator/updater from `Current.actor`, `appwork_crm.*` events (README, "Domain").
       Soft delete deferred (FEATURES.md)
+- [x] P1 #2 (branch `crm-p1`, 2026-12-15): `Task` (`appwork_crm_tasks`: todo / in progress /
+      done, due day, optional subject, assignee among `owner_candidates`, `Recorded`,
+      `appwork_crm.task.completed`); "Tasks" tab (My tasks: overdue, today, upcoming, no date;
+      Done), a Tasks card with quick add on every record, "My overdue tasks" on the dashboard
 - [ ] Features by area and priority (P1–P3), from a survey of Twenty: `crm/FEATURES.md`;
       P1 in its suggested order next
 
@@ -102,6 +106,13 @@
   `data-crm-stage` use the stage's id. Specs start with the default pipeline
   (`spec/support/stages.rb`; `stage(:won)` finds one by name).
 - Badge colour: won/lost by kind, open stages cycle `OPEN_STAGE_BADGES` by position (Base).
+- A Phlex element given a block yields itself to it: `span(&a_lambda)` calls it with an
+  argument (a zero-arity lambda raises); write `span { a_lambda.call }`.
+- The dummy's `tmp/pids/server.pid` may belong to the person's own server: start a scratch
+  one with `-P <scratch>/server.pid` and stop it by that PID.
+- Task forms post `subject_gid` (a GlobalID, located with `only:` crm's four record classes,
+  else 404) and `assignee_gid` (`chosen_owner(fallback, param: :assignee_gid)`), and come
+  back to `return_to` through `url_from` (a path in this app; anything else is ignored).
 
 ## GTD spike (2026-11-28)
 

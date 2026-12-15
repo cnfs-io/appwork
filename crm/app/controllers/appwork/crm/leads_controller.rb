@@ -11,7 +11,8 @@ module Appwork
       end
 
       def show
-        render Views::Leads::Show.new(lead: @lead, activities: @lead.activities.includes(:author).to_a)
+        render Views::Leads::Show.new(lead: @lead, activities: @lead.activities.includes(:author).to_a,
+                                     tasks: open_tasks(@lead), owners: assignee_options)
       end
 
       def new

@@ -14,7 +14,9 @@ module Appwork
               Link(href: appwork_crm.new_deal_path, variant: :primary) { t("appwork_crm.deals.new") }
             end
 
-            div(class: "mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4") do
+            overdue = @dashboard.overdue_tasks
+            div(class: "mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5") do
+              stat(:overdue_tasks, overdue, appwork_crm.tasks_path, alert: overdue.positive?)
               stat(:active_leads, @dashboard.active_leads, appwork_crm.leads_path)
               stat(:open_deals, @dashboard.open_deals, appwork_crm.deals_path)
               stat(:pipeline, money(@dashboard.pipeline_amount), appwork_crm.deals_path)
@@ -33,11 +35,11 @@ module Appwork
 
           def page_title = t("appwork_crm.dashboard.title")
 
-          def stat(key, value, href)
+          def stat(key, value, href, alert: false)
             a(href: href, class: "block", data: { crm_stat: key.to_s }) do
               Card(class: "p-5 transition-colors hover:bg-muted/50") do
                 p(class: "text-sm text-muted-foreground") { t("appwork_crm.dashboard.stats.#{key}") }
-                p(class: "mt-1 text-2xl font-semibold tabular-nums") { value.to_s }
+                p(class: [ "mt-1 text-2xl font-semibold tabular-nums", (alert ? "text-destructive" : nil) ]) { value.to_s }
               end
             end
           end

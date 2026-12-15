@@ -10,7 +10,8 @@ module Appwork
 
       def show
         render Views::Contacts::Show.new(contact: @contact, deals: @contact.deals.includes(:stage).recent.to_a,
-                                         activities: @contact.activities.includes(:author).to_a)
+                                         activities: @contact.activities.includes(:author).to_a,
+                                         tasks: open_tasks(@contact), owners: assignee_options)
       end
 
       def new

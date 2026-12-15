@@ -35,9 +35,15 @@ module Appwork
         candidates.include?(current_owner) ? candidates : [ current_owner, *candidates ]
       end
 
-      # The owner the form chose (a GlobalID among owner_options), else `fallback`
-      def chosen_owner(fallback)
-        gid = params[:owner_gid].presence
+      # Whom a task may be for: owner_options, the acting user first
+      def assignee_options = [ current_owner, *(owner_options - [ current_owner ]) ]
+
+      # A record's open tasks, soonest first, for its tasks card
+      def open_tasks(record) = record.tasks.open.by_due.includes(:assignee).to_a
+
+      # The owner (or assignee) the form chose (a GlobalID among owner_options), else `fallback`
+      def chosen_owner(fallback, param: :owner_gid)
+        gid = params[param].presence
         gid && owner_options.find { |owner| owner.to_gid.to_s == gid } || fallback
       end
 

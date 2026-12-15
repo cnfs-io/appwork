@@ -29,4 +29,8 @@ FactoryBot.define do
     association :subject, factory: :appwork_crm_contact
     body { "Called them" }
   end
+
+  factory :appwork_crm_task, class: "Appwork::Crm::Task" do
+    sequence(:title) { |n| "Task #{n}" }
+  end
 end

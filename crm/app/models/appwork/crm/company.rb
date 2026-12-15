@@ -5,6 +5,7 @@ module Appwork
       include Owned
       include Recorded
       include WithActivities
+      include WithTasks
 
       has_many :contacts, dependent: :nullify
       has_many :deals, dependent: :nullify

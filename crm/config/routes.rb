@@ -12,6 +12,8 @@ Appwork::Crm::Engine.routes.draw do
     patch :move, on: :member
   end
   resources :activities, only: [ :create, :destroy ]
+  # "My tasks" (index), and the tasks card on each record
+  resources :tasks, only: [ :index, :create, :update, :destroy ]
 
   root to: "dashboard#show"
 end

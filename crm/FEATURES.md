@@ -47,7 +47,7 @@ Have: polymorphic Activity (note/call/email/meeting) with an author; a feed on e
 
 | P | Feature | What | Where |
 |---|---------|------|-------|
-| P1 | Tasks | Title, due date, status (todo, in progress, done), assignee, on any CRM record. A "My tasks" screen with overdue first. The follow-up loop a CRM lives on | crm; later linked to gtd as next actions |
+| P1 ✓ | Tasks | Title, due date, status (todo, in progress, done), assignee, on any CRM record. A "My tasks" screen with overdue first. The follow-up loop a CRM lives on | crm; later linked to gtd as next actions |
 | P1 | Timeline | Per record: created, field changes (before → after), stage moves, activity and tasks, with who and when. Built on events; for the field changes, paper_trail (works on SQLite) is the candidate over our own table | crm |
 | P1 | Activity on several records | One note or call logged against a contact, its company and a deal at once (Twenty's note and task "targets") | crm |
 | P2 | Attachments | Files on any record, through Active Storage | crm |
@@ -164,7 +164,8 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
 
 1. ✓ **Events and created by** (branch `crm-p1`). Every later row builds on them. Soft delete
    is deferred (Foundations).
-2. **Tasks, and "My tasks".**
+2. ✓ **Tasks, and "My tasks"** (branch `crm-p1`). Reminders and recurring tasks are not
+   in it (Automation's built-in rules); nor is gtd.
 3. **Timeline**, built from events and activity.
 4. **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting.
 5. **Filters, sort and search** on every list.

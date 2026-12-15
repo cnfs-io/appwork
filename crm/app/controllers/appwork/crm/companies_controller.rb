@@ -11,7 +11,8 @@ module Appwork
 
       def show
         render Views::Companies::Show.new(company: @company, contacts: @company.contacts.by_name.to_a,
-                                          deals: @company.deals.includes(:stage).recent.to_a, activities: @company.activities.includes(:author).to_a)
+                                          deals: @company.deals.includes(:stage).recent.to_a, activities: @company.activities.includes(:author).to_a,
+                                          tasks: open_tasks(@company), owners: assignee_options)
       end
 
       def new

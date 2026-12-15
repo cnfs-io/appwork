@@ -1,7 +1,7 @@
 module Appwork
   module Crm
     # crm's sections as tabs (one "CRM" item in the shell's menu; these inside it). Companies
-    # only in company mode; Pipeline (the stages) last.
+    # only in company mode; Tasks (My tasks) beside the overview; Pipeline (the stages) last.
     class SectionNav < Partitia::Ui::Component
       def initialize(current:)
         @current = current
@@ -16,7 +16,7 @@ module Appwork
       private
 
       def sections
-        items = { dashboard: appwork_crm.root_path, leads: appwork_crm.leads_path, contacts: appwork_crm.contacts_path }
+        items = { dashboard: appwork_crm.root_path, tasks: appwork_crm.tasks_path, leads: appwork_crm.leads_path, contacts: appwork_crm.contacts_path }
         items[:companies] = appwork_crm.companies_path if Appwork::Crm.companies?
         items.merge(deals: appwork_crm.deals_path, stages: appwork_crm.stages_path)
       end

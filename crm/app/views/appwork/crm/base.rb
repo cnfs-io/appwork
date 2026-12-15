@@ -13,7 +13,7 @@ module Appwork
 
         private
 
-        # Which tab is current (:dashboard, :leads, :contacts, :companies, :deals, :stages)
+        # Which tab is current (:dashboard, :tasks, :leads, :contacts, :companies, :deals, :stages)
         def section = nil
 
         def crm_header(title, description: nil, &actions)

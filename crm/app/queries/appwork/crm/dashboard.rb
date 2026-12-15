@@ -1,12 +1,14 @@
 module Appwork
   module Crm
     # The figures on crm's home screen: leads to work, the open pipeline by stage, what was
-    # won this month, and the latest activity
+    # won this month, the latest activity, and how many of the user's tasks are overdue
     class Dashboard
       StageTotal = Data.define(:stage, :count, :amount)
 
-      def initialize(now: Time.current)
+      # user: whose tasks count (the signed-in user), or nil
+      def initialize(now: Time.current, user: nil)
         @now = now
+        @user = user
       end
 
       def active_leads = Lead.active.count
@@ -14,6 +16,8 @@ module Appwork
       def open_deals = Deal.open.count
 
       def pipeline_amount = Deal.open.sum(:amount)
+
+      def overdue_tasks = @user ? MyTasks.new(assignee: @user, today: @now.to_date).overdue_count : 0
 
       def won_this_month = Deal.won.where(closed_at: @now.all_month).sum(:amount)
 

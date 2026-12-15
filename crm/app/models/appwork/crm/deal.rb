@@ -6,6 +6,7 @@ module Appwork
       include Owned
       include Recorded
       include WithActivities
+      include WithTasks
 
       belongs_to :stage
       belongs_to :contact, optional: true

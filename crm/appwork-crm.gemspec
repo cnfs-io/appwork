@@ -27,7 +27,7 @@ Gem::Specification.new do |spec|
   spec.metadata["partitia.requires"] = "partitia-support partitia-ui"
   spec.metadata["partitia.tenancy"] = "single"
   spec.metadata["partitia.tables"] = "tenant"
-  spec.metadata["partitia.provides"] = "crm leads contacts companies deals"
+  spec.metadata["partitia.provides"] = "crm leads contacts companies deals tasks"
   spec.metadata["partitia.notes"] = "Company-based or individual-based (APPWORK_CRM_MODE); the host wires who owns records (Appwork::Crm.current_owner, default current_user)"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do

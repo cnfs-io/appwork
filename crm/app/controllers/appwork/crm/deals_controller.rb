@@ -12,7 +12,8 @@ module Appwork
       end
 
       def show
-        render Views::Deals::Show.new(deal: @deal, stages: Stage.ordered.to_a, activities: @deal.activities.includes(:author).to_a)
+        render Views::Deals::Show.new(deal: @deal, stages: Stage.ordered.to_a, activities: @deal.activities.includes(:author).to_a,
+                                     tasks: open_tasks(@deal), owners: assignee_options)
       end
 
       def new

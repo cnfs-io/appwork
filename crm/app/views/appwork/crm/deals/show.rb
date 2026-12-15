@@ -5,10 +5,12 @@ module Appwork
         # A deal: its details and activity on the left; on the right its stage (one click to
         # move it) and whom it is with (its contact, and its company in company mode)
         class Show < Base
-          def initialize(deal:, stages:, activities:)
+          def initialize(deal:, stages:, activities:, tasks:, owners:)
             @deal = deal
             @stages = stages
             @activities = activities
+            @tasks = tasks
+            @owners = owners
           end
 
           def view_template
@@ -25,6 +27,7 @@ module Appwork
               end
               div(class: "space-y-6") do
                 stages_card
+                render TaskCard.new(subject: @deal, tasks: @tasks, owners: @owners)
                 party_card(:contact, @deal.contact, [ @deal.contact&.title, @deal.contact&.email ])
                 party_card(:company, @deal.account, [ @deal.account&.industry, @deal.account&.website ]) if companies?
               end
