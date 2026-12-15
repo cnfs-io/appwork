@@ -169,15 +169,16 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
    is deferred (Foundations).
 2. ✓ **Tasks, and "My tasks"** (branch `crm-p1`). Reminders and recurring tasks are not
    in it (Automation's built-in rules); nor is gtd.
-3. **Timeline**, built from events and activity.
-4. **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting.
-5. **Filters, sort and search** on every list.
-6. **Deal types, referred by and the person fields.** What individual mode needs: the person
+3. **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting.
+4. **Filters, sort and search** on every list.
+5. **Deal types, referred by and the person fields.** What individual mode needs: the person
    is the account, and the same contact closes several deals over time.
-7. **Company domain, contact uniqueness, the point of contact and the account owner.** The
+6. **Company domain, contact uniqueness, the point of contact and the account owner.** The
    uniqueness keys import needs. In individual mode, only contact uniqueness applies.
-8. **CSV import with upsert, and CSV export.**
-9. **Activity on several records.**
+7. **CSV import with upsert, and CSV export.**
+8. **Activity on several records.**
+9. **Timeline**, built from events and activity. Last: nothing above depends on it (only
+   stale-deal and time-in-stage reporting will use its change history).
 
 Each P1 item must work in both modes (`company` and `individual`). Consumers' notes, such as
 an app's mapping onto these features, live with that app, not here.
