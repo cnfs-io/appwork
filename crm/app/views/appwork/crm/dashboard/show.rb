@@ -19,7 +19,7 @@ module Appwork
               stat(:overdue_tasks, overdue, appwork_crm.tasks_path, alert: overdue.positive?)
               stat(:active_leads, @dashboard.active_leads, appwork_crm.leads_path)
               stat(:open_deals, @dashboard.open_deals, appwork_crm.deals_path)
-              stat(:pipeline, money(@dashboard.pipeline_amount), appwork_crm.deals_path)
+              stat(:pipeline, money(@dashboard.pipeline_amount), appwork_crm.board_deals_path)
               stat(:won_this_month, money(@dashboard.won_this_month), appwork_crm.deals_path(stage: @dashboard.won_stage&.id))
             end
 
@@ -48,7 +48,10 @@ module Appwork
             stages = @dashboard.pipeline
             top = stages.map(&:amount).max.to_f
             Card do
-              CardHeader { CardTitle(class: "text-base") { t("appwork_crm.dashboard.pipeline") } }
+              CardHeader(class: "flex-row items-center justify-between space-y-0") do
+                CardTitle(class: "text-base") { t("appwork_crm.dashboard.pipeline") }
+                Link(href: appwork_crm.board_deals_path, variant: :ghost, size: :sm, data: { crm: "board" }) { t("appwork_crm.dashboard.board") }
+              end
               CardContent(class: "space-y-4") do
                 stages.each do |total|
                   a(href: appwork_crm.deals_path(stage: total.stage.id), class: "block space-y-1", data: { crm_stage: total.stage.id.to_s }) do

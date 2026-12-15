@@ -92,6 +92,12 @@
       done, due day, optional subject, assignee among `owner_candidates`, `Recorded`,
       `appwork_crm.task.completed`); "Tasks" tab (My tasks: overdue, today, upcoming, no date;
       Done), a Tasks card with quick add on every record, "My overdue tasks" on the dashboard
+- [x] P1 #3 (branch `crm-p1`, 2026-12-15): the pipeline board (`/crm/deals/board`, a List /
+      Board switch on Deals): `DealBoard` (query: a column per stage with count and amount; won
+      and lost only the last 30 days, with "N more"), `PipelineBoard` (generic component: plain
+      columns and a card callable, for partitia-ui and gtd later), `DealCard` (← / → and a
+      "move to" select, plain forms to `stage` with `return_to`, 303 back). Mine / Everyone;
+      the dashboard's pipeline links to it. Drag-and-drop deferred (needs JS: a decision)
 - [ ] Features by area and priority (P1–P3), from a survey of Twenty: `crm/FEATURES.md`;
       P1 in its suggested order next
 
@@ -113,6 +119,10 @@
 - Task forms post `subject_gid` (a GlobalID, located with `only:` crm's four record classes,
   else 404) and `assignee_gid` (`chosen_owner(fallback, param: :assignee_gid)`), and come
   back to `return_to` through `url_from` (a path in this app; anything else is ignored).
+  `DealsController#stage` does the same (the board's moves).
+- An `sr-only` element (absolute) inside a horizontal scroller widens the whole page unless
+  an ancestor inside the scroller is `relative` (`PipelineBoard` is).
+- `money` lives in `Appwork::Crm::Formatting`, shared by `Views::Base` and the components.
 
 ## GTD spike (2026-11-28)
 

@@ -1,7 +1,7 @@
 module Appwork
   module Crm
     class DealsController < ApplicationController
-      before_action :set_deal, except: %i[index new create]
+      before_action :set_deal, except: %i[index board new create]
 
       def index
         stages = Stage.ordered.to_a
@@ -9,6 +9,14 @@ module Appwork
         deals = Deal.includes(:stage, :contact, :company, :owner).recent
         deals = stage ? deals.where(stage: stage) : deals.open
         render Views::Deals::Index.new(deals: deals.to_a, stages: stages, stage: stage)
+      end
+
+      # The pipeline board: a column per stage; ?scope=mine for the acting user's deals only
+      def board
+        mine = params[:scope] == "mine"
+        board = DealBoard.new(owner: (current_owner if mine))
+        render Views::Deals::Board.new(columns: board.columns, overdue_task_deal_ids: board.overdue_task_deal_ids,
+                                       stages: Stage.ordered.to_a, mine: mine, return_to: board_deals_path(scope: (mine ? "mine" : nil)))
       end
 
       def show
@@ -37,12 +45,14 @@ module Appwork
         render form(@deal), status: :unprocessable_content
       end
 
-      # Move the deal to another stage (the stage buttons on its screen: stage_id)
+      # Move the deal to another stage (stage_id: the stage buttons on its screen, the board's
+      # arrows and select), back to return_to (a path in this app, e.g. the board), else the deal
       def stage
+        back = url_from(params[:return_to]) || @deal
         if @deal.update(stage: Stage.find_by(id: params[:stage_id]))
-          redirect_to @deal, notice: t("appwork_crm.flash.stage", stage: @deal.stage.name), status: :see_other
+          redirect_to back, notice: t("appwork_crm.flash.stage", name: @deal.name, stage: @deal.stage.name), status: :see_other
         else
-          redirect_to @deal, alert: @deal.errors.full_messages.to_sentence, status: :see_other
+          redirect_to back, alert: @deal.errors.full_messages.to_sentence, status: :see_other
         end
       end
 

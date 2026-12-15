@@ -2,7 +2,7 @@ module Appwork
   module Crm
     # A contact's or company's deals, newest first, with a link to add one for it
     class DealList < Partitia::Ui::Component
-      include Phlex::Rails::Helpers::NumberToCurrency
+      include Formatting
 
       def initialize(deals:, new_deal_path:)
         @deals = deals
@@ -30,13 +30,6 @@ module Appwork
             end
           end
         end
-      end
-
-      private
-
-      def money(amount)
-        currency = Appwork::Crm.config.currency
-        number_to_currency(amount, unit: currency == "USD" ? "$" : "#{currency} ", precision: 0)
       end
     end
   end

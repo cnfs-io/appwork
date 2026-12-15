@@ -33,7 +33,7 @@ en:
       updated: "%{name} saved."
       deleted: "%{name} deleted."
       converted: "%{name} converted."
-      stage: "Moved to %{stage}."
+      stage: "Moved %{name} to %{stage}."
       logged: "Activity logged."
       activity_deleted: "Activity deleted."
     history:
@@ -68,6 +68,7 @@ en:
       title: "CRM"
       description: "Leads to work, the open pipeline and the latest activity."
       pipeline: "Open pipeline"
+      board: "Board"
       recent: "Recent activity"
       stats:
         active_leads: "Active leads"
@@ -134,6 +135,30 @@ en:
       count:
         one: "1 deal"
         other: "%{count} deals"
+      views:
+        label: "View"
+        list: "List"
+        board: "Board"
+    board:
+      title: "Pipeline board"
+      description: "Open deals by stage; won and lost from the last %{days} days."
+      label: "Deals by stage"
+      empty: "No deals"
+      window: "Last %{days} days"
+      more:
+        one: "1 more"
+        other: "%{count} more"
+      scopes:
+        label: "Whose deals"
+        everyone: "Everyone"
+        mine: "Mine"
+      expected: "Close %{on}"
+      past_due: "Past due: %{on}"
+      overdue_tasks: "Overdue tasks"
+      previous: "Move %{name} back to %{stage}"
+      next: "Move %{name} on to %{stage}"
+      move_to: "Move %{name} to"
+      move: "Move"
     stages:
       title: "Pipeline"
       description: "The stages deals move through, in order. Won and lost stages close a deal."

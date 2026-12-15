@@ -57,7 +57,7 @@ RSpec.describe "Appwork::Crm records", type: :request do
     expect(deal.reload).to be_won
     expect(deal.closed_at).to be_present
     follow_redirect!
-    expect(page.text).to include("Moved to Won.")
+    expect(page.text).to include("Moved #{deal.name} to Won.")
     expect(page.at("#stages [aria-current=step]").text).to include("Won")
   end
 

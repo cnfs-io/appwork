@@ -4,7 +4,7 @@ module Appwork
       # crm's screens: partitia-ui's View, crm's section tabs above the page header, and the
       # field, detail and badge helpers the screens share
       class Base < Partitia::Ui::View
-        include Phlex::Rails::Helpers::NumberToCurrency
+        include Formatting
 
         # Stages are data: won and lost by kind; open stages cycle through these by position
         OPEN_STAGE_BADGES = %i[sky indigo amber violet teal fuchsia].freeze
@@ -22,11 +22,6 @@ module Appwork
         end
 
         def companies? = Appwork::Crm.companies?
-
-        def money(amount)
-          currency = Appwork::Crm.config.currency
-          number_to_currency(amount || 0, unit: currency == "USD" ? "$" : "#{currency} ", precision: 0)
-        end
 
         def date(value) = value && I18n.l(value.to_date, format: :long)
 
@@ -75,6 +70,20 @@ module Appwork
           nav(class: "mb-4 flex flex-wrap gap-2", aria_label: t("appwork_crm.filter")) do
             pill(path_for.call(nil), default_label, current.nil?)
             options.each { |value, label| pill(path_for.call(value), label, current == value) }
+          end
+        end
+
+        # The deals' List / Board switch
+        def view_switch(current)
+          nav(class: "inline-flex rounded-md border border-border p-0.5", aria_label: t("appwork_crm.deals.views.label"), data: { crm: "views" }) do
+            { list: appwork_crm.deals_path, board: appwork_crm.board_deals_path }.each do |key, href|
+              active = key == current
+              a(href: href, aria_current: (active ? "page" : nil), data: { crm_view: key.to_s },
+                class: [ "rounded px-3 py-1 text-sm transition-colors",
+                         active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground" ]) do
+                t("appwork_crm.deals.views.#{key}")
+              end
+            end
           end
         end
 

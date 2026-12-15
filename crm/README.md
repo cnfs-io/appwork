@@ -64,6 +64,21 @@ Leads, contacts, companies, deals and tasks are `Recorded`:
   | `appwork_crm.lead.converted` | `contact_id`, `deal_id` |
   | `appwork_crm.task.completed` | `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
 
+## Screens
+
+Tabs under one "CRM" item: Overview (dashboard), Tasks (My tasks), Leads, Contacts, Companies
+(company mode), Deals, Pipeline (the stages). Each resource has index, show and new/edit.
+
+Deals has a List / Board switch. The board (`/crm/deals/board`, `DealBoard` query,
+`PipelineBoard` component) has a column per stage in pipeline order, each with its count and
+summed amount. Won and lost columns show only deals closed in the last
+`DealBoard::CLOSED_WINDOW` (30 days), with an "N more" link to the list at that stage. Cards
+show the company (company mode) and the contact, amount, owner, expected close (red when an
+open deal is past it) and a mark for overdue tasks. Each card moves with ← / → or a "move to"
+select: plain forms that PATCH `/crm/deals/:id/stage` with `return_to`, answered 303 back to the
+board. `?scope=mine` shows only the acting user's deals. On a phone the columns scroll sideways
+inside the board. There is no drag-and-drop: it needs JavaScript (FEATURES.md).
+
 `Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.
 
 ## Development

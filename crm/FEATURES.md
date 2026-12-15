@@ -60,11 +60,12 @@ Have: polymorphic Activity (note/call/email/meeting) with an author; a feed on e
 
 ## Lists and navigation
 
-Have: index screens per resource; the dashboard.
+Have: index screens per resource; the dashboard; the pipeline board.
 
 | P | Feature | What | Where |
 |---|---------|------|-------|
-| P1 | Pipeline board | Deals as a kanban by stage; drag to move. The count and summed amount per column are the pipeline report | crm + partitia-ui (board component; the gtd Kanban gap) |
+| P1 ✓ | Pipeline board | Deals as a kanban by stage. The count and summed amount per column are the pipeline report. Moves with ←/→ and a "move to" select (plain forms); won and lost columns show the last 30 days | crm (`PipelineBoard`, generic, to move to partitia-ui for gtd's Kanban) |
+| P2 | Drag-and-drop on the board | Drag a card to another column. Needs JavaScript, which ADR 0008 keeps out of engines: the precedent is an installer adding RubyUI Stimulus components into the *app*. A decision for the person before it is built | crm installer + the app |
 | P1 | Filters and sort | Typed filters (text contains, date ranges, stage, owner, "mine") and sort by column, kept in the URL | crm, on a partitia-ui list base |
 | P1 | Search | One search box across contacts, companies, deals and leads; Postgres full text | crm |
 | P2 | Saved views | Name a filter, sort and column set; personal or shared; listed in the section nav | crm (+ partitia-ui) |
@@ -112,7 +113,7 @@ Have: the dashboard (open deals, pipeline value, recent activity).
 
 | P | Feature | What |
 |---|---------|------|
-| P1 | Pipeline by stage | Count and amount per stage (shared with the board's column totals) |
+| P1 ✓ | Pipeline by stage | Count and amount per stage: the board's column totals (`DealBoard`); the dashboard's open pipeline |
 | P2 | Won and lost over time | Monthly won and lost amounts; win rate; average deal size and days to close |
 | P2 | Per owner | Pipeline, won and overdue tasks per owner |
 | P2 | Stale deals | Open deals with no activity in N days, or past their expected close date |
@@ -169,7 +170,8 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
    is deferred (Foundations).
 2. ✓ **Tasks, and "My tasks"** (branch `crm-p1`). Reminders and recurring tasks are not
    in it (Automation's built-in rules); nor is gtd.
-3. **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting.
+3. ✓ **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting
+   (branch `crm-p1`). Drag-and-drop is a follow-up needing a decision (Lists and navigation).
 4. **Filters, sort and search** on every list.
 5. **Deal types, referred by and the person fields.** What individual mode needs: the person
    is the account, and the same contact closes several deals over time.

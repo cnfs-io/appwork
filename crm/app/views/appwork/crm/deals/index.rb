@@ -12,6 +12,7 @@ module Appwork
 
           def view_template
             crm_header(t("appwork_crm.deals.title"), description: t("appwork_crm.deals.description", total: money(@deals.sum(&:amount)))) do
+              view_switch(:list)
               Link(href: appwork_crm.new_deal_path, variant: :primary) { t("appwork_crm.deals.new") }
             end
 
