@@ -106,7 +106,7 @@
   `open-deals`; pass strings.
 - RubyUI's `NativeSelect` wraps the select in a `w-fit` div; crm's `full_width` stretches it.
 - Inputs get `input_value`: a BigDecimal's `to_s` is `0.1e4`, and Phlex refuses a Float.
-- The dummy's `DUMMY_USER=Ada` (development only) signs in without the switcher, for
+- The dummy's `DUMMY_USER=Yann` (development only) signs in without the switcher, for
   headless screenshots and curl.
 - Stage names are data: no i18n for them (only `appwork_crm.stages.kinds.*`); filters and
   `data-crm-stage` use the stage's id. Specs start with the default pipeline

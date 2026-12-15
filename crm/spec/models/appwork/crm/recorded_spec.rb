@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Appwork::Crm::Recorded do
-  let(:ada) { create(:person, name: "Ada") }
-  let(:grace) { create(:person, name: "Grace") }
+  let(:yann) { create(:person, name: "Yann") }
+  let(:zaki) { create(:person, name: "Zaki") }
 
   # The appwork_crm.* events emitted while the block runs, as [name, payload]
   def events
@@ -16,11 +16,11 @@ RSpec.describe Appwork::Crm::Recorded do
 
   describe "who made and changed it" do
     it "stamps the request's actor as creator, then as updater on each change" do
-      Appwork::Crm::Current.set(actor: ada) { @company = create(:appwork_crm_company, name: "Acme") }
-      expect(@company).to have_attributes(creator: ada, updater: ada)
+      Appwork::Crm::Current.set(actor: yann) { @company = create(:appwork_crm_company, name: "Harbourview Logistics") }
+      expect(@company).to have_attributes(creator: yann, updater: yann)
 
-      Appwork::Crm::Current.set(actor: grace) { @company.update!(industry: "Rockets") }
-      expect(@company.reload).to have_attributes(creator: ada, updater: grace)
+      Appwork::Crm::Current.set(actor: zaki) { @company.update!(industry: "Healthcare") }
+      expect(@company.reload).to have_attributes(creator: yann, updater: zaki)
     end
 
     it "leaves them blank without an actor (the console, a job)" do
@@ -32,15 +32,15 @@ RSpec.describe Appwork::Crm::Recorded do
     it "announces created, updated (attribute names only) and destroyed" do
       contact = nil
       heard = events do
-        Appwork::Crm::Current.set(actor: ada) do
-          contact = create(:appwork_crm_contact, first_name: "Ellen", email: "ellen@wy.example")
-          contact.update!(email: "ripley@wy.example")
+        Appwork::Crm::Current.set(actor: yann) do
+          contact = create(:appwork_crm_contact, first_name: "Daniel", email: "daniel@harbourview.example")
+          contact.update!(email: "daniel.okafor@example.com")
           contact.destroy!
         end
       end
 
       expect(heard.map(&:first)).to eq(%w[created updated destroyed].map { |verb| "appwork_crm.contact.#{verb}" })
-      expect(heard.map(&:last)).to all(include(id: contact.id, actor: ada.to_gid_param))
+      expect(heard.map(&:last)).to all(include(id: contact.id, actor: yann.to_gid_param))
       expect(heard[1].last[:changed]).to eq([ "email" ])
       expect(heard.flat_map { |_, payload| payload.values }.join).not_to include("ripley")
     end
@@ -56,9 +56,9 @@ RSpec.describe Appwork::Crm::Recorded do
     end
 
     it "announces a converted lead" do
-      lead = create(:appwork_crm_lead, first_name: "Ellen")
+      lead = create(:appwork_crm_lead, first_name: "Daniel")
 
-      heard = events { Appwork::Crm::ConvertLead.call(lead: lead, deal: { name: "Terraforming" }) }
+      heard = events { Appwork::Crm::ConvertLead.call(lead: lead, deal: { name: "Basic Training — January" }) }
 
       expect(heard.to_h["appwork_crm.lead.converted"]).to include(id: lead.id, contact_id: lead.reload.contact_id, deal_id: lead.deal_id)
     end

@@ -9,7 +9,7 @@ class ApplicationController < ActionController::Base
     gid = session[:current_user_gid]
     return GlobalID::Locator.locate(gid) if gid
 
-    # Development only: DUMMY_USER=Ada signs in as that person (headless screenshots, curl)
+    # Development only: DUMMY_USER=Yann signs in as that person (headless screenshots, curl)
     Person.find_by(name: ENV["DUMMY_USER"]) if Rails.env.development? && ENV["DUMMY_USER"]
   end
   helper_method :current_user

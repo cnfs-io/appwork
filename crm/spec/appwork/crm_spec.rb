@@ -7,19 +7,19 @@ RSpec.describe Appwork::Crm do
   View = Struct.new(:controller)
 
   it "takes the owner from the host controller's current_user by default" do
-    expect(described_class.owner_for(Controller.new(:ada))).to eq(:ada)
-    expect(described_class.owner_for(View.new(Controller.new(:ada)))).to eq(:ada)
+    expect(described_class.owner_for(Controller.new(:yann))).to eq(:yann)
+    expect(described_class.owner_for(View.new(Controller.new(:yann)))).to eq(:yann)
     expect(described_class.owner_for(Object.new)).to be_nil
   end
 
   it "takes the owner from the current_owner seam when set" do
     described_class.current_owner = ->(_controller) { :bob }
 
-    expect(described_class.owner_for(Controller.new(:ada))).to eq(:bob)
+    expect(described_class.owner_for(Controller.new(:yann))).to eq(:bob)
   end
 
   it "labels any host model by name, else email" do
-    expect(described_class.owner_label(Person.new(name: "Ada"))).to eq("Ada")
+    expect(described_class.owner_label(Person.new(name: "Yann"))).to eq("Yann")
     expect(described_class.owner_label(Struct.new(:email).new("a@b.c"))).to eq("a@b.c")
     expect(described_class.owner_label(nil)).to be_nil
   end
@@ -28,7 +28,7 @@ RSpec.describe Appwork::Crm do
     item = Partitia::Support.navigation.items(:main, context: :default).find { |i| i.id == :crm }
 
     expect(item).to have_attributes(label: "appwork_crm.navigation.crm", icon: "users")
-    expect(item.visible?(View.new(Controller.new(:ada)))).to be(true)
+    expect(item.visible?(View.new(Controller.new(:yann)))).to be(true)
     expect(item.visible?(View.new(Controller.new(nil)))).to be(false)
   end
 

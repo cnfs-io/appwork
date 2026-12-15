@@ -1,33 +1,33 @@
 require "rails_helper"
 
 RSpec.describe "Appwork::Crm records", type: :request do
-  let(:ada) { create(:person, name: "Ada") }
-  let(:grace) { create(:person, name: "Grace") }
+  let(:yann) { create(:person, name: "Yann") }
+  let(:zaki) { create(:person, name: "Zaki") }
 
   def page = Nokogiri::HTML(response.body)
 
-  before { sign_in ada }
+  before { sign_in yann }
 
   it "creates a lead owned by the signed-in user, 303 to it" do
-    post "/crm/leads", params: { lead: { first_name: "Marge", email: "marge@example.com", source: "referral" } }
+    post "/crm/leads", params: { lead: { first_name: "Priya", email: "priya@example.com", source: "referral" } }
 
     lead = Appwork::Crm::Lead.last
     expect(response).to redirect_to("/crm/leads/#{lead.id}")
     expect(response).to have_http_status(:see_other)
-    expect(lead).to have_attributes(first_name: "Marge", owner: ada, status: "open")
+    expect(lead).to have_attributes(first_name: "Priya", owner: yann, status: "open")
   end
 
   it "assigns a record to another candidate owner" do
-    post "/crm/companies", params: { company: { name: "Acme" }, owner_gid: grace.to_gid.to_s }
+    post "/crm/companies", params: { company: { name: "Harbourview Logistics" }, owner_gid: zaki.to_gid.to_s }
 
-    expect(Appwork::Crm::Company.last.owner).to eq(grace)
+    expect(Appwork::Crm::Company.last.owner).to eq(zaki)
   end
 
   it "ignores an owner who is not a candidate" do
     stranger = Appwork::Crm::Company.create!(name: "Not a person")
-    post "/crm/companies", params: { company: { name: "Acme" }, owner_gid: stranger.to_gid.to_s }
+    post "/crm/companies", params: { company: { name: "Harbourview Logistics" }, owner_gid: stranger.to_gid.to_s }
 
-    expect(Appwork::Crm::Company.last.owner).to eq(ada)
+    expect(Appwork::Crm::Company.last.owner).to eq(yann)
   end
 
   it "answers 422 with the errors for an invalid record" do
@@ -130,13 +130,13 @@ RSpec.describe "Appwork::Crm records", type: :request do
   end
 
   it "converts a lead into a contact, company and deal, landing on the deal" do
-    lead = create(:appwork_crm_lead, first_name: "Ellen", company_name: "Weyland-Yutani")
+    lead = create(:appwork_crm_lead, first_name: "Daniel", company_name: "Harbourview Logistics")
 
-    post "/crm/leads/#{lead.id}/convert", params: { deal: { name: "Terraforming", amount: "5000" } }
+    post "/crm/leads/#{lead.id}/convert", params: { deal: { name: "Basic Training — January", amount: "600" } }
 
     deal = Appwork::Crm::Deal.last
     expect(response).to redirect_to("/crm/deals/#{deal.id}")
-    expect(deal.company.name).to eq("Weyland-Yutani")
+    expect(deal.company.name).to eq("Harbourview Logistics")
     expect(lead.reload).to be_converted
   end
 
@@ -152,7 +152,7 @@ RSpec.describe "Appwork::Crm records", type: :request do
   it "keeps company_id out of a contact in individual mode" do
     company = create(:appwork_crm_company)
     with_mode("individual") do
-      post "/crm/contacts", params: { contact: { first_name: "Sam", company_id: company.id } }
+      post "/crm/contacts", params: { contact: { first_name: "Eve", company_id: company.id } }
     end
 
     expect(Appwork::Crm::Contact.last.company).to be_nil
@@ -165,13 +165,13 @@ RSpec.describe "Appwork::Crm records", type: :request do
       post "/crm/activities", params: { activity: { subject_type: "Appwork::Crm::Contact", subject_id: contact.id, kind: "call", body: "Left a voicemail" } }
 
       expect(response).to redirect_to("/crm/contacts/#{contact.id}")
-      expect(contact.activities.last).to have_attributes(kind: "call", body: "Left a voicemail", author: ada)
+      expect(contact.activities.last).to have_attributes(kind: "call", body: "Left a voicemail", author: yann)
       follow_redirect!
-      expect(page.at("[data-crm=activities]").text).to include("Left a voicemail", "Ada")
+      expect(page.at("[data-crm=activities]").text).to include("Left a voicemail", "Yann")
     end
 
     it "refuses a subject that is not crm's" do
-      post "/crm/activities", params: { activity: { subject_type: "Person", subject_id: ada.id, body: "x" } }
+      post "/crm/activities", params: { activity: { subject_type: "Person", subject_id: yann.id, body: "x" } }
 
       expect(response).to have_http_status(:not_found)
     end

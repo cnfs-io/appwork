@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Appwork::Crm::Task do
-  let(:ada) { create(:person, name: "Ada") }
-  let(:grace) { create(:person, name: "Grace") }
+  let(:yann) { create(:person, name: "Yann") }
+  let(:zaki) { create(:person, name: "Zaki") }
 
   # The appwork_crm.* events emitted while the block runs, as [name, payload]
   def events
@@ -20,14 +20,14 @@ RSpec.describe Appwork::Crm::Task do
     %i[appwork_crm_lead appwork_crm_contact appwork_crm_company appwork_crm_deal].each do |factory|
       expect(create(:appwork_crm_task, subject: create(factory))).to be_persisted
     end
-    expect(described_class.new(title: "x", subject: ada)).not_to be_valid
+    expect(described_class.new(title: "x", subject: yann)).not_to be_valid
   end
 
   it "is for the request's actor unless given someone, and starts as todo" do
-    task = Appwork::Crm::Current.set(actor: ada) { create(:appwork_crm_task) }
-    expect(task).to have_attributes(assignee: ada, creator: ada, status: "todo")
+    task = Appwork::Crm::Current.set(actor: yann) { create(:appwork_crm_task) }
+    expect(task).to have_attributes(assignee: yann, creator: yann, status: "todo")
 
-    expect(Appwork::Crm::Current.set(actor: ada) { create(:appwork_crm_task, assignee: grace) }.assignee).to eq(grace)
+    expect(Appwork::Crm::Current.set(actor: yann) { create(:appwork_crm_task, assignee: zaki) }.assignee).to eq(zaki)
   end
 
   it "refuses a status it does not have" do
@@ -62,19 +62,19 @@ RSpec.describe Appwork::Crm::Task do
     let(:today) { Date.new(2026, 12, 15) }
 
     it "sorts open tasks by when they are due, against the day given" do
-      late = create(:appwork_crm_task, due_on: today - 1, assignee: ada)
-      now = create(:appwork_crm_task, due_on: today, assignee: ada)
-      soon = create(:appwork_crm_task, due_on: today + 3, assignee: ada)
-      whenever = create(:appwork_crm_task, due_on: nil, assignee: ada)
-      finished = create(:appwork_crm_task, due_on: today - 5, status: :done, assignee: ada)
-      theirs = create(:appwork_crm_task, due_on: today - 1, assignee: grace)
+      late = create(:appwork_crm_task, due_on: today - 1, assignee: yann)
+      now = create(:appwork_crm_task, due_on: today, assignee: yann)
+      soon = create(:appwork_crm_task, due_on: today + 3, assignee: yann)
+      whenever = create(:appwork_crm_task, due_on: nil, assignee: yann)
+      finished = create(:appwork_crm_task, due_on: today - 5, status: :done, assignee: yann)
+      theirs = create(:appwork_crm_task, due_on: today - 1, assignee: zaki)
 
       expect(described_class.open).to contain_exactly(late, now, soon, whenever, theirs)
       expect(described_class.overdue(today)).to contain_exactly(late, theirs)
       expect(described_class.due_today(today)).to eq([ now ])
       expect(described_class.upcoming(today)).to eq([ soon ])
       expect(described_class.undated).to eq([ whenever ])
-      expect(described_class.assigned_to(ada).open.by_due).to eq([ late, now, soon, whenever ])
+      expect(described_class.assigned_to(yann).open.by_due).to eq([ late, now, soon, whenever ])
       expect(described_class.recently_completed).to eq([ finished ])
     end
   end
@@ -84,7 +84,7 @@ RSpec.describe Appwork::Crm::Task do
       deal = create(:appwork_crm_deal)
       task = nil
       heard = events do
-        Appwork::Crm::Current.set(actor: ada) do
+        Appwork::Crm::Current.set(actor: yann) do
           task = create(:appwork_crm_task, title: "Send the contract", notes: "secret terms", subject: deal)
           task.update!(status: :done)
         end
@@ -92,7 +92,7 @@ RSpec.describe Appwork::Crm::Task do
 
       expect(heard.map(&:first)).to eq(%w[appwork_crm.task.created appwork_crm.task.updated appwork_crm.task.completed])
       expect(heard.to_h["appwork_crm.task.completed"]).to eq(
-        id: task.id, actor: ada.to_gid_param, subject_type: "Appwork::Crm::Deal", subject_id: deal.id, assignee: ada.to_gid_param
+        id: task.id, actor: yann.to_gid_param, subject_type: "Appwork::Crm::Deal", subject_id: deal.id, assignee: yann.to_gid_param
       )
       expect(heard.to_h["appwork_crm.task.updated"][:changed]).to contain_exactly("status", "completed_at")
       expect(heard.flat_map { |_, payload| payload.values }.join).not_to include("contract", "secret")
