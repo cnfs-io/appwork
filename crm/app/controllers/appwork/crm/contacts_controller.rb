@@ -5,7 +5,7 @@ module Appwork
 
       def index
         list = list_for(Lists::Contacts, Contact.includes(:company, :owner))
-        render Views::Contacts::Index.new(contacts: list.results.to_a, list: list)
+        render Views::Contacts::Index.new(contacts: list.records.to_a, list: list)
       end
 
       def show

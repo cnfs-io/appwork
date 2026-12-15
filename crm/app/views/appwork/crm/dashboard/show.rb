@@ -15,7 +15,8 @@ module Appwork
             end
 
             overdue = @dashboard.overdue_tasks
-            div(class: "mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5") do
+            # No hover prefetch (Turbo's): each tile and stage is a list's worth of queries
+            div(class: "mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5", data: { turbo_prefetch: "false" }) do
               stat(:overdue_tasks, overdue, appwork_crm.tasks_path, alert: overdue.positive?)
               stat(:active_leads, @dashboard.active_leads, appwork_crm.leads_path)
               stat(:open_deals, @dashboard.open_deals, appwork_crm.deals_path)
@@ -23,7 +24,7 @@ module Appwork
               stat(:won_this_month, money(@dashboard.won_this_month), appwork_crm.deals_path(stage: @dashboard.won_stage&.id))
             end
 
-            div(class: "grid gap-6 lg:grid-cols-2") do
+            div(class: "grid gap-6 lg:grid-cols-2", data: { turbo_prefetch: "false" }) do
               pipeline
               recent_activity
             end

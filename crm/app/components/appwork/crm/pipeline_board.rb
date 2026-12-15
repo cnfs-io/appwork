@@ -22,9 +22,9 @@ module Appwork
       end
 
       # `relative`: an absolute (sr-only) element in a card must not widen the page from inside
-      # the scroller
+      # the scroller. No hover prefetch (Turbo's) on its many links.
       def view_template
-        div(id: @id, role: "region", aria_label: @label, tabindex: "0",
+        div(id: @id, role: "region", aria_label: @label, tabindex: "0", data: { turbo_prefetch: "false" },
             class: "relative -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-4 focus-visible:outline-none") do
           @columns.each { |column| column(column) }
         end

@@ -60,12 +60,11 @@ module Appwork
           end
         end
 
-        # --- lists (Lists::*, partitia-ui's list base: filters and sort in the URL) ---------
+        # --- lists (Lists::*, partitia-ui's list base: filters, sort and page in the URL) ---
 
-        def list_filters = render(Partitia::Ui::ListFilters.new(list: @list))
-
-        # A column header that sorts the list by `key` (a plain header when the list cannot)
-        def sort_head(key, label, **attrs) = render(Partitia::Ui::SortHeader.new(list: @list, key: key, label: label, **attrs))
+        # The list on RubyUI's DataTable (partitia-ui's ListTable): search, filters, the table
+        # (yielded the ListTable: table.sort_head(key, label) for a column header), pages
+        def list_table(id, note: nil, &) = render(Partitia::Ui::ListTable.new(list: @list, id: id, note: note), &)
 
         # The empty list's row: `empty` when nothing is filtered, else that nothing matches
         def empty_list_row(cols, empty)

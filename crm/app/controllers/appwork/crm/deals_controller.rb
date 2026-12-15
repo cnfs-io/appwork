@@ -5,7 +5,7 @@ module Appwork
 
       def index
         list = list_for(Lists::Deals, Deal.includes(:stage, :contact, :company, :owner))
-        render Views::Deals::Index.new(deals: list.results.to_a, list: list)
+        render Views::Deals::Index.new(deals: list.records.to_a, list: list, total: list.results.unscope(:includes).sum(:amount))
       end
 
       # The pipeline board: a column per stage; ?scope=mine for the acting user's deals only

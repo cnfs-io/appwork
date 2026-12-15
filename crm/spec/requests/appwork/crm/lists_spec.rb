@@ -1,7 +1,7 @@
 require "rails_helper"
 
-# Every list's filters and sort (partitia-ui's list base) in the query string, and the search
-# box across leads, contacts, companies and deals
+# Every list's filters, sort and page (partitia-ui's list base, on RubyUI's DataTable) in the
+# query string, and the search box across leads, contacts, companies and deals
 RSpec.describe "Appwork::Crm lists", type: :request do
   let(:yann) { create(:person, name: "Yann") }
   let(:zaki) { create(:person, name: "Zaki") }
@@ -40,17 +40,49 @@ RSpec.describe "Appwork::Crm lists", type: :request do
       expect(page.at("input[name=created_from]")["value"]).to eq("2026-11-01")
     end
 
-    it "sorts by a column header, newest first by default" do
+    it "sorts by a column header (ascending, descending, then the default), newest first by default" do
       get "/crm/leads"
       expect(names(:leads)).to eq([ "Sofia Lund", "Priya Nair" ])
       expect(page.at("#leads th[data-sort=created]")["aria-sort"]).to eq("descending")
 
       get page.at("#leads th[data-sort=name] a")["href"]
+      expect(request.fullpath).to eq("/crm/leads?sort=name&direction=asc")
       expect(names(:leads)).to eq([ "Sofia Lund", "Priya Nair" ]) # Lund, Nair
-      expect(page.at("#leads th[data-sort=name] a")["href"]).to eq("/crm/leads?sort=-name")
+      expect(page.at("#leads th[data-sort=name]")["aria-sort"]).to eq("ascending")
 
-      get "/crm/leads", params: { sort: "-name" }
+      get page.at("#leads th[data-sort=name] a")["href"]
       expect(names(:leads)).to eq([ "Priya Nair", "Sofia Lund" ])
+      expect(page.at("#leads th[data-sort=name] a")["href"]).to eq("/crm/leads")
+    end
+
+    it "is RubyUI's DataTable: a frame, the debounced search, filters applied on change" do
+      get "/crm/leads", params: { q: "nair", source: "referral" }
+
+      frame = page.at("turbo-frame#leads_list")
+      expect(frame["data-turbo-action"]).to eq("advance")
+      search = frame.at("form[data-controller='ruby-ui--data-table-search']")
+      expect(search.to_h).to include("action" => "/crm/leads", "data-turbo-frame" => "leads_list")
+      expect(search.at("input[name=q]")["value"]).to eq("nair")
+      filters = frame.at("form[data-list=filters]")
+      expect(filters.to_h).to include("data-controller" => "partitia-ui--list-filters", "data-turbo-frame" => "leads_list")
+      expect(filters.at("select[name=source] option[selected]")["value"]).to eq("referral")
+      expect(filters.at("input[type=hidden][name=q]")["value"]).to eq("nair")
+    end
+
+    it "pages 25 at a time, keeping the filters and sort in the page links" do
+      create_list(:appwork_crm_lead, 26, last_name: "Paged", owner: yann)
+
+      get "/crm/leads", params: { q: "paged", sort: "name" }
+      expect(names(:leads).size).to eq(25)
+      expect(page.at("[data-list=count]").text).to eq("1–25 of 26")
+      expect(page.at("nav[role=navigation] a[aria-current=page]").text).to eq("1")
+
+      get page.css("nav[role=navigation] a").find { it.text == "2" }["href"]
+      expect(request.fullpath).to eq("/crm/leads?q=paged&sort=name&direction=asc&page=2")
+      expect(names(:leads).size).to eq(1)
+
+      get "/crm/leads", params: { q: "paged", page: "99" }
+      expect(names(:leads).size).to eq(1) # the last page
     end
 
     it "says nothing matches when filtered to nothing, and ignores what it does not know" do
@@ -86,7 +118,7 @@ RSpec.describe "Appwork::Crm lists", type: :request do
       get "/crm/contacts", params: { owner: "mine" }
       expect(names(:contacts)).to eq([ "Alice Moreau" ])
 
-      get "/crm/contacts", params: { sort: "-company" }
+      get "/crm/contacts", params: { sort: "company", direction: "desc" }
       expect(names(:contacts)).to eq([ "Alice Moreau", "Bruno Costa" ])
     end
 
@@ -114,7 +146,7 @@ RSpec.describe "Appwork::Crm lists", type: :request do
       get "/crm/companies", params: { owner: "mine" }
       expect(names(:companies)).to eq([ "Acme" ])
 
-      get "/crm/companies", params: { sort: "-name" }
+      get "/crm/companies", params: { sort: "name", direction: "desc" }
       expect(names(:companies)).to eq(%w[Globex Acme])
     end
   end
@@ -148,22 +180,24 @@ RSpec.describe "Appwork::Crm lists", type: :request do
     end
 
     it "sorts by amount, stage and name" do
-      get "/crm/deals", params: { sort: "-amount" }
+      get "/crm/deals", params: { sort: "amount", direction: "desc" }
       expect(names(:deals)).to eq(%w[Big Small])
 
       get "/crm/deals", params: { sort: "stage" }
       expect(names(:deals)).to eq(%w[Small Big])
+      expect(page.at("#deals th[data-sort=stage] a")["href"]).to eq("/crm/deals?sort=stage&direction=desc")
 
-      get "/crm/deals", params: { sort: "-stage" }
+      get "/crm/deals", params: { sort: "stage", direction: "desc" }
       expect(names(:deals)).to eq(%w[Big Small])
-      expect(page.at("#deals th[data-sort=stage] a")["href"]).to eq("/crm/deals?sort=stage")
     end
 
     it "keeps the sort in the filter form, and the filters in the header links" do
-      get "/crm/deals", params: { q: "a", sort: "amount" }
+      get "/crm/deals", params: { q: "a", sort: "amount", page: "1" }
 
       expect(page.at("form[data-list=filters] input[name=sort]")["value"]).to eq("amount")
-      expect(page.at("#deals th[data-sort=name] a")["href"]).to eq("/crm/deals?q=a&sort=name")
+      expect(page.at("form[data-list=filters] input[name=direction]")["value"]).to eq("asc")
+      expect(page.at("form[data-controller='ruby-ui--data-table-search'] input[name=sort]")["value"]).to eq("amount")
+      expect(page.at("#deals th[data-sort=name] a")["href"]).to eq("/crm/deals?q=a&sort=name&direction=asc")
     end
   end
 

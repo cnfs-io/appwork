@@ -2,9 +2,9 @@ module Appwork
   module Crm
     module Views
       module Contacts
-        # Contacts by name; filtered and sorted by the query string (Lists::Contacts)
+        # Contacts by name; filtered, sorted and paged by the query string (Lists::Contacts)
         class Index < Base
-          # list: the Lists::Contacts the contacts came from
+          # contacts: the list's page; list: the Lists::Contacts they came from
           def initialize(contacts:, list:)
             @contacts = contacts
             @list = list
@@ -15,24 +15,20 @@ module Appwork
               Link(href: appwork_crm.new_contact_path, variant: :primary) { t("appwork_crm.contacts.new") }
             end
 
-            list_filters
-
-            Card(class: "overflow-hidden") do
-              Table(id: "contacts") do
-                TableHeader do
-                  TableRow do
-                    sort_head(:name, t("appwork_crm.columns.name"))
-                    sort_head(:company, t("appwork_crm.columns.company")) if companies?
-                    sort_head(:email, t("appwork_crm.columns.email"))
-                    TableHead { t("appwork_crm.columns.phone") }
-                    TableHead { t("appwork_crm.columns.owner") }
-                    sort_head(:created, t("appwork_crm.columns.created"))
-                  end
+            list_table("contacts") do |table|
+              TableHeader do
+                TableRow do
+                  table.sort_head(:name, t("appwork_crm.columns.name"))
+                  table.sort_head(:company, t("appwork_crm.columns.company")) if companies?
+                  table.sort_head(:email, t("appwork_crm.columns.email"))
+                  TableHead { t("appwork_crm.columns.phone") }
+                  TableHead { t("appwork_crm.columns.owner") }
+                  table.sort_head(:created, t("appwork_crm.columns.created"))
                 end
-                TableBody do
-                  empty_list_row(companies? ? 6 : 5, t("appwork_crm.contacts.empty")) if @contacts.empty?
-                  @contacts.each { |contact| row(contact) }
-                end
+              end
+              TableBody do
+                empty_list_row(companies? ? 6 : 5, t("appwork_crm.contacts.empty")) if @contacts.empty?
+                @contacts.each { |contact| row(contact) }
               end
             end
           end

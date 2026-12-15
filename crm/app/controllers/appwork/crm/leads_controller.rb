@@ -5,7 +5,7 @@ module Appwork
 
       def index
         list = list_for(Lists::Leads, Lead.includes(:owner))
-        render Views::Leads::Index.new(leads: list.results.to_a, list: list)
+        render Views::Leads::Index.new(leads: list.records.to_a, list: list)
       end
 
       def show

@@ -137,7 +137,8 @@ en:
       empty: "No companies yet."
     deals:
       title: "Deals"
-      description: "%{total} in this list."
+      description: "Open deals by default; pick a stage for won and lost."
+      total: "%{total} in this list"
       new: "New deal"
       edit: "Edit %{name}"
       open: "Open"

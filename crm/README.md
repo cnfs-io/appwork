@@ -79,14 +79,19 @@ select: plain forms that PATCH `/crm/deals/:id/stage` with `return_to`, answered
 board. `?scope=mine` shows only the acting user's deals. On a phone the columns scroll sideways
 inside the board. There is no drag-and-drop: it needs JavaScript (FEATURES.md).
 
-Every list (leads, contacts, companies, deals) filters and sorts from the query string, on
-partitia-ui's list base (`Partitia::Ui::List`; `Lists::Leads`, `::Contacts`, `::Companies`,
+Every list (leads, contacts, companies, deals) filters, sorts and pages from the query string,
+on partitia-ui's list base (`Partitia::Ui::List`; `Lists::Leads`, `::Contacts`, `::Companies`,
 `::Deals` declare what each offers): a text filter (`q`, the model's `search` scope), selects
 (lead status and source, deal stage by id or `won`/`lost`/`all`, company, industry), owner
 (`mine`, `none` or an owner candidate's GlobalID) and date ranges (`created_from`/`_to`, a
-deal's `close_from`/`_to`), and `sort=<column>` or `sort=-<column>` from the column headers.
-Leads default to active, deals to open. Individual mode has no company filter, column or sort.
-Plain GET forms and links: a filtered list is a link. Lists are not paginated yet.
+deal's `close_from`/`_to`), `sort=<column>&direction=asc|desc` from the column headers, and
+`page=` (25 a page, pagy). Leads default to active, deals to open. Individual mode has no
+company filter, column or sort. The screens draw it with partitia-ui's `ListTable`, on RubyUI's
+DataTable: the search box submits as you type (debounced), a select or date applies when it
+changes, and both swap only the list's Turbo Frame and update the address bar. That needs the
+host's Stimulus controllers from partitia-ui's installer (crm ships no JavaScript); without
+them, or without JavaScript, the filters wait for Apply. Every control is a GET: a filtered
+list is a link. The deals list's total is of every deal it matches, not just the page.
 
 The search box on every crm screen (`/crm/search?q=`) shows leads, contacts, companies
 (company mode) and deals that match, ten of each with a link to the whole list filtered the

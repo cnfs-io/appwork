@@ -6,7 +6,8 @@ module Appwork
 
       def index
         list = list_for(Lists::Companies, Company.includes(:owner))
-        render Views::Companies::Index.new(companies: list.results.to_a, contact_counts: Contact.group(:company_id).count, list: list)
+        companies = list.records.to_a
+        render Views::Companies::Index.new(companies: companies, contact_counts: Contact.where(company: companies).group(:company_id).count, list: list)
       end
 
       def show

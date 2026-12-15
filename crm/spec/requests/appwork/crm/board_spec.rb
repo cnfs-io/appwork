@@ -165,4 +165,13 @@ RSpec.describe "Appwork::Crm pipeline board", type: :request do
     expect(page.at("[data-crm-stat=pipeline]")["href"]).to eq("/crm/deals/board")
     expect(page.at("[data-crm=board]")["href"]).to eq("/crm/deals/board")
   end
+
+  it "turns off Turbo's hover prefetch on the dashboard's tiles and stages, and the board's links" do
+    get "/crm"
+    expect(page.at("[data-crm-stat=pipeline]").ancestors("[data-turbo-prefetch=false]")).not_to be_empty
+    expect(page.at("[data-crm=board]").ancestors("[data-turbo-prefetch=false]")).not_to be_empty
+
+    get "/crm/deals/board"
+    expect(page.at("#board")["data-turbo-prefetch"]).to eq("false")
+  end
 end
