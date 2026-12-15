@@ -35,10 +35,13 @@ company/individual mode.
 | P1 | Contact uniqueness | Primary email unique among contacts; a duplicate warning on create | People |
 | P1 | Deal point of contact | Today a deal has one contact. Make it a named point of contact plus the company's other people | Opportunities |
 | P1 | Company account owner | The owner shown and filterable on company, contact and deal lists | Companies |
+| P1 | Deal types | A configurable list (like stages) of what a deal is for: a product, programme or offering. A contact has several deals over time, one per type; its page shows which are won, open or not yet offered. A type may name a follow-on type, proposed when a deal of it is won | Salesforce Products, not Twenty |
+| P1 | Referred by | On leads and contacts: who referred them, another contact or a host model (polymorphic, like owner); carried over on conversion; reports by referrer | Not Twenty |
+| P1 | Person fields | For individual mode, where the person is the account: address as fields, preferred contact channel, marketing consent (with when it was given), birthday | People |
+| P2 | Pipelines per deal type | Each deal type with its own stages, instead of one pipeline for all | Not Twenty |
 | P2 | Multiple emails and phones | A primary plus extras; phone country code; every address matches email | People |
 | P2 | Social links | LinkedIn on contacts and companies; a website link | People, Companies |
 | P2 | Company revenue and size | Annual revenue (currency) and employees, for segmenting | Companies |
-| P2 | Address as fields | Street, city, region, postcode and country instead of one text, so lists can filter by city | Address type |
 | P3 | Custom fields | Host-declared extra fields (typed, in a `custom` jsonb column), shown on forms and lists. Code-declared, not a no-code builder | Data model |
 
 ## Activity
@@ -169,7 +172,12 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
 3. **Timeline**, built from events and activity.
 4. **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting.
 5. **Filters, sort and search** on every list.
-6. **Company domain, contact uniqueness, the point of contact and the account owner.** The
-   uniqueness keys import needs.
-7. **CSV import with upsert, and CSV export.**
-8. **Activity on several records.**
+6. **Deal types, referred by and the person fields.** What individual mode needs: the person
+   is the account, and the same contact closes several deals over time.
+7. **Company domain, contact uniqueness, the point of contact and the account owner.** The
+   uniqueness keys import needs. In individual mode, only contact uniqueness applies.
+8. **CSV import with upsert, and CSV export.**
+9. **Activity on several records.**
+
+Each P1 item must work in both modes (`company` and `individual`). Consumers' notes, such as
+an app's mapping onto these features, live with that app, not here.
