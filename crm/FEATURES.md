@@ -36,6 +36,10 @@ company/individual mode.
 | P1 | Deal point of contact | Today a deal has one contact. Make it a named point of contact plus the company's other people | Opportunities |
 | P1 | Company account owner | The owner shown and filterable on company, contact and deal lists | Companies |
 | P1 | Deal types | A configurable list (like stages) of what a deal is for: a product, programme or offering. A contact has several deals over time, one per type; its page shows which are won, open or not yet offered. A type may name a follow-on type, proposed when a deal of it is won | Salesforce Products, not Twenty |
+| P1 | Default price per deal type | A deal type carries a default amount, filled in on a new deal of that type and editable | Salesforce price books, simplified |
+| P1 | Deal outcome | On won deals, what happened after the sale: pending → in progress → fulfilled, or cancelled with an optional refund amount and a reason. A won deal stays won (sales history is not rewritten); reports net revenue and which sources, referrers and owners bring deals that are fulfilled. Set in the UI or by the host app (an event or a method), since delivery happens there | Not Twenty |
+| P1 | Lost reasons | A configurable list (like stages) chosen when a deal is lost, e.g. withdrew, declined, not eligible (refunded); reported by reason | Opportunities |
+| P1 | Follow-on and repeat deals | A deal may link to the deal it follows: the next type after a fulfilled one, or a new attempt after a cancelled or lost one. A cancelled or lost deal is not reopened; a new deal is made and linked | Not Twenty |
 | P1 | Referred by | On leads and contacts: who referred them, another contact or a host model (polymorphic, like owner); carried over on conversion; reports by referrer | Not Twenty |
 | P1 | Person fields | For individual mode, where the person is the account: address as fields, preferred contact channel, marketing consent (with when it was given), birthday | People |
 | P2 | Pipelines per deal type | Each deal type with its own stages, instead of one pipeline for all | Not Twenty |
@@ -65,7 +69,6 @@ Have: index screens per resource; the dashboard; the pipeline board.
 | P | Feature | What | Where |
 |---|---------|------|-------|
 | P1 ✓ | Pipeline board | Deals as a kanban by stage. The count and summed amount per column are the pipeline report. Moves with ←/→ and a "move to" select (plain forms); won and lost columns show the last 30 days | crm (`PipelineBoard`, generic, to move to partitia-ui for gtd's Kanban) |
-| P2 | Drag-and-drop on the board | Drag a card to another column. Needs JavaScript, which ADR 0008 keeps out of engines: the precedent is an installer adding RubyUI Stimulus components into the *app*. A decision for the person before it is built | crm installer + the app |
 | P1 | Filters and sort | Typed filters (text contains, date ranges, stage, owner, "mine") and sort by column, kept in the URL | crm, on a partitia-ui list base |
 | P1 | Search | One search box across contacts, companies, deals and leads; Postgres full text | crm |
 | P2 | Saved views | Name a filter, sort and column set; personal or shared; listed in the section nav | crm (+ partitia-ui) |
@@ -75,6 +78,7 @@ Have: index screens per resource; the dashboard; the pipeline board.
 | P2 | Inline edit | Edit a cell in place (Turbo frame, no JavaScript) | partitia-ui |
 | P2 | Group by | A list grouped by stage, owner or status, with subtotals | partitia-ui list base |
 | P3 | Favorites | Pin records and views in the nav | crm |
+| P3 | Keyboard shortcuts | Move through lists and the board with the arrow keys or j/k; one key to change stage, status or owner; `?` lists them. The keyboard-first alternative to drag-and-drop | partitia-ui (needs JavaScript; ADR 0008 decision) |
 | P3 | Command menu | Cmd+K: jump to a record and run actions on it | partitia-ui (needs JavaScript; ADR 0008 decision) |
 | P3 | Calendar view | Deals by expected close date; tasks by due date | partitia-ui |
 
@@ -160,6 +164,11 @@ Twenty's metadata platform, which conflicts with code-first engines:
 - per-workspace generated GraphQL;
 - Zapier.
 
+Also not planned: **drag-and-drop on the board.** Keyboard and screen-reader users cannot
+drag, WCAG 2.2 (2.5.7 Dragging Movements) requires a non-drag way anyway, and dragging across
+scrolling columns is poor on phones. The board's ←/→ buttons and "Move to" select are that
+way; keyboard shortcuts and the command menu (P3) are the upgrade.
+
 The rows above give the code-first equivalents: custom fields declared by the host, rules in
 code, the JSON API and webhooks. Billing, credit metering, self-host tooling, SSO, 2FA and
 impersonation are not CRM features; they belong to partitia (cognito and iam) or to the host.
@@ -171,16 +180,23 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
 2. ✓ **Tasks, and "My tasks"** (branch `crm-p1`). Reminders and recurring tasks are not
    in it (Automation's built-in rules); nor is gtd.
 3. ✓ **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting
-   (branch `crm-p1`). Drag-and-drop is a follow-up needing a decision (Lists and navigation).
+   (branch `crm-p1`). No drag-and-drop (Not planned); keyboard shortcuts are P3.
 4. **Filters, sort and search** on every list.
-5. **Deal types, referred by and the person fields.** What individual mode needs: the person
-   is the account, and the same contact closes several deals over time.
+5. **Deal types (with a default price), deal outcome, lost reasons, follow-on deals, referred
+   by and the person fields.** What individual mode needs: the person is the account, the same
+   contact closes several deals over time, and what happens after the sale counts.
 6. **Company domain, contact uniqueness, the point of contact and the account owner.** The
    uniqueness keys import needs. In individual mode, only contact uniqueness applies.
 7. **CSV import with upsert, and CSV export.**
 8. **Activity on several records.**
 9. **Timeline**, built from events and activity. Last: nothing above depends on it (only
    stale-deal and time-in-stage reporting will use its change history).
+
+**Where the crm stops.** The crm owns the sale: the funnel up to the commitment (won), and what
+sales needs to know afterwards (the outcome). The host owns delivery: scheduling, attendance,
+completion, refunds as payments. The host reports back only the outcome. A rule for "crm or
+host?": about getting someone to commit, or about which efforts bring good commitments → crm;
+about delivering what was sold → host.
 
 Each P1 item must work in both modes (`company` and `individual`). Consumers' notes, such as
 an app's mapping onto these features, live with that app, not here.
