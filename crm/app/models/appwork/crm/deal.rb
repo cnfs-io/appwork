@@ -4,6 +4,7 @@ module Appwork
     # lost one; a new deal starts at the first open stage
     class Deal < ApplicationRecord
       include Owned
+      include Recorded
       include WithActivities
 
       belongs_to :stage
@@ -16,6 +17,9 @@ module Appwork
 
       before_validation(on: :create) { self.stage ||= Stage.initial }
       before_save :stamp_closed_at, if: :will_save_change_to_stage_id?
+      # appwork_crm.deal.stage_changed (from_stage_id, to_stage_id), then .won or .lost when
+      # the stage closes it
+      after_update_commit :announce_stage, if: :saved_change_to_stage_id?
 
       # By the kind of stage the deal is at
       scope :open, -> { where(stage_id: Stage.open.select(:id)) }
@@ -32,6 +36,12 @@ module Appwork
       def to_s = name
 
       private
+
+      def announce_stage
+        from, to = saved_change_to_stage_id
+        announce(:stage_changed, from_stage_id: from, to_stage_id: to)
+        announce(stage.kind.to_sym, amount: amount.to_s) if stage&.closing?
+      end
 
       def stamp_closed_at
         self.closed_at = open? ? nil : (closed_at || Time.current)

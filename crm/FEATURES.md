@@ -18,9 +18,9 @@ These gate rows further down.
 
 | P | Feature | What | Where |
 |---|---------|------|-------|
-| P1 | Events | `contact.created`, `deal.stage_changed`, `deal.won`, … emitted from the models. They feed the timeline, webhooks and automation | crm; blocked on support's `component_tag` (ROADMAP, "events") |
-| P1 | Soft delete and restore | `discarded_at` on every record; a Deleted filter with Restore; destroy as a separate action | crm |
-| P1 | Created by / updated by | The actor on every record: a person, an API key or an agent | crm, with iam principals |
+| P1 ✓ | Events | `contact.created`, `deal.stage_changed`, `deal.won`, … emitted from the models. They feed the timeline, webhooks and automation | crm (on support's component families) |
+| Deferred | Soft delete and restore | A Deleted list with Restore; delete permanently as a separate action. When it comes: the discard gem, an explicit `kept` scope (no default scope), database-agnostic (our apps run SQLite) | crm |
+| P1 ✓ | Created by / updated by | The actor on every record: a person, an API key or an agent | crm, with iam principals |
 | P2 | Multi-tenant | Today crm is single-tenant only | crm + partitia-tenanted |
 | P2 | URNs | Stable references for the API, events and AI tools | crm + support (ADR 0007) |
 
@@ -48,7 +48,7 @@ Have: polymorphic Activity (note/call/email/meeting) with an author; a feed on e
 | P | Feature | What | Where |
 |---|---------|------|-------|
 | P1 | Tasks | Title, due date, status (todo, in progress, done), assignee, on any CRM record. A "My tasks" screen with overdue first. The follow-up loop a CRM lives on | crm; later linked to gtd as next actions |
-| P1 | Timeline | Per record: created, field changes (before → after), stage moves, activity and tasks, with who and when. Built on events | crm |
+| P1 | Timeline | Per record: created, field changes (before → after), stage moves, activity and tasks, with who and when. Built on events; for the field changes, paper_trail (works on SQLite) is the candidate over our own table | crm |
 | P1 | Activity on several records | One note or call logged against a contact, its company and a deal at once (Twenty's note and task "targets") | crm |
 | P2 | Attachments | Files on any record, through Active Storage | crm |
 | P2 | Rich text notes | Formatting in notes and task bodies | crm + partitia-ui (ADR 0008: no engine JavaScript, so a server-rendered editor) |
@@ -162,8 +162,8 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
 
 ## Suggested order for P1
 
-1. **Events, soft delete and created by.** Every later row builds on them. Events need the
-   `component_tag` change in partitia-support first.
+1. ✓ **Events and created by** (branch `crm-p1`). Every later row builds on them. Soft delete
+   is deferred (Foundations).
 2. **Tasks, and "My tasks".**
 3. **Timeline**, built from events and activity.
 4. **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting.

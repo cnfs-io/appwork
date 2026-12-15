@@ -21,6 +21,7 @@ module Appwork
               div(class: "space-y-6 lg:col-span-2") do
                 details(rows)
                 render ActivityFeed.new(subject: @deal, activities: @activities)
+                record_history(@deal)
               end
               div(class: "space-y-6") do
                 stages_card

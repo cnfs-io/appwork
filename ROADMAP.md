@@ -84,8 +84,10 @@
       `Stage.seed_defaults!` / `appwork:crm:seed_stages` (the installer prints it). Deal show:
       stages and parties in the right-hand column
 - [ ] Single-tenant only for now (`partitia.tenancy = "single"`); revisit for multi
-- [ ] Later: events (`deal.won` for books; blocked on the `component_tag` item above),
-      URNs, custom fields, a pipeline board (gtd's Kanban gap), a testbed recipe
+- [ ] Later: URNs, custom fields, a pipeline board (gtd's Kanban gap), a testbed recipe
+- [x] P1 #1 (branch `crm-p1`, 2026-12-15): `Recorded` on leads, contacts, companies and
+      deals: creator/updater from `Current.actor`, `appwork_crm.*` events (README, "Domain").
+      Soft delete deferred (FEATURES.md)
 - [ ] Features by area and priority (P1–P3), from a survey of Twenty: `crm/FEATURES.md`;
       P1 in its suggested order next
 

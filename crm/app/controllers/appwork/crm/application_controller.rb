@@ -5,6 +5,7 @@ module Appwork
     # in an app cnfs new made) and run the host's filters, sign-in resolution included.
     class ApplicationController < Appwork::Crm.parent_controller.constantize
       before_action :require_owner
+      before_action { Current.actor = current_owner }
 
       helper_method :current_owner
 

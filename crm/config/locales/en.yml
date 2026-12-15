@@ -35,6 +35,11 @@ en:
       stage: "Moved to %{stage}."
       logged: "Activity logged."
       activity_deleted: "Activity deleted."
+    history:
+      created_by: "Created by %{by} on %{on}"
+      created: "Created on %{on}"
+      updated_by: "updated by %{by} on %{on}"
+      updated: "updated on %{on}"
     columns:
       name: "Name"
       company: "Company"

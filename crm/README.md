@@ -3,7 +3,7 @@
 A light CRM engine: leads worked and converted into contacts (and, in company mode, their
 companies) and deals; deals moved through the app's pipeline of stages until won or lost; activity (notes,
 calls, emails, meetings) on any of them. Phlex screens on partitia-ui, in the host's layout
-(ADR 0008). A spike: single-tenant, no custom fields, no events yet.
+(ADR 0008). A spike: single-tenant, no custom fields.
 
 ## Install
 
@@ -48,6 +48,19 @@ Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
 | Stage    | the pipeline, in `position` order; `kind` open, won or lost (won and lost close a deal). Always an open and a won stage; one a deal is at can't be deleted. `Stage.seed_defaults!` (`appwork:crm:seed_stages`): Qualification, Proposal, Negotiation, Won, Lost, when there are none |
 | Deal     | `belongs_to :stage`, starting at the first open one; `closed_at` stamped at a won/lost stage, cleared when it reopens; `Deal.open`/`closed`/`won`/`lost` by kind |
 | Activity | polymorphic `subject` (any of the above), `kind` note/call/email/meeting, `author` (host model) |
+
+Leads, contacts, companies and deals are `Recorded`:
+
+- **Who:** `creator` and `updater` are the request's actor (`Appwork::Crm::Current.actor`, the
+  `current_owner` seam), polymorphic like `owner`, blank from the console.
+- **Events** (ActiveSupport::Notifications, so partitia-telemetry makes each a span):
+
+  | event | payload |
+  |-------|---------|
+  | `appwork_crm.<model>.created`, `.updated`, `.destroyed` | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values) |
+  | `appwork_crm.deal.stage_changed` | `from_stage_id`, `to_stage_id` |
+  | `appwork_crm.deal.won`, `.lost` | `amount` |
+  | `appwork_crm.lead.converted` | `contact_id`, `deal_id` |
 
 `Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.
 

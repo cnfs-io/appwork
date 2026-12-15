@@ -19,6 +19,7 @@ module Appwork
               div(class: "space-y-6 lg:col-span-2") do
                 details(rows)
                 render ActivityFeed.new(subject: @contact, activities: @activities)
+                record_history(@contact)
               end
               div(class: "space-y-6") do
                 render DealList.new(deals: @deals, new_deal_path: appwork_crm.new_deal_path(contact_id: @contact.id, company_id: @contact.company_id))

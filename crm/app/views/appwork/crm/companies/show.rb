@@ -27,6 +27,7 @@ module Appwork
                   t("appwork_crm.columns.notes") => @company.notes
                 )
                 render ActivityFeed.new(subject: @company, activities: @activities)
+                record_history(@company)
               end
               div(class: "space-y-6") do
                 contacts_card

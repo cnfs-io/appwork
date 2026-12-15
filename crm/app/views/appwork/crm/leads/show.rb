@@ -19,6 +19,7 @@ module Appwork
               div(class: "space-y-6 lg:col-span-2") do
                 details(rows)
                 render ActivityFeed.new(subject: @lead, activities: @activities)
+                record_history(@lead)
               end
               div(class: "space-y-6") { @lead.converted? ? converted_card : convert_card }
             end

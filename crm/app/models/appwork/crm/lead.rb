@@ -5,6 +5,7 @@ module Appwork
     # (ConvertLead)
     class Lead < ApplicationRecord
       include Owned
+      include Recorded
       include PersonName
       include WithActivities
 
@@ -16,6 +17,10 @@ module Appwork
       belongs_to :deal, optional: true
 
       validates :source, inclusion: { in: SOURCES }, allow_blank: true
+
+      # appwork_crm.lead.converted (contact_id, deal_id), when ConvertLead converts it
+      after_update_commit -> { announce(:converted, contact_id: contact_id, deal_id: deal_id) },
+                          if: -> { saved_change_to_status?(to: "converted") }
 
       scope :active, -> { where(status: %i[open contacted qualified]) }
       scope :recent, -> { order(created_at: :desc) }

@@ -88,6 +88,18 @@ module Appwork
           TableRow { TableCell(colspan: cols, class: "py-10 text-center text-muted-foreground") { text } }
         end
 
+        # Who made the record and who last changed it, and when (Recorded); records from before
+        # anyone was recorded (or from the console) say only when
+        def record_history(record)
+          parts = [ change_note(:created, record.creator_label, record.created_at) ]
+          parts << change_note(:updated, record.updater_label, record.updated_at) if record.updated_at > record.created_at + 1
+          p(id: "record_history", class: "text-xs text-muted-foreground") { parts.join(" · ") }
+        end
+
+        def change_note(what, by, at)
+          by ? t("appwork_crm.history.#{what}_by", by: by, on: date(at)) : t("appwork_crm.history.#{what}", on: date(at))
+        end
+
         def delete_button(path, confirm:)
           form_for_action(action: path, method: :delete, class: "inline", data: { turbo_confirm: confirm }) do
             Button(type: :submit, variant: :ghost, class: "text-destructive") { t("appwork_crm.delete") }

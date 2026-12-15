@@ -3,6 +3,7 @@ module Appwork
     # An organisation contacts work at and deals are made with (company mode)
     class Company < ApplicationRecord
       include Owned
+      include Recorded
       include WithActivities
 
       has_many :contacts, dependent: :nullify

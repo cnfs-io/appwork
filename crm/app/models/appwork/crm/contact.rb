@@ -3,6 +3,7 @@ module Appwork
     # A person the business deals with: at a company (company mode) or on their own
     class Contact < ApplicationRecord
       include Owned
+      include Recorded
       include PersonName
       include WithActivities
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_000000) do
   create_table "appwork_crm_activities", force: :cascade do |t|
     t.integer "author_id"
     t.string "author_type"
@@ -29,6 +29,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
   create_table "appwork_crm_companies", force: :cascade do |t|
     t.text "address"
     t.datetime "created_at", null: false
+    t.integer "creator_id"
+    t.string "creator_type"
     t.string "industry"
     t.string "name", null: false
     t.text "notes"
@@ -36,14 +38,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.string "owner_type"
     t.string "phone"
     t.datetime "updated_at", null: false
+    t.integer "updater_id"
+    t.string "updater_type"
     t.string "website"
+    t.index ["creator_type", "creator_id"], name: "index_appwork_crm_companies_on_creator"
     t.index ["name"], name: "index_appwork_crm_companies_on_name"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_companies_on_owner"
+    t.index ["updater_type", "updater_id"], name: "index_appwork_crm_companies_on_updater"
   end
 
   create_table "appwork_crm_contacts", force: :cascade do |t|
     t.integer "company_id"
     t.datetime "created_at", null: false
+    t.integer "creator_id"
+    t.string "creator_type"
     t.string "email"
     t.string "first_name", null: false
     t.string "last_name"
@@ -53,10 +61,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.string "phone"
     t.string "title"
     t.datetime "updated_at", null: false
+    t.integer "updater_id"
+    t.string "updater_type"
     t.index ["company_id"], name: "index_appwork_crm_contacts_on_company_id"
+    t.index ["creator_type", "creator_id"], name: "index_appwork_crm_contacts_on_creator"
     t.index ["email"], name: "index_appwork_crm_contacts_on_email"
     t.index ["last_name", "first_name"], name: "index_appwork_crm_contacts_on_last_name_and_first_name"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_contacts_on_owner"
+    t.index ["updater_type", "updater_id"], name: "index_appwork_crm_contacts_on_updater"
   end
 
   create_table "appwork_crm_deals", force: :cascade do |t|
@@ -65,6 +77,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.integer "company_id"
     t.integer "contact_id"
     t.datetime "created_at", null: false
+    t.integer "creator_id"
+    t.string "creator_type"
     t.date "expected_close_on"
     t.string "name", null: false
     t.text "notes"
@@ -72,10 +86,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.string "owner_type"
     t.integer "stage_id", null: false
     t.datetime "updated_at", null: false
+    t.integer "updater_id"
+    t.string "updater_type"
     t.index ["company_id"], name: "index_appwork_crm_deals_on_company_id"
     t.index ["contact_id"], name: "index_appwork_crm_deals_on_contact_id"
+    t.index ["creator_type", "creator_id"], name: "index_appwork_crm_deals_on_creator"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_deals_on_owner"
     t.index ["stage_id"], name: "index_appwork_crm_deals_on_stage_id"
+    t.index ["updater_type", "updater_id"], name: "index_appwork_crm_deals_on_updater"
   end
 
   create_table "appwork_crm_leads", force: :cascade do |t|
@@ -83,6 +101,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.integer "contact_id"
     t.datetime "converted_at"
     t.datetime "created_at", null: false
+    t.integer "creator_id"
+    t.string "creator_type"
     t.integer "deal_id"
     t.string "email"
     t.string "first_name", null: false
@@ -95,10 +115,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000005) do
     t.integer "status", default: 0, null: false
     t.string "title"
     t.datetime "updated_at", null: false
+    t.integer "updater_id"
+    t.string "updater_type"
     t.index ["contact_id"], name: "index_appwork_crm_leads_on_contact_id"
+    t.index ["creator_type", "creator_id"], name: "index_appwork_crm_leads_on_creator"
     t.index ["deal_id"], name: "index_appwork_crm_leads_on_deal_id"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_leads_on_owner"
     t.index ["status"], name: "index_appwork_crm_leads_on_status"
+    t.index ["updater_type", "updater_id"], name: "index_appwork_crm_leads_on_updater"
   end
 
   create_table "appwork_crm_stages", force: :cascade do |t|
