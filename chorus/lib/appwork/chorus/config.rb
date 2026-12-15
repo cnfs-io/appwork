@@ -22,7 +22,7 @@ module Appwork
     # # 004 default decision: curation_enabled defaults TRUE (curated by default),
     # reputation_threshold defaults 50 (a modest non-zero bar — reject the bottom
     # half of graded skills, admit nothing chorus.org flagged as trash). These are
-    # the plumbing defaults; see progress.md.
+    # the plumbing defaults; see cnfs docs `units/chorus.progress.md`.
     #
     # # 004 deferred: NO policy consumes these yet. How curation_enabled +
     # reputation_threshold actually gate/rank the catalog (and whether nil/unreviewed

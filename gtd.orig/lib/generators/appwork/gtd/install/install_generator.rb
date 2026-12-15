@@ -40,7 +40,7 @@ module Appwork
           say "  - bin/rails db:migrate"
           say "  - Run appwork:okf:install too (Gtd::Action owns an OKF concept)."
           say "  - Boards need partitia-ui's Board/Column/Placement and Kanban components, which"
-          say "    partitia-ui does not have yet (appwork ROADMAP.md)."
+          say "    partitia-ui does not have yet (cnfs docs, unit gtd)."
           say ""
         end
       end

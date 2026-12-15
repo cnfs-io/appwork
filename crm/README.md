@@ -77,7 +77,7 @@ show the company (company mode) and the contact, amount, owner, expected close (
 open deal is past it) and a mark for overdue tasks. Each card moves with ← / → or a "move to"
 select: plain forms that PATCH `/crm/deals/:id/stage` with `return_to`, answered 303 back to the
 board. `?scope=mine` shows only the acting user's deals. On a phone the columns scroll sideways
-inside the board. There is no drag-and-drop: it needs JavaScript (FEATURES.md).
+inside the board. There is no drag-and-drop: it needs JavaScript (the crm unit's D4 in the cnfs docs repo).
 
 Every list (leads, contacts, companies, deals) filters, sorts and pages from the query string,
 on partitia-ui's list base (`Partitia::Ui::List`; `Lists::Leads`, `::Contacts`, `::Companies`,

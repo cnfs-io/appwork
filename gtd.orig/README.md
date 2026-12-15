@@ -8,7 +8,7 @@ columns asserts a status change (ADR 0006).
 
 **Status: the board half does not work.** It needs partitia-ui's
 `Board`/`Column`/`Placement` and Kanban components, which partitia-ui does not have; the
-specs that need them are skipped with that reason (see the repo `ROADMAP.md`). The OKF
+specs that need them are skipped with that reason (the cnfs docs repo's gtd unit). The OKF
 content half works.
 
 ## Installation

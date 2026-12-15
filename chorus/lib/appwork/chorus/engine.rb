@@ -21,8 +21,9 @@ module Appwork
       # host's autoload roots. Appwork::Chorus::Curation is the first consumer, so add just
       # that concerns dir as an autoload root here — Zeitwerk then resolves
       # Partitia::Support::YamlSerializable from `partitia/support/yaml_serializable.rb`.
-      # (Flagged in progress.md: the cleaner home is a central require in
-      # partitia-support itself once a second consumer appears.)
+      # (Flagged in the chorus progress log, cnfs docs `units/chorus.progress.md`: the
+      # cleaner home is a central require in partitia-support itself once a second
+      # consumer appears.)
       initializer "appwork_chorus.partitia_support_concerns", before: :set_autoload_paths do |app|
         concerns = File.join(Gem.loaded_specs["partitia-support"].full_gem_path, "app", "models", "concerns")
         app.config.autoload_paths << concerns
