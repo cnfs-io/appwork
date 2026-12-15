@@ -127,7 +127,6 @@ Participants (top-level roots):
 ```
 Agent           has_one_okf :concept  (no direct workspace FK; no Role — IAM owns Role)
 AgentProfile    has_many :agents (nullify); has_one_okf :concept
-                (Agent↔AgentProfile FK direction is being settled — cnfs docs item cnfs-dv87)
 ```
 
 Skill catalog (mirror of the external agent-skills ecosystem):
@@ -158,7 +157,7 @@ ExternalAccount   STI base (ExternalAccount::GitHub acts) — a tenant's 3rd-par
   `workable_id`/`workable_type`. This is deliberate: serial reuse prevents
   concurrent occupants from clobbering each other's artifacts. Do not model
   Workspace↔workable as a live many-to-many. Past-occupant *history* is
-  deliberately not modelled yet — parked with heartbeat/checkout (cnfs docs item cnfs-dv87).
+  deliberately not modelled yet — parked with heartbeat/checkout.
 - **`Appwork::Chorus::Workable` is occupiability only.** It provides the polymorphic
   `has_one :workspace, as: :workable` inverse and nothing else — no status, no
   host-domain semantics. Status is a separate host-side facility
@@ -258,7 +257,7 @@ how a later session would know the claim stopped being true.
   live Workspace↔workable many-to-many, and past-occupant history is not modelled.
   referent: `appwork_chorus_workspaces` carries polymorphic `workable_id`/`workable_type`
   (and no `active_project_id`); docs describe no occupancy-history table (deferred
-  with heartbeat/checkout: cnfs docs item cnfs-dv87).
+  with heartbeat/checkout).
 - [high] `Appwork::Chorus::Workable` is occupiability only: it provides the polymorphic
   `has_one :workspace, as: :workable` inverse and carries no status or host-domain
   semantics. Status is a separate host-side facility (`okf_frontmatter :status`
@@ -312,7 +311,6 @@ how a later session would know the claim stopped being true.
   placeholders — `Role` has left Chorus, so these must be resolved or removed).
   Claims about `AgentProfile`'s final shape and the Agent↔profile relationship are
   PROVISIONAL.
-  tracking: cnfs docs item cnfs-dv87 (plan 001 was never committed)
 - **Lifecycle integration and heartbeat/checkout** are open arcs. The end-to-end
   coordination lifecycle spec is not yet written, and claim/lease/heartbeat
   semantics do not exist. NOTE: plans 002 and 003 predate the org extraction and
@@ -320,4 +318,3 @@ how a later session would know the claim stopped being true.
   post-extraction world (host-side Ticket lifecycle, or a Workable-level
   lifecycle) before execution; that re-scope is an open operator decision. Claims
   about atomic claim/lease/heartbeat semantics are PROVISIONAL until these land.
-  tracking: cnfs docs item cnfs-dv87 (plans 002 and 003 were never committed)
