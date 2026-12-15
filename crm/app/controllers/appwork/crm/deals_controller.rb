@@ -4,11 +4,8 @@ module Appwork
       before_action :set_deal, except: %i[index board new create]
 
       def index
-        stages = Stage.ordered.to_a
-        stage = stages.find { |s| s.id.to_s == params[:stage].to_s }
-        deals = Deal.includes(:stage, :contact, :company, :owner).recent
-        deals = stage ? deals.where(stage: stage) : deals.open
-        render Views::Deals::Index.new(deals: deals.to_a, stages: stages, stage: stage)
+        list = list_for(Lists::Deals, Deal.includes(:stage, :contact, :company, :owner))
+        render Views::Deals::Index.new(deals: list.results.to_a, list: list)
       end
 
       # The pipeline board: a column per stage; ?scope=mine for the acting user's deals only

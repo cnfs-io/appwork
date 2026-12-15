@@ -2,12 +2,13 @@ module Appwork
   module Crm
     module Views
       module Deals
-        # Open deals by default; a stage pill (by stage id) shows only that stage, closing ones included
+        # Open deals by default, most recently changed first; filtered (a stage by its id, won,
+        # lost, all) and sorted by the query string (Lists::Deals)
         class Index < Base
-          def initialize(deals:, stages:, stage: nil)
+          # list: the Lists::Deals the deals came from
+          def initialize(deals:, list:)
             @deals = deals
-            @stages = stages
-            @stage = stage
+            @list = list
           end
 
           def view_template
@@ -16,23 +17,22 @@ module Appwork
               Link(href: appwork_crm.new_deal_path, variant: :primary) { t("appwork_crm.deals.new") }
             end
 
-            filter_pills(->(id) { appwork_crm.deals_path(stage: id) }, current: @stage&.id,
-                         options: @stages.map { |s| [ s.id, s.name ] }, default_label: t("appwork_crm.deals.open"))
+            list_filters
 
             Card(class: "overflow-hidden") do
               Table(id: "deals") do
                 TableHeader do
                   TableRow do
-                    TableHead { t("appwork_crm.columns.deal") }
+                    sort_head(:name, t("appwork_crm.columns.deal"))
                     TableHead { companies? ? t("appwork_crm.columns.company") : t("appwork_crm.columns.contact") }
-                    TableHead { t("appwork_crm.columns.stage") }
-                    TableHead(class: "text-right") { t("appwork_crm.columns.amount") }
-                    TableHead { t("appwork_crm.columns.close") }
+                    sort_head(:stage, t("appwork_crm.columns.stage"))
+                    sort_head(:amount, t("appwork_crm.columns.amount"), class: "text-right")
+                    sort_head(:close, t("appwork_crm.columns.close"))
                     TableHead { t("appwork_crm.columns.owner") }
                   end
                 end
                 TableBody do
-                  empty_row(6, t("appwork_crm.deals.empty")) if @deals.empty?
+                  empty_list_row(6, t("appwork_crm.deals.empty")) if @deals.empty?
                   @deals.each { |deal| row(deal) }
                 end
               end

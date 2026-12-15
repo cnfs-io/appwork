@@ -16,5 +16,8 @@ Appwork::Crm::Engine.routes.draw do
   # "My tasks" (index), and the tasks card on each record
   resources :tasks, only: [ :index, :create, :update, :destroy ]
 
+  # One search box across leads, contacts, companies and deals
+  get "search", to: "search#show", as: :search
+
   root to: "dashboard#show"
 end

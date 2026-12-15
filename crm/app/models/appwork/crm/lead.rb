@@ -9,6 +9,7 @@ module Appwork
       include PersonName
       include WithActivities
       include WithTasks
+      include Searchable
 
       SOURCES = %w[website referral event outbound partner other].freeze
 
@@ -18,6 +19,8 @@ module Appwork
       belongs_to :deal, optional: true
 
       validates :source, inclusion: { in: SOURCES }, allow_blank: true
+
+      searchable :first_name, :last_name, :email, :phone, :company_name
 
       # appwork_crm.lead.converted (contact_id, deal_id), when ConvertLead converts it
       after_update_commit -> { announce(:converted, contact_id: contact_id, deal_id: deal_id) },

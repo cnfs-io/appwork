@@ -6,6 +6,7 @@ module Appwork
       include Recorded
       include WithActivities
       include WithTasks
+      include Searchable
 
       has_many :contacts, dependent: :nullify
       has_many :deals, dependent: :nullify
@@ -13,7 +14,7 @@ module Appwork
       validates :name, presence: true
 
       scope :by_name, -> { order(:name) }
-      scope :search, ->(q) { q.blank? ? all : where("LOWER(name) LIKE ?", "%#{sanitize_sql_like(q.strip.downcase)}%") }
+      searchable :name, :website, :industry
 
       def to_s = name
     end

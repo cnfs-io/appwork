@@ -16,8 +16,11 @@ module Appwork
         # Which tab is current (:dashboard, :tasks, :leads, :contacts, :companies, :deals, :stages)
         def section = nil
 
+        # The term the section tabs' search box shows (the search screen's)
+        def search_term = nil
+
         def crm_header(title, description: nil, &actions)
-          render SectionNav.new(current: section)
+          render SectionNav.new(current: section, q: search_term)
           page_header(title, description: description, &actions)
         end
 
@@ -57,12 +60,16 @@ module Appwork
           end
         end
 
-        def search_form(action:, q:, placeholder:, **hidden)
-          form(action: action, method: "get", class: "flex items-center gap-2", role: "search") do
-            hidden.each { |name, value| input(type: "hidden", name: name, value: value) if value }
-            Input(type: :search, name: "q", value: q, placeholder: placeholder, class: "w-64")
-            Button(type: :submit, variant: :outline) { t("appwork_crm.search") }
-          end
+        # --- lists (Lists::*, partitia-ui's list base: filters and sort in the URL) ---------
+
+        def list_filters = render(Partitia::Ui::ListFilters.new(list: @list))
+
+        # A column header that sorts the list by `key` (a plain header when the list cannot)
+        def sort_head(key, label, **attrs) = render(Partitia::Ui::SortHeader.new(list: @list, key: key, label: label, **attrs))
+
+        # The empty list's row: `empty` when nothing is filtered, else that nothing matches
+        def empty_list_row(cols, empty)
+          empty_row(cols, @list.filtered? ? t("appwork_crm.filters.no_match") : empty)
         end
 
         # Filter pills (status or stage): `current` nil is the first, "all active" pill

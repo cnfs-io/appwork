@@ -35,6 +35,13 @@ module Appwork
         candidates.include?(current_owner) ? candidates : [ current_owner, *candidates ]
       end
 
+      # A list's filters and sort (Lists::*, partitia-ui's list base) from the query string:
+      # "mine" is the acting user; the owner filter offers the host's other candidates
+      def list_for(klass, relation)
+        klass.new(relation, params, user: current_owner, owners: owner_options - [ current_owner ],
+                                    owner_label: Appwork::Crm.method(:owner_label))
+      end
+
       # Whom a task may be for: owner_options, the acting user first
       def assignee_options = [ current_owner, *(owner_options - [ current_owner ]) ]
 

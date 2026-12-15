@@ -79,6 +79,20 @@ select: plain forms that PATCH `/crm/deals/:id/stage` with `return_to`, answered
 board. `?scope=mine` shows only the acting user's deals. On a phone the columns scroll sideways
 inside the board. There is no drag-and-drop: it needs JavaScript (FEATURES.md).
 
+Every list (leads, contacts, companies, deals) filters and sorts from the query string, on
+partitia-ui's list base (`Partitia::Ui::List`; `Lists::Leads`, `::Contacts`, `::Companies`,
+`::Deals` declare what each offers): a text filter (`q`, the model's `search` scope), selects
+(lead status and source, deal stage by id or `won`/`lost`/`all`, company, industry), owner
+(`mine`, `none` or an owner candidate's GlobalID) and date ranges (`created_from`/`_to`, a
+deal's `close_from`/`_to`), and `sort=<column>` or `sort=-<column>` from the column headers.
+Leads default to active, deals to open. Individual mode has no company filter, column or sort.
+Plain GET forms and links: a filtered list is a link. Lists are not paginated yet.
+
+The search box on every crm screen (`/crm/search?q=`) shows leads, contacts, companies
+(company mode) and deals that match, ten of each with a link to the whole list filtered the
+same way. `search` (`Searchable`) is `LIKE` through Arel, so it runs on SQLite (our apps'); a
+deal matches by its name, its contact's or its company's. SQLite's FTS5 is the later option.
+
 `Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.
 
 ## Development

@@ -84,7 +84,7 @@ RSpec.describe "Appwork::Crm screens", type: :request do
       get "/crm/deals", params: { stage: stage(:won).id }
       expect(page.css("#deals tbody").text).to include("Done")
       expect(page.css("#deals tbody").text).not_to include("Basic Training — January")
-      expect(page.at("nav[aria-label=Filter] a[aria-current=page]").text).to eq("Won")
+      expect(page.at("select[name=stage] option[selected]").text).to eq("Won")
     end
 
     it "lists the pipeline's stages in order, with a Pipeline tab after Deals" do

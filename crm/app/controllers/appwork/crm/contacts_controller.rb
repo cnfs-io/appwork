@@ -4,8 +4,8 @@ module Appwork
       before_action :set_contact, except: %i[index new create]
 
       def index
-        contacts = Contact.search(params[:q]).includes(:company, :owner).by_name
-        render Views::Contacts::Index.new(contacts: contacts.to_a, q: params[:q])
+        list = list_for(Lists::Contacts, Contact.includes(:company, :owner))
+        render Views::Contacts::Index.new(contacts: list.results.to_a, list: list)
       end
 
       def show

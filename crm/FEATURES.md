@@ -69,8 +69,8 @@ Have: index screens per resource; the dashboard; the pipeline board.
 | P | Feature | What | Where |
 |---|---------|------|-------|
 | P1 ✓ | Pipeline board | Deals as a kanban by stage. The count and summed amount per column are the pipeline report. Moves with ←/→ and a "move to" select (plain forms); won and lost columns show the last 30 days | crm (`PipelineBoard`, generic, to move to partitia-ui for gtd's Kanban) |
-| P1 | Filters and sort | Typed filters (text contains, date ranges, stage, owner, "mine") and sort by column, kept in the URL | crm, on a partitia-ui list base |
-| P1 | Search | One search box across contacts, companies, deals and leads; Postgres full text | crm |
+| P1 ✓ | Filters and sort | Typed filters (text contains, date ranges, stage, owner, "mine") and sort by column, kept in the URL. Small code, not ransack: its helpers are ActionView (not Phlex), its URL names columns and predicates, and "mine" needs the current user. Declared filters and sorts only; no param reaches `order` or `where` raw. Lists are not paginated yet (pagy when they are) | partitia-ui (`Partitia::Ui::List`, `ListFilters`, `SortHeader`); crm `Lists::*` |
+| P1 ✓ | Search | One search box across contacts, companies, deals and leads, results grouped by kind; each list's text filter is the same `search` scope. `LIKE` through Arel, so SQLite (our apps run SQLite: activerecord-tenanted); SQLite's FTS5 is the later option | crm |
 | P2 | Saved views | Name a filter, sort and column set; personal or shared; listed in the section nav | crm (+ partitia-ui) |
 | P2 | Column totals | Sum, average and count in list footers (amount, deals per owner) | partitia-ui list base |
 | P2 | Bulk actions | Select rows: change owner or stage, delete, export | crm |
@@ -181,7 +181,8 @@ impersonation are not CRM features; they belong to partitia (cognito and iam) or
    in it (Automation's built-in rules); nor is gtd.
 3. ✓ **Pipeline board**, with stage totals, which also covers "pipeline by stage" in Reporting
    (branch `crm-p1`). No drag-and-drop (Not planned); keyboard shortcuts are P3.
-4. **Filters, sort and search** on every list.
+4. ✓ **Filters, sort and search** on every list (branches `crm-p1`; partitia `list-filters`).
+   Tasks keep My tasks' due-date groups: filters there are a follow-up.
 5. **Deal types (with a default price), deal outcome, lost reasons, follow-on deals, referred
    by and the person fields.** What individual mode needs: the person is the account, the same
    contact closes several deals over time, and what happens after the sale counts.
