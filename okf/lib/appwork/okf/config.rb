@@ -14,8 +14,6 @@ module Appwork
     #
     #   # config/initializers/appwork_okf.rb
     #   Appwork::Okf::Config.owned_concept_policy = :quarantine
-    #
-    # See doc/plans/PLAN-sync-and-listener.md for the owned-concept policy design.
     class Config < Partitia::Support::Config
       config_name :appwork_okf
 

@@ -4,12 +4,11 @@ require "stringio"
 require "logger"
 
 # The owned-concept policy matrix and the DB->disk->DB round-trip, exercised
-# through a REAL owner (Strategy) claiming a concept — the thing plan-1 left
-# unwired. sync_spec proves the same branches with a bare Account owner; this
-# suite proves they hold through Strategy's has_one_okf + frontmatter delegation,
-# and adds the write-path-under-ownership cases that are the reason
-# FsConcept#content= exists: a UI edit must NOT re-enter the sync loop as an
-# update. See doc/plans/PLAN-cnfs-support-walker-and-cleanup.md Tier B4.
+# through a REAL owner (Strategy) claiming a concept. sync_spec proves the same
+# branches with a bare Account owner; this suite proves they hold through
+# Strategy's has_one_okf + frontmatter delegation, and adds the
+# write-path-under-ownership cases that are the reason FsConcept#content=
+# exists: a UI edit must NOT re-enter the sync loop as an update.
 RSpec.describe "Appwork::Okf owned-concept policy" do
   def write_md(dir, rel, frontmatter: nil, body: "hello\n")
     path = File.join(dir, rel)

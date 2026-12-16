@@ -7,7 +7,7 @@ require "tmpdir"
 # read/write accessor pair over the owned concept's serialized
 # custom_frontmatter Hash, replacing the hand-written priority/priority= that
 # Strategy used to carry. Accessor-only: no column, no projection, nothing
-# subscribes. See doc/plans/006-frontmatter-macro.md.
+# subscribes.
 #
 # The load-bearing contract is the read/write nil-safety ASYMMETRY: read is
 # `&.`-guarded (concept-less -> nil), write is NOT (concept-less -> raises).
