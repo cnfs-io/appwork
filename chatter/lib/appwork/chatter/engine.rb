@@ -26,7 +26,7 @@ module Appwork
           path: ->(view) { view.appwork_chatter.root_path },
           icon: "message",
           order: 20,
-          visible_if: ->(view) { Appwork::Chatter.participant_for(view).present? }
+          visible_if: ->(view) { Partitia::Support.actor_for(view).present? }
         )
       end
     end

@@ -38,21 +38,25 @@ bin/rails db:migrate
 
 ## Seams
 
-`config/initializers/appwork_chatter.rb` (the installer writes it, commented):
+Who is talking (the request's actor), the link a signed-out visitor gets and the base
+controller are the app's, set once for every engine (partitia-support's README, "The actor"):
+`Partitia::Support.current_actor` (default: the controller's `current_user`),
+`Partitia::Support.sign_in_path` and `Partitia::Support.parent_controller`. For chatter alone to
+differ: `Appwork::Chatter::ApplicationController.actor_seam = ->(controller) { ... }`, in
+`to_prepare`.
+
+`config/initializers/appwork_chatter.rb` (the installer writes it, commented) has chatter's own:
 
 ```ruby
 # Each model that chats
-Rails.application.config.to_prepare { Partitia::Iam::Principal.include Appwork::Chatter::Participant }
+Partitia::Support.extend_model "Partitia::Iam::Principal", with: "Appwork::Chatter::Participant"
 
-Appwork::Chatter.current_participant    = ->(controller) { Partitia::Iam::Current.user } # default: controller's current_user
 Appwork::Chatter.participant_candidates = -> { Partitia::Iam::HumanPrincipal.order(:name).to_a } # default: no one
-Appwork::Chatter.sign_in_path           = ->(controller) { controller.partitia_cognito.login_path } # default: none
-Appwork::Chatter.parent_controller      = "::ApplicationController" # the default
 ```
 
-Signed out (no participant), Messages answers 401 with a sign-in card (the link when
-`sign_in_path` gives one); so does a current user that isn't a `Participant` (a warning in the
-log says why). `participant_candidates` is also who may be added: a conversation is started
+Signed out (no actor), Messages answers 401 with partitia-ui's sign-in card (the link when
+`Partitia::Support.sign_in_path` gives one); so does an actor that isn't a `Participant` (a
+warning in the log says why). `participant_candidates` is also who may be added: a conversation is started
 only with participants among them, whatever GlobalIDs a request sends. `chatter_display_name` is the participant's `name`, else its
 `email`; a model overrides it to show something else.
 

@@ -3,8 +3,8 @@ class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
   # The host's job: who is signed in. Fake auth for the dummy (the switcher stores a
-  # participant's GlobalID in the session); Appwork::Chatter.current_participant's default
-  # reads current_user, as it reads partitia-iam's in a real app.
+  # participant's GlobalID in the session); partitia-support's actor
+  # (Partitia::Support.current_actor) reads current_user by default, as it reads partitia-iam's in a real app.
   def current_user
     gid = session[:current_participant_gid]
     GlobalID::Locator.locate(gid) if gid

@@ -15,28 +15,28 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
 
     assert_response :unauthorized
     assert page.at("[data-shell=brand]") # the host's shell around it
-    assert_includes page.text, "Sign in to see your messages"
+    assert page.at("[data-sign-in-required]") # partitia-ui's card, through partitia-support's require_principal
     assert_nil page.at("a[data-shell-nav=messages]") # not a participant: no menu item
   end
 
-  test "signed out: links the host's sign-in when Appwork::Chatter.sign_in_path gives one" do
-    Appwork::Chatter.sign_in_path = ->(_controller) { "/auth/login" }
+  test "signed out: links the host's sign-in when Partitia::Support.sign_in_path gives one" do
+    Partitia::Support.sign_in_path = ->(_controller) { "/auth/login" }
 
     get "/chatter"
 
     assert_equal "false", page.at("a[href='/auth/login']")["data-turbo"]
   ensure
-    Appwork::Chatter.sign_in_path = nil
+    Partitia::Support.sign_in_path = nil
   end
 
   test "a host user that isn't a Participant gets the sign-in card, not a 500" do
-    Appwork::Chatter.current_participant = ->(_controller) { Object.new }
+    Partitia::Support.current_actor = ->(_controller) { Object.new }
 
     get "/chatter"
 
     assert_response :unauthorized
   ensure
-    Appwork::Chatter.current_participant = nil
+    Partitia::Support.current_actor = nil
   end
 
   # GET /chatter/conversations

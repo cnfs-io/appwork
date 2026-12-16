@@ -74,8 +74,10 @@ module Appwork
           return if wired
 
           left << "Who chats: in #{INITIALIZER}, include Appwork::Chatter::Participant in each model that chats, " \
-                  "and set participant_candidates (and current_participant, unless current_user is the participant)"
+                  "and set participant_candidates"
         end
+
+        def check_actor = check_actor_seams
 
         def print_post_install
           say ""

@@ -2,11 +2,6 @@ en:
   appwork_chatter:
     navigation:
       messages: "Messages"
-    participants:
-      missing:
-        title: "Sign in to see your messages"
-        description: "Messages are between the people and agents of this app; sign in to take part."
-        sign_in: "Sign in"
     conversations:
       direct: "Direct message"
       group: "Group"

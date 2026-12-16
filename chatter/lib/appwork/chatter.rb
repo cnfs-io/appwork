@@ -9,56 +9,28 @@ module Appwork
   # turbo-rails. Screens are Phlex (partitia-ui's bases, the host's RubyUI kit) and render in
   # the host's layout (ADR 0008).
   #
-  # The host wires who is talking through the seams below, from
-  # config/initializers/appwork_chatter.rb (appwork:chatter:install writes it, commented). In
-  # an app cnfs new made with partitia-iam, cnfs wires them to the signed-in principal:
+  # Who is talking: the request's actor, which the app sets once for every engine
+  # (partitia-support's Partitia::Support.current_actor; default: the controller's
+  # current_user), as it sets where a signed-out visitor signs in (.sign_in_path). The actor
+  # must be a Participant. Whom one may talk to is chatter's own seam, from
+  # config/initializers/appwork_chatter.rb (appwork:chatter:install writes it, commented):
   #
-  #   Appwork::Chatter.current_participant    = ->(controller) { Partitia::Iam::Current.user }
   #   Appwork::Chatter.participant_candidates = -> { Partitia::Iam::HumanPrincipal.order(:name).to_a }
-  #   Appwork::Chatter.sign_in_path           = ->(controller) { controller.partitia_cognito.login_path }
   module Chatter
     # Screens: app/views/appwork/chatter/<resource>/<action>.rb is
     # Appwork::Chatter::Views::<Resource>::<Action> (the engine pushes that directory).
     module Views
     end
 
-    # The participant the request acts as: the host's current user, by default (a controller
-    # that defines current_user, as partitia-iam's Authenticatable does).
-    DEFAULT_CURRENT_PARTICIPANT = lambda do |controller|
-      controller.send(:current_user) if controller.respond_to?(:current_user, true)
-    end
-
-    # The host's base controller (a string, constantized when chatter's controllers load):
-    # chatter's screens render in its layout and run its filters.
-    mattr_accessor :parent_controller, default: "::ApplicationController"
-
     class << self
-      # Callable (controller) -> the acting participant, or nil (signed out).
-      attr_writer :current_participant
-
       # Callable () -> whom a participant may start a conversation with (the engine never
       # names a host model). Default: no one.
       attr_writer :participant_candidates
 
-      # Callable (controller) -> where a signed-out visitor signs in, or nil (no link).
-      attr_accessor :sign_in_path
-
-      def current_participant = @current_participant || DEFAULT_CURRENT_PARTICIPANT
-
       def participant_candidates = @participant_candidates || -> { [] }
 
-      # The acting participant for a controller or a view (the navigation item's visible_if
-      # gets the view), nil when there is none or the seam fails to say.
-      def participant_for(controller_or_view)
-        controller = controller_or_view.respond_to?(:controller) ? controller_or_view.controller : controller_or_view
-        current_participant.call(controller)
-      end
-
       # Every seam back to its default (specs).
-      def reset!
-        @current_participant = @participant_candidates = @sign_in_path = nil
-        self.parent_controller = "::ApplicationController"
-      end
+      def reset! = (@participant_candidates = nil)
     end
   end
 end

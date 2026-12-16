@@ -1,9 +1,12 @@
 module Appwork
   module Chatter
-    # Inherits the host's base controller (Appwork::Chatter.parent_controller, default
-    # ::ApplicationController): chatter's screens render in the host's layout (partitia-ui's
-    # shell, in an app cnfs new made) and run the host's filters, sign-in resolution included.
-    class ApplicationController < Appwork::Chatter.parent_controller.constantize
+    # Inherits the app's base controller (Partitia::Support.parent_controller, default
+    # ::ApplicationController): chatter's screens render in the app's layout (partitia-ui's
+    # shell, in an app cnfs new made) and run its filters, sign-in resolution included. Who is
+    # talking: the request's actor (Partitia::Support::ActsForPrincipal), a Participant, else
+    # the sign-in card.
+    class ApplicationController < Partitia::Support.parent_controller.constantize
+      include Partitia::Support::ActsForPrincipal
       # partitia_rate_limit <name>: the engine's named limits (lib/appwork/chatter.rb)
       include Partitia::Support::RateLimiting
 
@@ -11,31 +14,29 @@ module Appwork
       # messages" pages back
       PAGE_SIZE = 50
 
-      before_action :require_participant
+      before_action :require_principal
 
       helper_method :current_participant
 
       private
 
-      # The acting participant, from the host (Appwork::Chatter.current_participant)
-      def current_participant
-        return @current_participant if defined?(@current_participant)
+      # The acting participant: the actor
+      def current_participant = current_actor
 
-        @current_participant = Appwork::Chatter.current_participant.call(self)
-      end
+      # Only a Participant. An app whose actor isn't one (the model doesn't include
+      # Appwork::Chatter::Participant) gets the sign-in card too, and a warning in the log
+      # saying why, not a 500.
+      def acting_principal?(actor)
+        return true if actor.is_a?(Participant)
 
-      # A participant, or the sign-in card. A host whose current user isn't a Participant (the
-      # model doesn't include Appwork::Chatter::Participant) gets the card too, and a warning
-      # in the log saying why, not a 500.
-      def require_participant
-        return if current_participant.is_a?(Participant)
-
-        if current_participant
-          logger.warn("appwork-chatter: the current participant, a #{current_participant.class.name}, isn't an " \
-                      "Appwork::Chatter::Participant (include it in the model, or set Appwork::Chatter.current_participant)")
+        if actor
+          logger.warn("appwork-chatter: the actor, a #{actor.class.name}, isn't an Appwork::Chatter::Participant " \
+                      "(extend the model with it: Partitia::Support.extend_model)")
         end
-        render Views::Participants::Missing.new(sign_in_path: Appwork::Chatter.sign_in_path&.call(self)), status: :unauthorized
+        false
       end
+
+      def sign_in_page_title = t("appwork_chatter.navigation.messages")
 
       # A conversation the participant is in (403 for anyone else)
       def find_conversation(id)

@@ -69,7 +69,7 @@ class Appwork::Chatter::InstallGeneratorTest < ActiveSupport::TestCase
     assert_includes routes.read, %(mount Appwork::Chatter::Engine => "/chatter")
     initializer = root.join("config/initializers/appwork_chatter.rb").read
 
-    assert_includes_all initializer, "# Appwork::Chatter.current_participant", "# Appwork::Chatter.participant_candidates", "Appwork::Chatter::Participant"
+    assert_includes_all initializer, "Partitia::Support.current_actor", "# Appwork::Chatter.participant_candidates", "Appwork::Chatter::Participant"
     assert_includes_all output, "mounted at /chatter", "Who chats", "partitia:support:install", "partitia:ui:install"
   end
 
