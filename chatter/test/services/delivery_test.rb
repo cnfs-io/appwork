@@ -28,22 +28,20 @@ class Appwork::Chatter::DeliveryTest < ActiveSupport::TestCase
   test "reports a delivery failure, never raises it, and still announces the message" do
     conversation = create(:appwork_chatter_conversation)
     reported = []
-    heard = []
-    subscription = ActiveSupport::Notifications.subscribe("appwork_chatter.message.created") { |event| heard << event.payload }
 
     message = nil
-    Turbo::StreamsChannel.stub(:broadcast_append_to, ->(*) { raise "cable down" }) do
-      Rails.error.stub(:report, ->(error, **options) { reported << [ error, options ] }) do
-        assert_nothing_raised { message = create(:appwork_chatter_message, conversation: conversation) }
+    event = assert_event_reported("chatter.message.created") do
+      Turbo::StreamsChannel.stub(:broadcast_append_to, ->(*) { raise "cable down" }) do
+        Rails.error.stub(:report, ->(error, **options) { reported << [ error, options ] }) do
+          assert_nothing_raised { message = create(:appwork_chatter_message, conversation: conversation) }
+        end
       end
     end
 
     assert_predicate message, :persisted?
-    assert_equal [ message.id ], heard.map { |payload| payload[:message_id] }
+    assert_equal message.id, event[:payload][:message_id]
     assert_equal 1, reported.size
     assert_kind_of RuntimeError, reported.first.first
     assert reported.first.last[:handled]
-  ensure
-    ActiveSupport::Notifications.unsubscribe(subscription)
   end
 end

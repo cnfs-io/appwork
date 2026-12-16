@@ -26,15 +26,16 @@ class Appwork::Chatter::MessageTest < ActiveSupport::TestCase
     assert_predicate message, :valid?
   end
 
-  test "announces a created message (appwork_chatter.message.created), after its commit" do
-    heard = []
-    subscriber = ActiveSupport::Notifications.subscribe("appwork_chatter.message.created") { |event| heard << event.payload }
+  test "announces a created message (chatter.message.created, Rails.event), after its commit" do
+    message = nil
+    event = assert_event_reported("chatter.message.created") { message = create(:appwork_chatter_message) }
 
+    assert_equal({ message_id: message.id, conversation_id: message.conversation_id, sender: message.sender.to_gid_param }, event[:payload])
+  end
+
+  test "announces a message once: not when it is edited" do
     message = create(:appwork_chatter_message)
-    message.update!(content: "Edited")
 
-    assert_equal [ { message_id: message.id, conversation_id: message.conversation_id, sender: message.sender.to_gid_param } ], heard
-  ensure
-    ActiveSupport::Notifications.unsubscribe(subscriber)
+    assert_no_event_reported("chatter.message.created") { message.update!(content: "Edited") }
   end
 end

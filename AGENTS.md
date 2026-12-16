@@ -131,10 +131,11 @@ Extending an engine's models (support D9; partitia-support's README has the inte
   events with jobs (`Partitia::Support.on_event "crm.deal.won", job: "..."`). Never
   `class_eval`, `prepend` or reopen an engine class, and never look for host additions from
   engine code (`respond_to?`): a decision a host may change is a callable slot.
-- Events are `<engine>.<record>.<verb>` on `Rails.event` (crm's `crm.deal.won`), after
-  commit, listed in the engine's README; renaming one is a breaking change. chatter's
-  `appwork_chatter.message.created` is still ActiveSupport::Notifications (the re-review's
-  step 17).
+- Events are `<engine>.<record>.<verb>` on `Rails.event` (crm's `crm.deal.won`, chatter's
+  `chatter.message.created`), after commit, listed in the engine's README; renaming one is a
+  breaking change. partitia-support sets the context (tenant, principal, request id or job) per
+  request and job; an engine only reports. `Instrumentable` (ActiveSupport::Notifications) is
+  for what has a duration (spans).
 - Destroys tolerate a host's refusal (`restrict_with_error`, a callback, a foreign key):
   `destroy`, not `destroy!`, and redirect back with the reason (crm's `destroy_record`, gtd's
   `destroy_or_refuse`).

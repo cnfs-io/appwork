@@ -92,14 +92,17 @@ An edited message (`message.update!(content: ...)`) replaces itself in every ope
 (`Delivery.replace`, by the message's `dom_id`), so a participant that writes its reply as it
 streams in (an AI assistant) can update one message as it goes.
 
-After a message is saved chatter announces it, before delivering it: `appwork_chatter.message.created`
-(ActiveSupport::Notifications, partitia-support's Instrumentable name, so partitia-telemetry
-makes it a span), payload `message_id`, `conversation_id` and `sender` (a GlobalID). A host
-subscribes to have a non-human participant answer, e.g. by enqueueing a job:
+After a message is saved chatter announces it, before delivering it: `chatter.message.created`
+(`Rails.event`, with the request's tenant, principal and request id in its context; telemetry
+shows it as a span event), payload `message_id`, `conversation_id` and `sender` (a GlobalID). A
+host reacts with a job, e.g. to have a non-human participant answer
+(`config/initializers/extensions.rb`):
 
 ```ruby
-ActiveSupport::Notifications.subscribe("appwork_chatter.message.created") do |event|
-  ReplyJob.perform_later(event.payload[:message_id])
+Partitia::Support.on_event "chatter.message.created", job: "ReplyJob"
+
+class ReplyJob < ApplicationJob
+  def perform(message_id:, **) = ...
 end
 ```
 
