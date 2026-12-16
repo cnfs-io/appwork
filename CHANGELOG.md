@@ -7,6 +7,8 @@ gem server.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-16)
+
 - First release: appwork-crm (leads, contacts, companies, deals, activity), appwork-gtd
   (capture, clarify, next actions, projects, weekly review) and appwork-chatter (direct
   and group conversations over Turbo Streams), on partitia-support's actor and events and
