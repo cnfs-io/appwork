@@ -76,7 +76,7 @@ jobs:
       matrix:
         gem: [ chatter, crm, gtd ]
         # tenanted: the same suite with the dummy as a partitia-tenanted host, inside a tenant
-        # (APPWORK_TENANTED=1, spec/dummy/config/application.rb)
+        # (APPWORK_TENANTED=1, <spec|test>/dummy/config/application.rb)
         tenancy: [ single, tenanted ]
     env:
       APPWORK_TENANTED: ${{ matrix.tenancy == 'tenanted' && '1' || '' }}
@@ -111,10 +111,12 @@ jobs:
       - name: Bundle
         run: bundle install --jobs 4
 
-      - name: Run specs
+      - name: Run tests
         run: |
           if [ -d spec ]; then
             bundle exec rspec
+          elif [ -d test ]; then
+            bin/rails test
           else
-            echo "::notice::${{ matrix.gem }} has no specs yet"
+            echo "::notice::${{ matrix.gem }} has no tests yet"
           fi

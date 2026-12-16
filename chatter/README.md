@@ -114,12 +114,13 @@ gets `false` from `destroy`. The dummy's `ConversationExtension` is the sample.
 ## Development
 
 ```bash
-bundle exec rspec
+bin/rails test
 bin/rubocop
-APPWORK_TENANTED=1 bundle exec rspec    # again, inside a tenant of a partitia-tenanted dummy
+APPWORK_TENANTED=1 bin/rails test    # again, inside a tenant of a partitia-tenanted dummy
+COVERAGE=1 bin/rails test            # with SimpleCov line coverage (coverage/)
 ```
 
-`spec/dummy` is a host: an ERB layout rendering partitia-ui's shell, the front-end gems in
+`test/dummy` is a host: an ERB layout rendering partitia-ui's shell, the front-end gems in
 the Gemfile (not the gemspec), what `partitia:ui:install` and `appwork:chatter:install` wrote,
 and fake auth (a switcher that makes you any Person or Agent).
 
