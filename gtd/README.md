@@ -43,6 +43,15 @@ screens.
 
 An Action's form posts as `gtd_action[...]`: `params[:action]` is Rails' own.
 
+## Extending gtd (host apps)
+
+Action and Project end with `extension_point`: a host adds to them, add-only, from one
+initializer (`Partitia::Support.extend_model "Appwork::Gtd::Project", with:
+"ProjectExtension"`; partitia-support's README, "Extending an engine's models"). A host may
+refuse a delete (`restrict_with_error`, a callback, a foreign key from its table): gtd then
+redirects back with the reason as an alert. The dummy's `ProjectExtension` keeps a pinned
+project.
+
 ## Development
 
 ```sh

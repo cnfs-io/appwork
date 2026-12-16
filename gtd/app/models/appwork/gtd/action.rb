@@ -37,6 +37,10 @@ module Appwork
         self.completed_at = done? ? (completed_at || Time.current) : nil
         self.waiting_since = waiting? ? (waiting_since || Time.current) : nil
       end
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

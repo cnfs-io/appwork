@@ -20,7 +20,8 @@ module Appwork
       # Its actions keep going, with no context
       def destroy
         context = owned(Context).find(params[:id])
-        context.destroy!
+        return unless destroy_or_refuse(context, back: contexts_path, title: context.name)
+
         redirect_to contexts_path, notice: t("appwork_gtd.flash.deleted", title: context.name), status: :see_other
       end
 

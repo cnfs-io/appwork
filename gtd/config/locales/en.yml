@@ -39,6 +39,8 @@ en:
       saved: "Saved “%{title}”."
       added: "Added %{title}."
       deleted: "Deleted “%{title}”."
+      not_deleted: "“%{title}” wasn't deleted: %{reason}"
+      in_use: "other records still refer to it"
       completed: "Done: “%{title}”."
       reopened: "Back on the list: “%{title}”."
       reviewed: "Review done. See you next week."

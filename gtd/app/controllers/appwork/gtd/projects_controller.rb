@@ -37,7 +37,8 @@ module Appwork
       end
 
       def destroy
-        @project.destroy!
+        return unless destroy_or_refuse(@project, back: @project, title: @project.name)
+
         redirect_to projects_path, notice: t("appwork_gtd.flash.deleted", title: @project.name), status: :see_other
       end
 

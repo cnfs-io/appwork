@@ -32,6 +32,24 @@ module Appwork
 
       def active_projects = owned(Project).active.ordered.to_a
 
+      # Delete a record, or say why not. A host may refuse (support D9): a restrict_with_error
+      # association or a callback it added, or a foreign key from one of its tables. Refused:
+      # back with the reason as an alert, never a 500. Returns whether it was deleted.
+      def destroy_or_refuse(record, back:, title:)
+        return true if record.destroy
+
+        refused(record, back, title)
+      rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordNotDestroyed
+        record.errors.add(:base, t("appwork_gtd.flash.in_use")) if record.errors.empty?
+        refused(record, back, title)
+      end
+
+      def refused(record, back, title)
+        redirect_to back, alert: t("appwork_gtd.flash.not_deleted", title: title, reason: record.errors.full_messages.to_sentence),
+                          status: :see_other
+        false
+      end
+
       # Back where the form came from (a list), else `fallback`
       def back_to(fallback, **flash)
         redirect_back_or_to fallback, status: :see_other, **flash

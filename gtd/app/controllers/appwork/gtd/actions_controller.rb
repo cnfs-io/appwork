@@ -33,7 +33,8 @@ module Appwork
       end
 
       def destroy
-        @action.destroy!
+        return unless destroy_or_refuse(@action, back: @action, title: @action.title)
+
         back_to inbox_path, notice: t("appwork_gtd.flash.deleted", title: @action.title)
       end
 

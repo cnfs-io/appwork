@@ -19,6 +19,10 @@ module Appwork
       def stalled? = active? && actions.next_up.none?
 
       def to_s = name
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end
