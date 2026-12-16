@@ -111,6 +111,30 @@ Dummies and dev servers:
 - In chatter's dummy `current_user` is the fake switcher's participant, so the default
   `current_participant` seam is what the specs exercise.
 
+Extending an engine's models (support D9; partitia-support's README has the interface):
+
+- A model a host may extend ends with `extension_point`, its last statement: crm's Lead,
+  Contact, Company, Deal, Task and Activity (not Stage), chatter's Conversation and Message,
+  gtd's Action and Project (and iam's Principal). A new model a host may extend gets one; a
+  new association or scope goes above it.
+- Hosts register add-only modules by name (`Partitia::Support.extend_model`) and react to
+  events with jobs (`Partitia::Support.on_event "crm.deal.won", job: "..."`). Never
+  `class_eval`, `prepend` or reopen an engine class, and never look for host additions from
+  engine code (`respond_to?`): a decision a host may change is a callable slot.
+- Events are `<engine>.<record>.<verb>` on `Rails.event` (crm's `crm.deal.won`), after
+  commit, listed in the engine's README; renaming one is a breaking change. chatter's
+  `appwork_chatter.message.created` is still ActiveSupport::Notifications (the re-review's
+  step 17).
+- Destroys tolerate a host's refusal (`restrict_with_error`, a callback, a foreign key):
+  `destroy`, not `destroy!`, and redirect back with the reason (crm's `destroy_record`, gtd's
+  `destroy_or_refuse`).
+- Host columns show on crm's show and form screens through partitia-ui's
+  `Partitia::Ui.host_fields` (Base's `details(rows, record:)` and `host_form_slot`);
+  controllers permit `host_fields(Model)`.
+- Each dummy is a host with one sample extension (`spec/dummy/app/models/*_extension.rb`,
+  `config/initializers/extensions.rb`); crm's also has a host column and table
+  (`lgat_referral_source`, `enrollments`) and a job on `crm.deal.won`.
+
 crm:
 
 - Stage names are data: no i18n for them (only `appwork_crm.stages.kinds.*`); filters and
