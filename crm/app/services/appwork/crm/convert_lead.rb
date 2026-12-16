@@ -23,15 +23,17 @@ module Appwork
       def call
         return failure(I18n.t("appwork_crm.leads.convert.not_convertible")) unless @lead.convertible?
 
-        ActiveRecord::Base.transaction do
+        # The engine's own connection (ApplicationRecord's): under partitia-tenanted the
+        # engine's tables are in the tenant's database, not ActiveRecord::Base's
+        ApplicationRecord.transaction do
           company = find_or_create_company
           contact = Contact.create!(contact_attributes.merge(company: company, owner: @owner))
           deal = create_deal(contact, company)
           @lead.update!(status: :converted, contact: contact, deal: deal, converted_at: Time.current)
           Result.new(lead: @lead, contact: contact, company: company, deal: deal, error: nil)
         end
-      rescue ActiveRecord::RecordInvalid => e
-        failure(e.record.errors.full_messages.to_sentence)
+      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved => e
+        failure(e.record.errors.full_messages.to_sentence.presence || e.message)
       end
 
       private

@@ -49,4 +49,21 @@ RSpec.describe Appwork::Gtd::Clarify do
     expect(described_class.call(action: item, as: "next", project_id: create(:appwork_gtd_project).id)).not_to be_success
     expect(item.reload).to be_inbox
   end
+
+  describe "when a host refuses the delete" do
+    before { item.define_singleton_method(:destroy!) { raise ActiveRecord::RecordNotDestroyed.new("vetoed", self) } }
+
+    it "fails making a project, leaving no project behind" do
+      result = described_class.call(action: item, as: "project")
+
+      expect(result).not_to be_success
+      expect(result.error).to be_present
+      expect(Appwork::Gtd::Project.count).to eq(0)
+    end
+
+    it "fails trashing it" do
+      expect(described_class.call(action: item, as: "trash")).not_to be_success
+      expect(Appwork::Gtd::Action.exists?(item.id)).to be(true)
+    end
+  end
 end

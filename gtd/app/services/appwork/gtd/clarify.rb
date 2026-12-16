@@ -62,18 +62,28 @@ module Appwork
 
       def to_project
         project = nil
-        ActiveRecord::Base.transaction do
+        # The engine's own connection (ApplicationRecord's): under partitia-tenanted the
+        # engine's tables are in the tenant's database, not ActiveRecord::Base's
+        ApplicationRecord.transaction do
           project = Project.create!(name: @action.title, outcome: @action.notes, owner: @action.owner)
           @action.destroy!
         end
         Result.new(record: project, error: nil)
-      rescue ActiveRecord::RecordInvalid => e
-        failure(e.record.errors.full_messages.to_sentence)
+      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey => e
+        failure(error_for(e))
       end
 
       def trash
         @action.destroy!
         Result.new(record: nil, error: nil)
+      rescue ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey => e
+        failure(error_for(e))
+      end
+
+      # Why it failed: the record's errors (a host's before_destroy may say why), else "in use"
+      def error_for(error)
+        record = error.respond_to?(:record) ? error.record : @action
+        record.errors.full_messages.to_sentence.presence || I18n.t("appwork_gtd.flash.in_use")
       end
     end
   end

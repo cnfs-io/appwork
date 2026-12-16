@@ -58,4 +58,11 @@ RSpec.describe Appwork::Crm::ConvertLead do
     expect(Appwork::Crm::Company.count).to eq(0)
     expect(lead.reload).to be_open
   end
+
+  it "announces nothing when the conversion fails" do
+    lead
+    heard = events { described_class.call(lead: lead, deal: { name: "Bad", amount: "-5" }) }
+
+    expect(heard).to be_empty
+  end
 end
