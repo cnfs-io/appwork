@@ -48,7 +48,7 @@ Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
 | model    | |
 |----------|--|
 | Lead     | status open → contacted → qualified (or disqualified) → converted (`ConvertLead`) |
-| Contact  | a person; at a company in company mode |
+| Contact  | a person; at a company in company mode. `email` is stored stripped and lowercased, and unique |
 | Company  | company mode only |
 | Stage    | the pipeline, in `position` order; `kind` open, won or lost (won and lost close a deal). Always an open and a won stage; one a deal is at can't be deleted. `Stage.seed_defaults!` (`appwork:crm:seed_stages`): Qualification, Proposal, Negotiation, Won, Lost, when there are none |
 | Deal     | `belongs_to :stage`, starting at the first open one; `closed_at` stamped at a won/lost stage, cleared when it reopens; `Deal.open`/`closed`/`won`/`lost` by kind |

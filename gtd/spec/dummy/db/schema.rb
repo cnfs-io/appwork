@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000100) do
   create_table "appwork_gtd_actions", force: :cascade do |t|
     t.string "title", null: false
     t.text "notes"
@@ -63,6 +63,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_000004) do
     t.integer "owner_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["owner_type", "owner_id", "completed_at"], name: "index_appwork_gtd_reviews_on_owner_and_completed_at"
     t.index ["owner_type", "owner_id"], name: "index_appwork_gtd_reviews_on_owner"
   end
 

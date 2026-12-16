@@ -65,4 +65,9 @@ RSpec.describe Appwork::Crm::Stage do
     expect(proposal.errors.full_messages).to eq([ "Proposal has 1 deal; move it to another stage first." ])
     expect(described_class.exists?(proposal.id)).to be(true)
   end
+
+  it "has a name once, whatever its case, in the database too" do
+    expect { described_class.insert_all!([ { name: "PROPOSAL", position: 99, kind: 0, created_at: Time.current, updated_at: Time.current } ]) }
+      .to raise_error(ActiveRecord::RecordNotUnique)
+  end
 end

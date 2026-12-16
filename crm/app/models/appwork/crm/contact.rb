@@ -13,6 +13,10 @@ module Appwork
       has_many :deals, dependent: :nullify
       has_one :lead, dependent: :nullify # the lead it was converted from, if any
 
+      # One contact per email (a unique index holds it too): stored stripped and lowercased
+      normalizes :email, with: ->(email) { email.strip.downcase.presence }
+      validates :email, uniqueness: true, allow_nil: true
+
       # A company_id that names no company is "must exist", not a foreign-key error
       validates :company, presence: { message: :required }, if: :company_id?
 

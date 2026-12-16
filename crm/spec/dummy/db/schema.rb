@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000100) do
   create_table "appwork_crm_activities", force: :cascade do |t|
     t.integer "author_id"
     t.string "author_type"
@@ -66,7 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
     t.string "updater_type"
     t.index ["company_id"], name: "index_appwork_crm_contacts_on_company_id"
     t.index ["creator_type", "creator_id"], name: "index_appwork_crm_contacts_on_creator"
-    t.index ["email"], name: "index_appwork_crm_contacts_on_email"
+    t.index ["email"], name: "index_appwork_crm_contacts_on_email", unique: true
     t.index ["last_name", "first_name"], name: "index_appwork_crm_contacts_on_last_name_and_first_name"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_contacts_on_owner"
     t.index ["updater_type", "updater_id"], name: "index_appwork_crm_contacts_on_updater"
@@ -89,9 +89,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
     t.datetime "updated_at", null: false
     t.integer "updater_id"
     t.string "updater_type"
+    t.index ["closed_at"], name: "index_appwork_crm_deals_on_closed_at"
     t.index ["company_id"], name: "index_appwork_crm_deals_on_company_id"
     t.index ["contact_id"], name: "index_appwork_crm_deals_on_contact_id"
     t.index ["creator_type", "creator_id"], name: "index_appwork_crm_deals_on_creator"
+    t.index ["expected_close_on"], name: "index_appwork_crm_deals_on_expected_close_on"
     t.index ["owner_type", "owner_id"], name: "index_appwork_crm_deals_on_owner"
     t.index ["stage_id"], name: "index_appwork_crm_deals_on_stage_id"
     t.index ["updater_type", "updater_id"], name: "index_appwork_crm_deals_on_updater"
@@ -132,6 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
     t.string "name", null: false
     t.integer "position", null: false
     t.datetime "updated_at", null: false
+    t.index "lower(name)", name: "index_appwork_crm_stages_on_lower_name", unique: true
     t.index ["position"], name: "index_appwork_crm_stages_on_position"
   end
 
