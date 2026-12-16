@@ -7,6 +7,12 @@ gem server.
 
 ## Unreleased
 
+- gtd's and chatter's 0.1.0 migrations had crm's version, 20261216000100: an app with two of
+  them failed to migrate (DuplicateMigrationVersionError). They are 20261216000101 (gtd) and
+  20261216000102 (chatter) now; 0.1.0 is yanked from the gem server. An app that ran gtd's or
+  chatter's under the old version: mark the new one as run
+  (`INSERT INTO schema_migrations VALUES ('20261216000101')`, or `...0102`).
+
 ## 0.1.0 (2026-12-16)
 
 - First release: appwork-crm (leads, contacts, companies, deals, activity), appwork-gtd

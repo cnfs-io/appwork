@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000101) do
   create_table "appwork_gtd_actions", force: :cascade do |t|
     t.string "title", null: false
     t.text "notes"
