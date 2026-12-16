@@ -20,7 +20,8 @@ module Appwork
         before_save(if: :has_changes_to_save?) { self.updater = Current.actor if Current.actor }
 
         after_create_commit { announce(:created) }
-        after_update_commit { announce(:updated, changed: (saved_changes.keys - UNANNOUNCED)) }
+        # Only a change worth announcing: not a touch, nor a save that changed nothing
+        after_update_commit(if: -> { announced_changes.any? }) { announce(:updated, changed: announced_changes) }
         after_destroy_commit { announce(:destroyed) }
       end
 
@@ -29,6 +30,8 @@ module Appwork
       def updater_label = Appwork::Crm.owner_label(updater)
 
       private
+
+      def announced_changes = saved_changes.keys - UNANNOUNCED
 
       # crm.<record>.<verb>: "crm.deal.won"
       def announce(verb, **payload)

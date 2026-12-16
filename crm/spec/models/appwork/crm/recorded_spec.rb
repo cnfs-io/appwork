@@ -35,6 +35,18 @@ RSpec.describe Appwork::Crm::Recorded do
       expect(heard.flat_map { |_, payload| payload.values }.join).not_to include("ripley")
     end
 
+    it "announces no update that changed nothing (a touch, a save of the same values)" do
+      contact = create(:appwork_crm_contact, first_name: "Daniel")
+
+      heard = events do
+        contact.touch
+        contact.update!(first_name: "Daniel")
+        contact.update!(first_name: "Dan")
+      end
+
+      expect(heard).to eq([ [ "crm.contact.updated", { id: contact.id, actor: nil, changed: [ "first_name" ] } ] ])
+    end
+
     it "announces a deal's stage change, then won or lost" do
       deal = create(:appwork_crm_deal, stage: stage(:proposal), amount: 900)
 

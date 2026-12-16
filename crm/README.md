@@ -58,7 +58,7 @@ Leads, contacts, companies, deals and tasks are `Recorded`:
 
   | event | payload |
   |-------|---------|
-  | `crm.<record>.created`, `.updated`, `.destroyed` (`lead`, `contact`, `company`, `deal`, `task`) | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values) |
+  | `crm.<record>.created`, `.updated`, `.destroyed` (`lead`, `contact`, `company`, `deal`, `task`) | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values). No `.updated` when nothing changed (a touch, a save of the same values) |
   | `crm.deal.stage_changed` | `id`, `actor`, `from_stage_id`, `to_stage_id` |
   | `crm.deal.won`, `.lost` | `id`, `actor`, `amount` |
   | `crm.lead.converted` | `id`, `actor`, `contact_id`, `deal_id` |
