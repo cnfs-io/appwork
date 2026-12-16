@@ -45,6 +45,22 @@ screens.
 
 An Action's form posts as `gtd_action[...]`: `params[:action]` is Rails' own.
 
+## Events
+
+On `Rails.event`, after commit (partitia-support's README, "Rails.event: context and names").
+Never titles or notes (personal data); who and where are the event's context.
+
+| Event | When | Payload |
+|---|---|---|
+| `gtd.action.captured` | an item lands in the inbox | `id` |
+| `gtd.action.clarified` | Clarify took an inbox item to its outcome | `id`, `outcome` (next, waiting, someday, done, project, trash), `project_id` (project) |
+| `gtd.action.completed` | an action is done | `id` |
+| `gtd.project.created` | a project is made | `id`, `from_action` (true through Clarify) |
+| `gtd.project.completed` | a project is done | `id` |
+| `gtd.review.completed` | a weekly review is done | `id` |
+
+A host reacts with a job: `Partitia::Support.on_event "gtd.action.completed", job: "..."`.
+
 ## Extending gtd (host apps)
 
 Action and Project end with `extension_point`: a host adds to them, add-only, from one

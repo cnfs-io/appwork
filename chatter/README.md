@@ -96,11 +96,18 @@ An edited message (`message.update!(content: ...)`) replaces itself in every ope
 (`Delivery.replace`, by the message's `dom_id`), so a participant that writes its reply as it
 streams in (an AI assistant) can update one message as it goes.
 
-After a message is saved chatter announces it, before delivering it: `chatter.message.created`
-(`Rails.event`, with the request's tenant, principal and request id in its context; telemetry
-shows it as a span event), payload `message_id`, `conversation_id` and `sender` (a GlobalID). A
-host reacts with a job, e.g. to have a non-human participant answer
-(`config/initializers/extensions.rb`):
+## Events
+
+On `Rails.event`, after commit, with the request's tenant, principal and request id in their
+context (telemetry shows them as span events). Never a message's content.
+
+| Event | When | Payload |
+|---|---|---|
+| `chatter.conversation.started` | a conversation is made (direct or group) | `conversation_id`, `kind` |
+| `chatter.message.created` | a message is saved, before it is delivered | `message_id`, `conversation_id`, `sender` (a GlobalID) |
+
+No `message.updated`: a reply written as it streams in would send one per chunk. A host reacts
+with a job, e.g. to have a non-human participant answer (`config/initializers/extensions.rb`):
 
 ```ruby
 Partitia::Support.on_event "chatter.message.created", job: "ReplyJob"

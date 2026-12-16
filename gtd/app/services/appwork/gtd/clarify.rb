@@ -39,16 +39,25 @@ module Appwork
       def call
         return failure(I18n.t("appwork_gtd.clarify.unknown")) unless OUTCOMES.include?(@as)
 
-        case @as
+        result = case @as
         when "project" then to_project
         when "trash" then trash
         else to_status
         end
+        announce(result) if result.success?
+        result
       end
 
       private
 
       def failure(error) = Result.new(record: @action, error: error)
+
+      # gtd.action.clarified (Rails.event), once every transaction around it commits
+      def announce(result)
+        payload = { id: @action.id, outcome: @as }
+        payload[:project_id] = result.record.id if @as == "project"
+        ActiveRecord.after_all_transactions_commit { Rails.event.notify(Action.event_name(:clarified), **payload) }
+      end
 
       def to_status
         attributes = @attributes.slice(*KEEPS.fetch(@as))
@@ -66,7 +75,7 @@ module Appwork
         # The engine's own connection (ApplicationRecord's): under partitia-tenanted the
         # engine's tables are in the tenant's database, not ActiveRecord::Base's
         ApplicationRecord.transaction do
-          project = Project.create!(name: @action.title, outcome: @action.notes, owner: @action.owner)
+          project = Project.create!(name: @action.title, outcome: @action.notes, owner: @action.owner, from_action: true)
           @action.update!(@attributes.slice(:context_id, :start_on, :due_on).compact.merge(status: "next", project: project))
         end
         Result.new(record: project, error: nil)

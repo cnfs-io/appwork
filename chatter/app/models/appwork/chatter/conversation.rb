@@ -14,6 +14,9 @@ module Appwork
 
       before_validation :assign_direct_key, on: :create, if: :direct?
 
+      # chatter.conversation.started (Rails.event, after commit; never its name)
+      after_create_commit { Rails.event.notify("chatter.conversation.started", conversation_id: id, kind: kind) }
+
       # Find an existing direct conversation between the two participants, or create
       # one. This is the DM entry point; blocking/privacy rules would later hook here.
       # Two at once make one: direct_key is unique, and the loser finds the winner's.

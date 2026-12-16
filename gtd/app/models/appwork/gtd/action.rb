@@ -5,6 +5,7 @@ module Appwork
     # waiting for someone, someday/maybe, or done
     class Action < ApplicationRecord
       include Owned
+      include Partitia::Support::Announced
 
       enum :status, { inbox: 0, next: 1, waiting: 2, someday: 3, done: 4 }, validate: true, scopes: false
 
@@ -15,6 +16,10 @@ module Appwork
       validate { same_owner(:project, :context) }
 
       before_save :stamp_status_times, if: :will_save_change_to_status?
+
+      # gtd.action.captured and gtd.action.completed (Rails.event, after commit; the id only)
+      after_create_commit(if: :inbox?) { announce(:captured) }
+      after_commit(on: %i[create update], if: -> { saved_change_to_status?(to: "done") }) { announce(:completed) }
 
       # enum scopes are off: `next` is a keyword and `done` reads oddly on Project's side
       scope :in_status, ->(status) { where(status: status) }
