@@ -1,0 +1,74 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "44ac667fe0e509bed0e8e8c10ac6df329fae9a9fdd990579e8eaa47e66abc8c7",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/gtd/actions_controller.rb",
+      "line": 30,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(owned(Action).find(params[:id]), :notice => t(\"appwork_gtd.flash.saved\", :title => owned(Action).find(params[:id]).title), :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Gtd::ActionsController",
+        "method": "update"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: the target is a record found by id (redirect_to a model: its path in this app, never a host from the request); owned() scopes it to the current owner."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "4d37c62f29629261135b50a1848a89fbc7afa6123205402f10d2913059438c08",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/gtd/projects_controller.rb",
+      "line": 34,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(owned(Project).find(params[:id]), :notice => t(\"appwork_gtd.flash.saved\", :title => owned(Project).find(params[:id]).name), :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Gtd::ProjectsController",
+        "method": "update"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: the target is a record found by id (redirect_to a model: its path in this app, never a host from the request); owned() scopes it to the current owner."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "e09ff49deeef2df00acbda317e79935dc081248ed7c6002b10970025bed1b887",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/gtd/actions_controller.rb",
+      "line": 56,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(owned(Action).find(params[:id]), :alert => Clarify.call(:action => owned(Action).find(params[:id]), :as => params[:as], **params.permit(*Clarify::ATTRIBUTES).to_h.symbolize_keys).error, :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Gtd::ActionsController",
+        "method": "clarify"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: the target is a record found by id (redirect_to a model: its path in this app, never a host from the request); owned() scopes it to the current owner."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

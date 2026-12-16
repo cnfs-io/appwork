@@ -1,0 +1,120 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "8e471d766cd1644a39f7783c8dab07cbc38e78fc5d45730e3464cf5607908b4b",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/crm/deals_controller.rb",
+      "line": 53,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to((url_from(params[:return_to]) or Deal.find(params[:id])), :alert => Deal.find(params[:id]).errors.full_messages.to_sentence, :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Crm::DealsController",
+        "method": "stage"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: return_to goes through url_from, which keeps only a URL on this app's host; else the deal (a record found by id). Not an open redirect."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "c3495e00b2c6d682a10bf7a03b1e48382556acd4ed9a20c6798909394502093a",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/crm/activities_controller.rb",
+      "line": 16,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(subject_for(params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_type], params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_id]), :alert => Activity.new(:subject => subject_for(params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_type], params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_id]), :kind => params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:kind], :body => params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:body], :author => current_owner).errors.full_messages.to_sentence, :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Crm::ActivitiesController",
+        "method": "create"
+      },
+      "user_input": "params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_type]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: subject_for allows only Activity::SUBJECT_TYPES and finds the record by id; redirect_to a model is its path in this app. Not an open redirect."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "c3e9b58f82ea2a29faf28ba439417e1fabf3903e84c1aed11ec808d7423fb9e1",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/crm/leads_controller.rb",
+      "line": 49,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(Lead.find(params[:id]), :alert => ConvertLead.call(:lead => Lead.find(params[:id]), :owner => current_owner, :deal => optional_params(:deal, [:name, :amount])).error, :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Crm::LeadsController",
+        "method": "convert"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: the target is a record found by id (redirect_to a model: its path in this app, never a host from the request)"
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "ce481be63f5cd2ebf6f0333cbbf827b48dcec66eff4afbf2c64bf7afdad6c793",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/crm/activities_controller.rb",
+      "line": 14,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(subject_for(params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_type], params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_id]), :notice => t(\"appwork_crm.flash.logged\"), :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Crm::ActivitiesController",
+        "method": "create"
+      },
+      "user_input": "params.expect(:activity => ([:subject_type, :subject_id, :kind, :body]))[:subject_type]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: subject_for allows only Activity::SUBJECT_TYPES and finds the record by id; redirect_to a model is its path in this app. Not an open redirect."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "fbffdf0d9de2b7b4693fd47b1ad8e7f68e401cac0ea07caafdad6baef9e1eada",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "../../app/controllers/appwork/crm/deals_controller.rb",
+      "line": 51,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to((url_from(params[:return_to]) or Deal.find(params[:id])), :notice => t(\"appwork_crm.flash.stage\", :name => Deal.find(params[:id]).name, :stage => Deal.find(params[:id]).stage.name), :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Appwork::Crm::DealsController",
+        "method": "stage"
+      },
+      "user_input": "params[:id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Accepted: return_to goes through url_from, which keeps only a URL on this app's host; else the deal (a record found by id). Not an open redirect."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
