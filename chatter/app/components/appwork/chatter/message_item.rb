@@ -23,7 +23,12 @@ module Appwork
 
       private
 
-      def sender_name = @message.sender.chatter_display_name
+      def sender_name = self.class.sender_name(@message)
+
+      # The sender's name, or "Former participant" once they are deleted
+      def self.sender_name(message)
+        message.sender&.chatter_display_name || I18n.t("appwork_chatter.messages.former_participant")
+      end
 
       def timestamp
         return "" unless @message.created_at

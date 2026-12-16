@@ -8,6 +8,12 @@ delivered live over Turbo Streams. Tables `appwork_chatter_conversations`,
 The engine never names a host model: a participant is any model that includes
 `Appwork::Chatter::Participant` (polymorphic memberships and senders).
 
+A pair has one direct conversation (`direct_key`, unique: two requests at once make one).
+Deleting a participant ends their memberships but keeps their messages, shown from a former
+participant (the sender is nulled). A conversation shows its newest 50 messages, then pages
+back ("Earlier messages", a keyset on the message id). Messages have no default scope:
+`Conversation#messages` and `Message.chronological` are oldest first.
+
 ## Installation
 
 In an app `cnfs new` makes, name it in the recipe (`engines: [..., ui, chatter]`; the

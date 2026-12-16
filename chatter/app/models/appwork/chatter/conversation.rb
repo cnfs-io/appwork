@@ -7,13 +7,16 @@ module Appwork
       enum :kind, { direct: 0, group: 1 }, scopes: false
 
       has_many :memberships, dependent: :destroy
-      has_many :messages, dependent: :destroy
+      has_many :messages, -> { chronological }, dependent: :destroy
 
       validates :name, presence: true, if: :group?
       validate :direct_has_exactly_two_members, if: :direct?
 
+      before_validation :assign_direct_key, on: :create, if: :direct?
+
       # Find an existing direct conversation between the two participants, or create
       # one. This is the DM entry point; blocking/privacy rules would later hook here.
+      # Two at once make one: direct_key is unique, and the loser finds the winner's.
       def self.find_or_create_direct(participant_a, participant_b)
         existing = direct_between(participant_a, participant_b)
         return existing if existing
@@ -21,20 +24,21 @@ module Appwork
         conversation = new(kind: :direct)
         conversation.memberships.build(participant: participant_a)
         conversation.memberships.build(participant: participant_b)
-        conversation.save!
+        transaction(requires_new: true) { conversation.save! }
         conversation
+      rescue ActiveRecord::RecordNotUnique
+        direct_between(participant_a, participant_b) or raise
       end
 
-      # Returns the direct conversation whose two memberships are exactly this pair,
-      # or nil. Works across heterogeneous participant types.
+      # Returns the direct conversation between exactly this pair, or nil. Works across
+      # heterogeneous participant types.
       def self.direct_between(participant_a, participant_b)
-        a_ids = Membership.where(participant: participant_a).select(:conversation_id)
-        b_ids = Membership.where(participant: participant_b).select(:conversation_id)
+        where(kind: :direct).find_by(direct_key: direct_key_for(participant_a, participant_b))
+      end
 
-        where(kind: :direct)
-          .where(id: a_ids)
-          .where(id: b_ids)
-          .find { |conversation| conversation.memberships.size == 2 }
+      # A pair of participants, in either order: "<type>:<id>|<type>:<id>"
+      def self.direct_key_for(*participants)
+        participants.map { |participant| "#{participant.class.polymorphic_name}:#{participant.id}" }.sort.join("|")
       end
 
       # The Turbo Stream target new messages are appended to (the show screen's list)
@@ -68,6 +72,10 @@ module Appwork
       end
 
       private
+
+      def assign_direct_key
+        self.direct_key ||= self.class.direct_key_for(*memberships.map(&:participant)) if memberships.size == 2
+      end
 
       def direct_has_exactly_two_members
         return if memberships.size == 2

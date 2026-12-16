@@ -5,11 +5,15 @@ module Appwork
 
       # touch: the inbox lists the most recently active conversation first
       belongs_to :conversation, touch: true
-      belongs_to :sender, polymorphic: true
+      # Nil once the sender is deleted (Participant nullifies): their words stay in the
+      # conversation, from a former participant. A new message needs one.
+      belongs_to :sender, polymorphic: true, optional: true
 
       validates :content, presence: true
+      validates :sender, presence: true, on: :create
 
-      default_scope { order(:created_at) }
+      # Oldest first, as a conversation reads (Conversation#messages is in this order)
+      scope :chronological, -> { order(:created_at, :id) }
 
       # The host hears of every saved message first: "appwork_chatter.message.created"
       # (ActiveSupport::Notifications, the family's Instrumentable name, so partitia-telemetry

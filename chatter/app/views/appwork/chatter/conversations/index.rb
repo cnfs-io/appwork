@@ -59,7 +59,7 @@ module Appwork
           def preview(message)
             return t("appwork_chatter.conversations.no_messages") unless message
 
-            "#{message.sender.chatter_display_name}: #{message.content}"
+            "#{MessageItem.sender_name(message)}: #{message.content}"
           end
 
           def time_ago(time) = view_context.time_ago_in_words(time)

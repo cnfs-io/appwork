@@ -19,6 +19,7 @@ en:
       ago: "%{time} ago"
       back: "All messages"
       no_messages: "No messages yet"
+      earlier: "Earlier messages"
       no_candidates: "No one else to message yet."
       index:
         title: "Messages"
@@ -41,6 +42,7 @@ en:
         choose_someone: "Choose someone to message."
         not_started: "Could not start the conversation."
     messages:
+      former_participant: "Former participant"
       time:
         today: "%H:%M"
         earlier: "%-d %b, %H:%M"

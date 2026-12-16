@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_21_000011) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000100) do
   create_table "agents", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
@@ -19,9 +19,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_21_000011) do
 
   create_table "appwork_chatter_conversations", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "direct_key"
     t.integer "kind", default: 0, null: false
     t.string "name"
     t.datetime "updated_at", null: false
+    t.index ["direct_key"], name: "index_appwork_chatter_conversations_on_direct_key", unique: true
   end
 
   create_table "appwork_chatter_memberships", force: :cascade do |t|
@@ -41,8 +43,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_21_000011) do
     t.text "content", null: false
     t.integer "conversation_id", null: false
     t.datetime "created_at", null: false
-    t.integer "sender_id", null: false
-    t.string "sender_type", null: false
+    t.integer "sender_id"
+    t.string "sender_type"
     t.datetime "updated_at", null: false
     t.index ["conversation_id", "created_at"], name: "idx_on_conversation_id_created_at_7849473ebf"
     t.index ["conversation_id"], name: "index_appwork_chatter_messages_on_conversation_id"

@@ -4,6 +4,10 @@ module Appwork
     # ::ApplicationController): chatter's screens render in the host's layout (partitia-ui's
     # shell, in an app cnfs new made) and run the host's filters, sign-in resolution included.
     class ApplicationController < Appwork::Chatter.parent_controller.constantize
+      # How many messages a conversation screen shows at once: the newest, then "Earlier
+      # messages" pages back
+      PAGE_SIZE = 50
+
       before_action :require_participant
 
       helper_method :current_participant
@@ -37,14 +41,25 @@ module Appwork
       end
 
       # The conversation screen, with the message form holding `message` (blank, or the one
-      # that failed to save)
+      # that failed to save): a page of its messages (params[:before], message_page)
       def conversation_view(message)
+        messages, earlier = message_page(params[:before])
         Views::Conversations::Show.new(
           conversation: @conversation,
           title: @conversation.display_title(current_participant),
-          messages: @conversation.messages.includes(:sender).to_a,
-          message: message
+          messages: messages,
+          message: message,
+          earlier_path: (conversation_path(@conversation, before: messages.first.id) if earlier)
         )
+      end
+
+      # The newest PAGE_SIZE messages, or those before the message id `before` (a keyset, no
+      # offset), oldest first; and whether there are earlier ones
+      def message_page(before)
+        scope = @conversation.messages.includes(:sender).reorder(id: :desc).limit(PAGE_SIZE + 1)
+        scope = scope.where(id: ...before.to_i) if before.present?
+        page = scope.to_a
+        [ page.first(PAGE_SIZE).reverse, page.size > PAGE_SIZE ]
       end
 
       def participant_candidates

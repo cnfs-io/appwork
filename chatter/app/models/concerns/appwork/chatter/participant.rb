@@ -16,10 +16,12 @@ module Appwork
           through: :memberships,
           class_name: "Appwork::Chatter::Conversation"
 
+        # Deleting a participant keeps what they said in others' conversations, from a
+        # former participant
         has_many :sent_messages,
           as: :sender,
           class_name: "Appwork::Chatter::Message",
-          dependent: :destroy
+          dependent: :nullify
       end
 
       # Name shown in the engine's views: the model's name, else its email, else

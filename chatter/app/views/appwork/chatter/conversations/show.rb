@@ -8,11 +8,13 @@ module Appwork
         class Show < Partitia::Ui::View
           include Phlex::Rails::Helpers::TurboStreamFrom
 
-          def initialize(conversation:, title:, messages:, message:)
+          # earlier_path: the page of messages before these, when there are any
+          def initialize(conversation:, title:, messages:, message:, earlier_path: nil)
             @conversation = conversation
             @title = title
             @messages = messages
             @message = message
+            @earlier_path = earlier_path
           end
 
           def view_template
@@ -29,6 +31,12 @@ module Appwork
                   @messages.each { |message| render MessageItem.new(message: message) }
                 end
                 p(class: "my-auto text-center text-sm text-muted-foreground") { t("appwork_chatter.conversations.no_messages") } if @messages.empty?
+                # Last in a column-reverse box: shown above the messages
+                if @earlier_path
+                  div(class: "pb-4 text-center") do
+                    Link(href: @earlier_path, variant: :link, data: { chatter: "earlier" }) { t("appwork_chatter.conversations.earlier") }
+                  end
+                end
               end
               div(class: "border-t border-border bg-muted/30 px-5 py-4") do
                 render MessageForm.new(conversation: @conversation, message: @message)

@@ -27,8 +27,8 @@ module Appwork
       def last_messages(conversation_ids)
         return {} if conversation_ids.empty?
 
-        ids = Message.unscoped.where(conversation_id: conversation_ids).group(:conversation_id).maximum(:id).values
-        Message.unscoped.where(id: ids).includes(:sender).index_by(&:conversation_id)
+        ids = Message.where(conversation_id: conversation_ids).group(:conversation_id).maximum(:id).values
+        Message.where(id: ids).includes(:sender).index_by(&:conversation_id)
       end
     end
   end

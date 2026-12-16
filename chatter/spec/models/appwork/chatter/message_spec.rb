@@ -8,12 +8,23 @@ module Appwork
         expect(message).not_to be_valid
       end
 
-      it "orders by creation time by default" do
+      it "is listed oldest first by its conversation, with no default scope" do
         conversation = create(:appwork_chatter_conversation)
-        older = create(:appwork_chatter_message, conversation: conversation, created_at: 2.hours.ago)
         newer = create(:appwork_chatter_message, conversation: conversation, created_at: 1.hour.ago)
+        older = create(:appwork_chatter_message, conversation: conversation, created_at: 2.hours.ago)
 
         expect(conversation.messages.to_a).to eq([ older, newer ])
+        expect(Message.all.to_sql).not_to include("ORDER BY")
+      end
+
+      it "needs a sender when sent, and outlives a deleted one" do
+        expect(build(:appwork_chatter_message, sender: nil)).not_to be_valid
+
+        message = create(:appwork_chatter_message)
+        message.sender.destroy
+
+        expect(message.reload).to have_attributes(sender: nil, content: be_present)
+        expect(message).to be_valid
       end
 
       it "announces a created message (appwork_chatter.message.created), after its commit" do

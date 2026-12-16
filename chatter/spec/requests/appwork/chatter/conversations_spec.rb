@@ -87,6 +87,35 @@ RSpec.describe "Appwork::Chatter::Conversations", type: :request do
       expect(page.at("form#new_message")["action"]).to eq("/chatter/conversations/#{conversation.id}/messages")
     end
 
+    it "shows the newest page of messages, and pages back to earlier ones" do
+      stub_const("Appwork::Chatter::ApplicationController::PAGE_SIZE", 2)
+      conversation = Appwork::Chatter::Conversation.find_or_create_direct(alice, bob)
+      first, second, third = %w[One Two Three].map { |content| create(:appwork_chatter_message, conversation: conversation, sender: bob, content: content) }
+      sign_in alice
+
+      get "/chatter/conversations/#{conversation.id}"
+
+      expect(page.css("[data-chatter=message]").map { |m| m["id"] }).to eq([ "message_#{second.id}", "message_#{third.id}" ])
+      get page.at("[data-chatter=earlier]")["href"]
+
+      expect(page.css("[data-chatter=message]").map { |m| m["id"] }).to eq([ "message_#{first.id}" ])
+      expect(page.at("[data-chatter=earlier]")).to be_nil
+    end
+
+    it "shows a deleted participant's messages from a former participant" do
+      carol = create(:person, name: "Carol")
+      group = Appwork::Chatter::StartConversation.call(starter: alice, kind: "group", name: "G", member_gids: [ carol.to_gid.to_s ])
+      create(:appwork_chatter_message, conversation: group, sender: carol, content: "Bye")
+      carol.destroy
+      sign_in alice
+
+      get "/chatter/conversations/#{group.id}"
+
+      expect(page.at("[data-chatter=message]").text).to include("Former participant", "Bye")
+      get "/chatter/conversations"
+      expect(page.at("#conversation_#{group.id}").text).to include("Former participant: Bye")
+    end
+
     it "forbids a non-member from viewing the conversation" do
       conversation = Appwork::Chatter::Conversation.find_or_create_direct(alice, bob)
       sign_in create(:person, name: "Carol")
