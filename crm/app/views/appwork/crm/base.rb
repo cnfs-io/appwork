@@ -1,8 +1,8 @@
 module Appwork
   module Crm
     module Views
-      # crm's screens: partitia-ui's View, crm's section tabs above the page header, and the
-      # field, detail and badge helpers the screens share
+      # crm's screens: partitia-ui's View (its form fields and view helpers), crm's section tabs
+      # above the page header, and the detail, badge and owner helpers crm's screens share
       class Base < Partitia::Ui::View
         include Formatting
 
@@ -16,6 +16,9 @@ module Appwork
         # Which tab is current (:dashboard, :tasks, :leads, :contacts, :companies, :deals, :stages)
         def section = nil
 
+        # The shared helpers' words (form.save, delete, filter...) are crm's
+        def i18n_scope = "appwork_crm"
+
         # The term the section tabs' search box shows (the search screen's)
         def search_term = nil
 
@@ -25,8 +28,6 @@ module Appwork
         end
 
         def companies? = Appwork::Crm.companies?
-
-        def date(value) = value && I18n.l(value.to_date, format: :long)
 
         def kind_label(kind) = t("appwork_crm.stages.kinds.#{kind}")
 
@@ -41,8 +42,6 @@ module Appwork
         end
 
         def status_badge(status) = Badge(variant: STATUS_BADGES.fetch(status.to_s, :outline), size: :sm) { status_label(status) }
-
-        def muted(text = "—") = span(class: "text-muted-foreground") { text }
 
         # A card of label/value rows; blank values show a dash. With the record, the host's fields
         # for it follow (partitia-ui's host fields, support D9)
@@ -73,14 +72,6 @@ module Appwork
           empty_row(cols, @list.filtered? ? t("appwork_crm.filters.no_match") : empty)
         end
 
-        # Filter pills (status or stage): `current` nil is the first, "all active" pill
-        def filter_pills(path_for, current:, options:, default_label:)
-          nav(class: "mb-4 flex flex-wrap gap-2", aria_label: t("appwork_crm.filter")) do
-            pill(path_for.call(nil), default_label, current.nil?)
-            options.each { |value, label| pill(path_for.call(value), label, current == value) }
-          end
-        end
-
         # The deals' List / Board switch
         def view_switch(current)
           nav(class: "inline-flex rounded-md border border-border p-0.5", aria_label: t("appwork_crm.deals.views.label"), data: { crm: "views" }) do
@@ -93,12 +84,6 @@ module Appwork
               end
             end
           end
-        end
-
-        def pill(href, label, active)
-          a(href: href, aria_current: (active ? "page" : nil),
-            class: [ "rounded-full border px-3 py-1 text-sm transition-colors",
-                     active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent" ]) { label }
         end
 
         def empty_row(cols, text)
@@ -117,63 +102,6 @@ module Appwork
           by ? t("appwork_crm.history.#{what}_by", by: by, on: date(at)) : t("appwork_crm.history.#{what}", on: date(at))
         end
 
-        def delete_button(path, confirm:)
-          form_for_action(action: path, method: :delete, class: "inline", data: { turbo_confirm: confirm }) do
-            Button(type: :submit, variant: :ghost, class: "text-destructive") { t("appwork_crm.delete") }
-          end
-        end
-
-        # --- forms ----------------------------------------------------------------------
-
-        # The record's errors above the form (422)
-        def form_errors(record)
-          return if record.errors.empty?
-
-          Alert(variant: :destructive, class: "mb-6", id: "form_errors") do
-            AlertTitle { t("appwork_crm.form.errors", count: record.errors.count) }
-            AlertDescription do
-              ul(class: "list-disc pl-5") { record.errors.full_messages.each { |message| li { message } } }
-            end
-          end
-        end
-
-        def field(record, attr, label: nil, hint: nil, &control)
-          id = field_id(record, attr)
-          errors = record.errors[attr]
-          div(class: "space-y-2") do
-            label(for: id, class: "text-sm font-medium leading-none") { label || record.class.human_attribute_name(attr) }
-            control.call(id, field_name(record, attr), errors.any?)
-            p(class: "text-sm text-destructive") { errors.to_sentence.upcase_first } if errors.any?
-            p(class: "text-xs text-muted-foreground") { hint } if hint
-          end
-        end
-
-        def text_field(record, attr, type: :text, required: false, step: nil, **opts)
-          field(record, attr, **opts) do |id, name, invalid|
-            Input(type: type, id: id, name: name, value: input_value(record.public_send(attr)), required: required, step: step,
-                  autocomplete: "off", aria_invalid: (invalid ? "true" : nil), class: (invalid ? "border-destructive" : nil))
-          end
-        end
-
-        def text_area(record, attr, rows: 4, **opts)
-          field(record, attr, **opts) do |id, name, _invalid|
-            Textarea(id: id, name: name, rows: rows) { record.public_send(attr) }
-          end
-        end
-
-        # choices: [[value, label], ...]; blank: the empty option's label, or nil for none
-        def select_field(record, attr, choices, blank: nil, **opts)
-          current = record.public_send(attr).to_s
-          field(record, attr, **opts) do |id, name, _invalid|
-            full_width do
-              NativeSelect(id: id, name: name) do
-                option(value: "") { blank } if blank
-                choices.each { |value, text| option(value: value, selected: current == value.to_s) { text } }
-              end
-            end
-          end
-        end
-
         # Who owns the record: only when the host offers more than the acting user
         def owner_field(record, owners)
           return if owners.size < 2
@@ -189,11 +117,8 @@ module Appwork
           end
         end
 
-        # NativeSelect's wrapper is w-fit: stretch it to the field
-        def full_width(&) = div(class: "[&>div]:w-full", &)
-
         # The host's fields for the record's form (partitia-ui's host fields, support D9), after
-        # crm's own, drawn with crm's inputs
+        # crm's own, drawn with the shared inputs
         def host_form_slot(record)
           fields = host_form_fields(record)
           return if fields.empty?
@@ -202,28 +127,6 @@ module Appwork
             fields.each { |field| field.type == :textarea ? text_area(record, field.name) : text_field(record, field.name, type: field.type) }
           end
         end
-
-        def form_actions(cancel:)
-          div(class: "flex items-center gap-2 pt-2") do
-            Button(type: :submit) { t("appwork_crm.form.save") }
-            Link(href: cancel, variant: :ghost) { t("appwork_crm.form.cancel") }
-          end
-        end
-
-        # What an input shows: decimals in plain notation (not BigDecimal's 0.1e4), dates as ISO
-        def input_value(value)
-          case value
-          when BigDecimal then value.to_s("F").delete_suffix(".0")
-          when Date then value.iso8601
-          else value&.to_s
-          end
-        end
-
-        def param_key(record) = record.model_name.param_key
-
-        def field_id(record, attr) = "#{param_key(record)}_#{attr}"
-
-        def field_name(record, attr) = "#{param_key(record)}[#{attr}]"
       end
     end
   end

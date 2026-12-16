@@ -16,8 +16,9 @@ module Appwork
           def view_template
             crm_header(t("appwork_crm.tasks.title"), description: t("appwork_crm.tasks.description"))
 
-            filter_pills(->(view) { appwork_crm.tasks_path(view: view) }, current: (@done ? "done" : nil),
-                         options: [ [ "done", t("appwork_crm.tasks.done") ] ], default_label: t("appwork_crm.tasks.open"))
+            filter_pills(current: (@done ? "done" : nil),
+                         options: [ [ nil, t("appwork_crm.tasks.open"), appwork_crm.tasks_path(view: nil) ],
+                                    [ "done", t("appwork_crm.tasks.done"), appwork_crm.tasks_path(view: "done") ] ])
 
             div(class: "max-w-3xl space-y-6") do
               Card { CardContent(class: "pt-6") { render TaskForm.new(owners: @owners, subjects: @subjects, return_to: return_to) } }
