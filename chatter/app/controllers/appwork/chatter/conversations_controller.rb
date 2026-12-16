@@ -1,6 +1,7 @@
 module Appwork
   module Chatter
     class ConversationsController < ApplicationController
+      partitia_rate_limit :appwork_chatter_conversation, only: :create
       before_action -> { find_conversation(params[:id]) }, only: :show
 
       def index

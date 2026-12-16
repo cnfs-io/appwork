@@ -1,6 +1,7 @@
 module Appwork
   module Chatter
     class MessagesController < ApplicationController
+      partitia_rate_limit :appwork_chatter_message, only: :create
       before_action -> { find_conversation(params[:conversation_id]) }
 
       # A plain form post: 303 back to the conversation (Turbo Drive follows it, without Turbo

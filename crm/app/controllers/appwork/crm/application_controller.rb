@@ -4,6 +4,9 @@ module Appwork
     # ::ApplicationController): crm's screens render in the host's layout (partitia-ui's shell,
     # in an app cnfs new made) and run the host's filters, sign-in resolution included.
     class ApplicationController < Appwork::Crm.parent_controller.constantize
+      # partitia_rate_limit <name>: the engine's named limits (lib/appwork/crm.rb)
+      include Partitia::Support::RateLimiting
+
       before_action :require_owner
       before_action { Current.actor = current_owner }
 

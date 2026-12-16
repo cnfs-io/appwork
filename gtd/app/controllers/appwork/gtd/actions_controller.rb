@@ -4,6 +4,7 @@ module Appwork
       # params[:action] is Rails' own (the controller action): an Action's form posts as this
       PARAM_KEY = :gtd_action
 
+      partitia_rate_limit :appwork_gtd_capture, only: :create
       before_action :set_action, except: :create
 
       # Capture (the inbox's box: a title, into the inbox) or a project's next action

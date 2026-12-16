@@ -86,3 +86,9 @@ module Appwork
     end
   end
 end
+
+# Named rate limits (partitia-support's RateLimit: requests per client IP, `within` seconds);
+# an app overrides them in config/partitia_rate_limits.yml (limits.<name>)
+Partitia::Support::RateLimit.register(:appwork_crm_create, to: 60, within: 60)  # each create
+Partitia::Support::RateLimit.register(:appwork_crm_search, to: 120, within: 60) # the search box
+Partitia::Support::RateLimit.register(:appwork_crm_convert, to: 30, within: 60) # converting a lead

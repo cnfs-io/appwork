@@ -1,6 +1,8 @@
 module Appwork
   module Crm
     class LeadsController < ApplicationController
+      partitia_rate_limit :appwork_crm_create, only: :create
+      partitia_rate_limit :appwork_crm_convert, only: :convert
       before_action :set_lead, except: %i[index new create]
 
       def index

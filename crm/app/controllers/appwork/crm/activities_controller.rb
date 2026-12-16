@@ -3,6 +3,8 @@ module Appwork
     # Activity is logged from the screen of what it is about (a lead, contact, company or deal)
     # and lands back there
     class ActivitiesController < ApplicationController
+      partitia_rate_limit :appwork_crm_create, only: :create
+
       def create
         attrs = params.expect(activity: %i[subject_type subject_id kind body])
         subject = subject_for(attrs[:subject_type], attrs[:subject_id])

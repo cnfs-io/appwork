@@ -53,6 +53,13 @@ refuse a delete (`restrict_with_error`, a callback, a foreign key from its table
 redirects back with the reason as an alert. The dummy's `ProjectExtension` keeps a pinned
 project.
 
+## Rate limits
+
+Capture is limited per client IP through partitia-support's named limit
+`appwork_gtd_capture` (60 a minute; an app overrides it in `config/partitia_rate_limits.yml`,
+`limits.appwork_gtd_capture`; 429 past it). It counts in the app's cache store: a null or
+memory store never limits across processes.
+
 ## Development
 
 ```sh

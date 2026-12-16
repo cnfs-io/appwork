@@ -4,6 +4,9 @@ module Appwork
     # ::ApplicationController): chatter's screens render in the host's layout (partitia-ui's
     # shell, in an app cnfs new made) and run the host's filters, sign-in resolution included.
     class ApplicationController < Appwork::Chatter.parent_controller.constantize
+      # partitia_rate_limit <name>: the engine's named limits (lib/appwork/chatter.rb)
+      include Partitia::Support::RateLimiting
+
       # How many messages a conversation screen shows at once: the newest, then "Earlier
       # messages" pages back
       PAGE_SIZE = 50

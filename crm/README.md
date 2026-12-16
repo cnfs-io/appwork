@@ -34,6 +34,14 @@ every tenant that already exists.
 
 The tables are the same in both modes (`company_id` is nullable), so switching mode loses nothing.
 
+## Rate limits
+
+Per client IP, through partitia-support's named limits (an app overrides them in
+`config/partitia_rate_limits.yml`, `limits.<name>`; 429 past one): `appwork_crm_create`
+(each create, 60 a minute), `appwork_crm_search` (the search box, 120) and
+`appwork_crm_convert` (converting a lead, 30). They count in the app's cache store: a
+null or memory store never limits across processes.
+
 ## Seams
 
 Set in `config/initializers/appwork_crm.rb`. crm never names a host model.

@@ -56,6 +56,13 @@ log says why). `participant_candidates` is also who may be added: a conversation
 only with participants among them, whatever GlobalIDs a request sends. `chatter_display_name` is the participant's `name`, else its
 `email`; a model overrides it to show something else.
 
+## Rate limits
+
+Per client IP, through partitia-support's named limits (an app overrides them in
+`config/partitia_rate_limits.yml`, `limits.<name>`; 429 past one): `appwork_chatter_message`
+(sending, 60 a minute) and `appwork_chatter_conversation` (starting one, 20). They count in
+the app's cache store: a null or memory store never limits across processes.
+
 ## Screens
 
 Phlex views (`app/views/appwork/chatter`, `Appwork::Chatter::Views::*`) and components

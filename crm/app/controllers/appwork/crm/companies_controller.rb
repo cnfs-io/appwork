@@ -1,6 +1,7 @@
 module Appwork
   module Crm
     class CompaniesController < ApplicationController
+      partitia_rate_limit :appwork_crm_create, only: :create
       before_action :require_companies
       before_action :set_company, except: %i[index new create]
 

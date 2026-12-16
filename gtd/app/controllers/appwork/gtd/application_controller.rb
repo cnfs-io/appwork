@@ -4,6 +4,9 @@ module Appwork
     # ::ApplicationController): gtd's screens render in the host's layout (partitia-ui's shell,
     # in an app cnfs new made) and run the host's filters, sign-in resolution included.
     class ApplicationController < Appwork::Gtd.parent_controller.constantize
+      # partitia_rate_limit <name>: the engine's named limits (lib/appwork/gtd.rb)
+      include Partitia::Support::RateLimiting
+
       before_action :require_owner
 
       helper_method :current_owner

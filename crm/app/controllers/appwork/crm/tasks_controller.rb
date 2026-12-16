@@ -4,6 +4,7 @@ module Appwork
     # mark done, reopen and delete, each landing back where it was asked (return_to, a path in
     # this app), else on the task's record, else on My tasks
     class TasksController < ApplicationController
+      partitia_rate_limit :appwork_crm_create, only: :create
       before_action :set_task, only: %i[update destroy]
 
       def index

@@ -3,6 +3,7 @@ module Appwork
     # The pipeline (the "Pipeline" tab): its stages in order, added, renamed, given another
     # kind, moved up or down and deleted, each a plain form that lands back on the list
     class StagesController < ApplicationController
+      partitia_rate_limit :appwork_crm_create, only: :create
       before_action :set_stage, except: %i[index create]
 
       def index

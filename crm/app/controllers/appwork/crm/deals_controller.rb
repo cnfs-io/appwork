@@ -1,6 +1,7 @@
 module Appwork
   module Crm
     class DealsController < ApplicationController
+      partitia_rate_limit :appwork_crm_create, only: :create
       before_action :set_deal, except: %i[index board new create]
 
       def index
