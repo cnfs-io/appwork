@@ -69,8 +69,8 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
     assert_includes routes.read, %(mount Appwork::Gtd::Engine => "/gtd")
     initializer = root.join("config/initializers/appwork_gtd.rb").read
 
-    assert_includes_all initializer, "# Appwork::Gtd.current_owner", "APPWORK_GTD_REVIEW_INTERVAL_DAYS"
-    assert_includes_all output, "mounted at /gtd", "Whose GTD", "partitia:support:install", "partitia:ui:install"
+    assert_includes_all initializer, "Partitia::Support.current_actor", "Appwork::Gtd::ApplicationController.actor_seam", "APPWORK_GTD_REVIEW_INTERVAL_DAYS"
+    assert_includes_all output, "mounted at /gtd", "Who acts", "partitia:support:install", "partitia:ui:install"
   end
 
   test "adds gtd's Tailwind sources after @import \"tailwindcss\", and only the missing RubyUI components" do
@@ -93,11 +93,11 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
     refute_includes run_generator, "partitia:support:install"
   end
 
-  test "says Whose GTD is done once the app sets current_owner" do
+  test "says who acts is done once the app sets partitia-support's current_actor" do
     run_generator
-    root.join("config/initializers/appwork_gtd.rb").open("a") { |f| f.puts "Appwork::Gtd.current_owner = ->(_c) { nil }" }
+    root.join("config/initializers/partitia_support.rb").write("Partitia::Support.current_actor = ->(_c) { nil }\n")
 
-    refute_includes run_generator, "Whose GTD"
+    refute_includes run_generator, "Who acts"
   end
 
   test "asks for the sign-in link with partitia-cognito, until the app sets sign_in_path" do
@@ -105,7 +105,7 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_includes_all run_generator, "Sign-in link", "partitia_cognito.login_path"
 
-    root.join("config/initializers/appwork_gtd.rb").open("a") { |f| f.puts "Appwork::Gtd.sign_in_path = ->(_c) { \"/auth/login\" }" }
+    root.join("config/initializers/partitia_support.rb").write("Partitia::Support.sign_in_path = ->(_c) { \"/auth/login\" }\n")
 
     refute_includes run_generator, "Sign-in link"
   end

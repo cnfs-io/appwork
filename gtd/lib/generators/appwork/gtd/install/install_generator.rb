@@ -63,21 +63,7 @@ module Appwork
 
         def tailwind_build = build_tailwind
 
-        def check_seams
-          wired = exist?(INITIALIZER) && read(INITIALIZER).match?(/^\s*Appwork::Gtd\.current_owner\s*=/)
-          return if wired || locked?("partitia-iam")
-
-          left << "Whose GTD: in #{INITIALIZER}, set current_owner unless the controller's current_user is the user"
-        end
-
-        # With partitia-cognito, a signed-out visitor's card can link to its sign-in; unset, it has none
-        def check_sign_in
-          wired = exist?(INITIALIZER) && read(INITIALIZER).match?(/^\s*Appwork::Gtd\.sign_in_path\s*=/)
-          return if wired || !locked?("partitia-cognito")
-
-          left << "Sign-in link: in #{INITIALIZER}, set Appwork::Gtd.sign_in_path = " \
-                  "->(controller) { controller.partitia_cognito.login_path }"
-        end
+        def check_seams = check_actor_seams
 
         def print_post_install
           say ""

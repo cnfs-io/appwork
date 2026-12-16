@@ -14,15 +14,6 @@ class Appwork::GtdTest < ActiveSupport::TestCase
     assert_equal [ Appwork::Gtd::Engine.root.join("test/factories").to_s ], Partitia::Support.factory_paths(Appwork::Gtd::Engine)
   end
 
-  test "takes the owner from the host controller's current_user by default, or from the seam" do
-    assert_equal :ada, Appwork::Gtd.owner_for(View.new(Controller.new(:ada)))
-    assert_nil Appwork::Gtd.owner_for(Object.new)
-
-    Appwork::Gtd.current_owner = ->(_controller) { :bob }
-
-    assert_equal :bob, Appwork::Gtd.owner_for(Controller.new(:ada))
-  end
-
   test "registers GTD in the shell's main menu, for signed-in users only" do
     item = Partitia::Support.navigation.items(:main, context: :default).find { |i| i.id == :gtd }
 

@@ -19,11 +19,6 @@ en:
       projects: "Projects"
       review: "Review"
       done: "Done"
-    owners:
-      missing:
-        title: "Sign in to see your lists"
-        description: "Your inbox, next actions and projects are yours alone; sign in to see them."
-        sign_in: "Sign in"
     filter: "Filter"
     edit: "Edit"
     delete: "Delete"

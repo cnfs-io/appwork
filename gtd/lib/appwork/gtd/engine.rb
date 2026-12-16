@@ -25,7 +25,7 @@ module Appwork
           path: ->(view) { view.appwork_gtd.root_path },
           icon: "list",
           order: 40,
-          visible_if: ->(view) { Appwork::Gtd.owner_for(view).present? }
+          visible_if: ->(view) { Partitia::Support.actor_for(view).present? }
         )
       end
     end

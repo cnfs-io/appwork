@@ -1,15 +1,14 @@
-# appwork-gtd configuration: whose GTD it is (appwork-gtd's README, "Seams").
+# appwork-gtd configuration (appwork-gtd's README, "Seams").
 #
 # Settings are Appwork::Gtd::Config: config/appwork_gtd.yml, credentials appwork_gtd, or ENV
 # APPWORK_GTD_REVIEW_INTERVAL_DAYS=7, APPWORK_GTD_WAITING_STALE_DAYS=7.
 #
-# gtd's controllers inherit the app's base controller, so its screens render in the app's
-# layout (partitia-ui's shell) and run its filters. Default:
-# Appwork::Gtd.parent_controller = "::ApplicationController"
-
-# The user a request acts as, given the controller (nil: signed out, GTD asks to sign in); it
-# owns everything it captures and sees only its own. Default: the controller's current_user.
-# Appwork::Gtd.current_owner = ->(controller) { Partitia::Iam::Current.user }
-
-# Where a signed-out visitor signs in (the link GTD shows). Default: none.
-# Appwork::Gtd.sign_in_path = ->(controller) { controller.partitia_cognito.login_path }
+# Whose GTD it is, where a signed-out visitor signs in and the base controller gtd's screens
+# inherit are the app's, set once for every engine in config/initializers/partitia_support.rb
+# (Partitia::Support.current_actor, .sign_in_path, .parent_controller; default: the
+# controller's current_user, no link, ::ApplicationController). Each owner sees only their own.
+#
+# Only for gtd to act for someone else than the other engines (the class reloads):
+# Rails.application.config.to_prepare do
+#   Appwork::Gtd::ApplicationController.actor_seam = ->(controller) { Partitia::Iam::Current.user }
+# end

@@ -17,7 +17,18 @@ class Appwork::Gtd::ScreensTest < ActionDispatch::IntegrationTest
 
     assert_response :unauthorized
     assert page.at("[data-shell=brand]")
+    assert page.at("[data-sign-in-required]") # partitia-ui's card, through partitia-support's require_principal
+    assert_nil page.at("[data-sign-in-required] a") # the app gives no sign-in path
     assert_nil page.at("a[data-shell-nav=gtd]")
+  end
+
+  test "links the app's sign-in (Partitia::Support.sign_in_path) when signed out" do
+    Partitia::Support.sign_in_path = ->(_controller) { "/auth/login" }
+    get "/gtd"
+
+    assert_equal "/auth/login", page.at("[data-sign-in-required] a")["href"]
+  ensure
+    Partitia::Support.sign_in_path = nil
   end
 
   test "signed in: renders every screen" do

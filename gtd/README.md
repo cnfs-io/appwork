@@ -22,11 +22,12 @@ bin/rails db:migrate
 `review_interval_days` (7: when the review is due), `waiting_stale_days` (7: when a
 waiting-for is flagged).
 
-Set these hooks in `config/initializers/appwork_gtd.rb`. gtd never names a host model.
-
-- `Appwork::Gtd.current_owner`: callable `(controller)`, whose GTD it is. Default: `current_user`.
-- `Appwork::Gtd.sign_in_path`: callable `(controller)`, the link shown to a signed-out visitor.
-- `Appwork::Gtd.parent_controller`: default `"::ApplicationController"`.
+gtd never names a host model. Whose GTD it is, the link a signed-out visitor gets and the base
+controller are the app's, set once for every engine (partitia-support's README, "The actor"):
+`Partitia::Support.current_actor` (default: the controller's `current_user`),
+`Partitia::Support.sign_in_path` and `Partitia::Support.parent_controller`. A signed-out visitor
+gets partitia-ui's sign-in card (401). For gtd alone to differ:
+`Appwork::Gtd::ApplicationController.actor_seam = ->(controller) { ... }`, in `to_prepare`.
 
 ## Domain
 
