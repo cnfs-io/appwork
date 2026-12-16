@@ -3,7 +3,7 @@
 A light CRM engine: leads worked and converted into contacts (and, in company mode, their
 companies) and deals; deals moved through the app's pipeline of stages until won or lost; activity (notes,
 calls, emails, meetings) on any of them. Phlex screens on partitia-ui, in the host's layout
-(ADR 0008). A spike: single-tenant, no custom fields.
+(ADR 0008). Single- or multi-tenant (partitia-tenanted); no custom fields.
 
 ## Install
 
