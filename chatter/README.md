@@ -72,13 +72,14 @@ host's turbo-rails and Action Cable (a Rails 8 app has both: importmap,
 `@hotwired/turbo-rails`, cable `async` in development, `solid_cable` in production); chatter's
 gemspec forces neither. Without turbo-rails the page shows new messages on its next load.
 Sending is a plain form post (303 back to the conversation; 422 with the error for a blank
-one), so it works without JavaScript too.
+one), so it works without JavaScript too. Delivery is best effort: a failure is reported to `Rails.error`, never
+raised, so the sender's request still succeeds (its message is kept, and announced).
 
 An edited message (`message.update!(content: ...)`) replaces itself in every open copy
 (`Delivery.replace`, by the message's `dom_id`), so a participant that writes its reply as it
 streams in (an AI assistant) can update one message as it goes.
 
-After a message is saved chatter announces it: `appwork_chatter.message.created`
+After a message is saved chatter announces it, before delivering it: `appwork_chatter.message.created`
 (ActiveSupport::Notifications, partitia-support's Instrumentable name, so partitia-telemetry
 makes it a span), payload `message_id`, `conversation_id` and `sender` (a GlobalID). A host
 subscribes to have a non-human participant answer, e.g. by enqueueing a job:

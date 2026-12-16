@@ -17,4 +17,21 @@ RSpec.describe Appwork::Chatter::Delivery do
       expect(payload).to include(%(action="replace"), %(target="message_#{message.id}"), "Draft, finished")
     }
   end
+
+  it "reports a delivery failure, never raises it, and still announces the message" do
+    conversation = create(:appwork_chatter_conversation)
+    allow(Turbo::StreamsChannel).to receive(:broadcast_append_to).and_raise(RuntimeError, "cable down")
+    allow(Rails.error).to receive(:report)
+    heard = []
+    subscription = ActiveSupport::Notifications.subscribe("appwork_chatter.message.created") { |event| heard << event.payload }
+
+    message = nil
+    expect { message = create(:appwork_chatter_message, conversation: conversation) }.not_to raise_error
+
+    expect(message).to be_persisted
+    expect(heard.map { |payload| payload[:message_id] }).to eq([ message.id ])
+    expect(Rails.error).to have_received(:report).with(an_instance_of(RuntimeError), hash_including(handled: true))
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscription)
+  end
 end
