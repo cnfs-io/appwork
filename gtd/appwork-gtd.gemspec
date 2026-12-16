@@ -25,7 +25,7 @@ Gem::Specification.new do |spec|
   # any), where its tables go in a multi-tenant app, what it provides (tags), which installers
   # run before its own, and a note. Lists are space-separated; a missing key is none.
   spec.metadata["partitia.requires"] = "partitia-support partitia-ui"
-  spec.metadata["partitia.tenancy"] = "single"
+  spec.metadata["partitia.tenancy"] = "any"
   spec.metadata["partitia.tables"] = "tenant"
   spec.metadata["partitia.provides"] = "gtd actions projects contexts review"
   spec.metadata["partitia.notes"] = "Each owner has their own GTD; the host wires who that is (Appwork::Gtd.current_owner, default current_user)"
