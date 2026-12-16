@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 env:
-  RUBY_VERSION: ruby-4.0.7
+  RUBY_VERSION: ruby-4.0.10
   # partitia's engines, linked the way gem-local links them (RUBY_LOCAL_GEMS_HOME/partitia-<dir>)
   RUBY_LOCAL_GEMS_HOME: ${{ github.workspace }}/.gems
   # The lockfiles record gem-local's absolute path on the machine that bundled them; the

@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.summary     = "Direct and group conversations between an app's participants, live over Turbo Streams."
   spec.description = "appwork's chat engine: models and services, Phlex screens on partitia-ui (ADR 0008), the host's participants through seams."
   spec.license     = "MIT"
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 3.4"
 
   # Prevent pushing this gem to RubyGems.org. To allow pushes either set the "allowed_push_host"
   # to allow pushing to a single host or delete this section to allow pushing to any host.
