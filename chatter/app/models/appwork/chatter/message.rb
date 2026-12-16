@@ -25,6 +25,10 @@ module Appwork
       # An edited message (its content: a participant correcting it, or a reply written as it
       # streams in) replaces itself in every open copy of the conversation
       after_update_commit { Delivery.replace(self) }
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

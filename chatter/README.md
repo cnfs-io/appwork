@@ -87,6 +87,14 @@ ActiveSupport::Notifications.subscribe("appwork_chatter.message.created") do |ev
 end
 ```
 
+## Extending chatter (host apps)
+
+Conversation and Message end with `extension_point`: a host adds to them, add-only, from one
+initializer (`Partitia::Support.extend_model "Appwork::Chatter::Conversation", with:
+"ConversationExtension"`; partitia-support's README, "Extending an engine's models"). chatter
+deletes nothing from its screens; a host that keeps a conversation (`restrict_with_error`)
+gets `false` from `destroy`. The dummy's `ConversationExtension` is the sample.
+
 ## Development
 
 ```bash

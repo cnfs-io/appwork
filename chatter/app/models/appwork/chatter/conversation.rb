@@ -74,6 +74,10 @@ module Appwork
 
         errors.add(:base, "a direct conversation must have exactly two participants")
       end
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end
