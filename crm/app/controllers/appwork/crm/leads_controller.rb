@@ -40,7 +40,7 @@ module Appwork
 
       # Lead -> contact (and company, in company mode) and, when a deal name is given, a deal
       def convert
-        result = ConvertLead.call(lead: @lead, owner: current_owner, deal: params.fetch(:deal, {}).permit(:name, :amount))
+        result = ConvertLead.call(lead: @lead, owner: current_owner, deal: optional_params(:deal, %i[name amount]))
         if result.success?
           redirect_to result.deal || result.contact, notice: t("appwork_crm.flash.converted", name: @lead.to_s), status: :see_other
         else

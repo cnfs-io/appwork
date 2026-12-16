@@ -16,6 +16,9 @@ module Appwork
 
       validates :name, presence: true
       validates :amount, numericality: { greater_than_or_equal_to: 0 }
+      # An id that names no record is "must exist", not a foreign-key error
+      validates :contact, presence: { message: :required }, if: :contact_id?
+      validates :company, presence: { message: :required }, if: :company_id?
 
       before_validation(on: :create) { self.stage ||= Stage.initial }
       before_save :stamp_closed_at, if: :will_save_change_to_stage_id?

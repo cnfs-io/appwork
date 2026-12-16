@@ -58,4 +58,13 @@ RSpec.describe "Appwork::Chatter::Messages", type: :request do
       }
     end
   end
+
+  it "answers 400 to a scalar message" do
+    sign_in alice
+
+    post "/chatter/conversations/#{conversation.id}/messages", params: { message: "oops" }
+
+    expect(response).to have_http_status(:bad_request)
+    expect(conversation.messages.count).to eq(0)
+  end
 end

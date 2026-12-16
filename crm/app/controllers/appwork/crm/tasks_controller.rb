@@ -25,7 +25,7 @@ module Appwork
       # Any of title, notes, due_on, status (start: in_progress, mark done: done, reopen: todo)
       # and the assignee
       def update
-        attrs = params.fetch(:task, {}).permit(:title, :notes, :due_on, :status)
+        attrs = optional_params(:task, %i[title notes due_on status])
         attrs[:assignee] = chosen_owner(@task.assignee, param: :assignee_gid) if params.key?(:assignee_gid)
         if @task.update(attrs)
           back(@task, notice: t("appwork_crm.tasks.flash.#{status_notice(attrs)}", name: @task.title))

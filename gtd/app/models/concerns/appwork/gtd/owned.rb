@@ -13,13 +13,16 @@ module Appwork
 
       private
 
-      # A record this one points at must be the same owner's
+      # A record this one points at must exist ("must exist", not a foreign-key error) and be
+      # the same owner's
       def same_owner(*associations)
         associations.each do |name|
           other = public_send(name)
-          next if other.nil? || (other.owner_type == owner_type && other.owner_id == owner_id)
-
-          errors.add(name, :invalid)
+          if other.nil?
+            errors.add(name, :required) if public_send(self.class.reflect_on_association(name).foreign_key).present?
+          elsif other.owner_type != owner_type || other.owner_id != owner_id
+            errors.add(name, :invalid)
+          end
         end
       end
     end

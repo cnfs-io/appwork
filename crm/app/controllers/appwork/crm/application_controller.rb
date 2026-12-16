@@ -48,6 +48,12 @@ module Appwork
       # A record's open tasks, soonest first, for its tasks card
       def open_tasks(record) = record.tasks.open.by_due.includes(:assignee).to_a
 
+      # params[key] permitted to `attributes` when the request sends it (anything but a hash
+      # there is a 400, as params.expect answers), else none
+      def optional_params(key, attributes)
+        params.key?(key) ? params.expect(key => attributes) : ActionController::Parameters.new.permit!
+      end
+
       # The owner (or assignee) the form chose (a GlobalID among owner_options), else `fallback`
       def chosen_owner(fallback, param: :owner_gid)
         gid = params[param].presence

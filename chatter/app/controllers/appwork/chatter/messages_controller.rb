@@ -7,7 +7,7 @@ module Appwork
       # the browser does); the new message reaches every open copy of the conversation over
       # its Turbo Stream (Delivery). A blank message answers 422 with the form's error.
       def create
-        message = @conversation.messages.build(content: params.dig(:message, :content), sender: current_participant)
+        message = @conversation.messages.build(content: params.expect(message: [ :content ])[:content], sender: current_participant)
 
         if message.save
           redirect_to conversation_path(@conversation), status: :see_other

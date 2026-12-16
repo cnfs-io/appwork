@@ -7,7 +7,8 @@ module Appwork
       end
 
       def create
-        owned(Review).create!(notes: params.dig(:review, :notes))
+        notes = params.expect(review: [ :notes ])[:notes] if params.key?(:review)
+        owned(Review).create!(notes: notes)
         redirect_to review_path, notice: t("appwork_gtd.flash.reviewed"), status: :see_other
       end
     end

@@ -13,6 +13,9 @@ module Appwork
       has_many :deals, dependent: :nullify
       has_one :lead, dependent: :nullify # the lead it was converted from, if any
 
+      # A company_id that names no company is "must exist", not a foreign-key error
+      validates :company, presence: { message: :required }, if: :company_id?
+
       searchable :first_name, :last_name, :email, :phone
 
       # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
