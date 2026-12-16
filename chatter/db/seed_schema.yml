@@ -1,0 +1,15 @@
+# appwork-chatter's seed schema (Partitia::Support::Seeds; README "Seeds"): the files of a seed
+# set chatter reads, in load order, each with its model and natural key. Group conversations
+# only: a direct one needs its two members as it is made
+# (Conversation.find_or_create_direct, from a set's factories.rb).
+format: 1
+files:
+  chatter/conversations:
+    model: Appwork::Chatter::Conversation
+    key: name
+  chatter/memberships:
+    model: Appwork::Chatter::Membership
+    key: [conversation, participant]
+  chatter/messages:
+    model: Appwork::Chatter::Message
+    key: [conversation, sender, content]

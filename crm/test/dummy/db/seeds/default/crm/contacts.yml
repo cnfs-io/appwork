@@ -1,0 +1,9 @@
+# Students, with Basic Training deals open
+alice: { first_name: Alice, last_name: Moreau, email: alice.moreau@example.com, owner: yann, _actor: yann }
+bob: { first_name: Bob, last_name: Lindqvist, email: bob@harbourview.example, title: Operations Lead, company: harbourview, owner: yann, _actor: yann }
+eve: { first_name: Eve, last_name: Castillo, email: eve.castillo@example.com, owner: yann, _actor: yann }
+
+# Graduates of Basic Training: candidates for the Advanced Course and the Leadership Program
+rob: { first_name: Rob, last_name: Hartley, email: rob.hartley@example.com, owner: zaki, _actor: yann }
+melissa: { first_name: Melissa, last_name: Varga, email: melissa@meridianhealth.example, title: Ward Manager, company: meridian, owner: sox, _actor: yann }
+trent: { first_name: Trent, last_name: Obi, email: trent.obi@example.com, owner: zaki, _actor: yann }

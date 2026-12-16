@@ -19,7 +19,7 @@ class Appwork::CrmTest < ActiveSupport::TestCase
     assert_includes Partitia::Support.component_namespaces, "Appwork"
     assert_equal "appwork_crm", Partitia::Support.component_tag("Appwork::Crm::Anything")
     assert_includes Partitia::Support.migrations_paths.values.flatten, Appwork::Crm::Engine.root.join("db/migrate").to_s
-    assert_equal [ Appwork::Crm::Engine.root.join("test/factories").to_s ], Partitia::Support.factory_paths(Appwork::Crm::Engine)
+    assert_equal [ Appwork::Crm::Engine.root.join("lib/appwork/crm/factories").to_s ], Partitia::Support.factory_paths(Appwork::Crm::Engine)
   end
 
   test "labels any host model by name, else email" do

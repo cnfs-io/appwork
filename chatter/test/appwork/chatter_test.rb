@@ -9,7 +9,7 @@ class Appwork::ChatterTest < ActiveSupport::TestCase
     assert_includes Partitia::Support.component_namespaces, "Appwork"
     assert_equal "appwork_chatter", Partitia::Support.component_tag("Appwork::Chatter::Anything")
     assert_includes Partitia::Support.migrations_paths.values.flatten, Appwork::Chatter::Engine.root.join("db/migrate").to_s
-    assert_equal [ Appwork::Chatter::Engine.root.join("test/factories").to_s ], Partitia::Support.factory_paths(Appwork::Chatter::Engine)
+    assert_equal [ Appwork::Chatter::Engine.root.join("lib/appwork/chatter/factories").to_s ], Partitia::Support.factory_paths(Appwork::Chatter::Engine)
   end
 
   test "offers no candidates until the host says whom" do

@@ -1,0 +1,9 @@
+# crm's default seed set (bin/rails db:seed in test/dummy, or partitia:seed): a small book of
+# business, so every screen has something on it. Fake data, re-runnable.
+#
+# A training center: prospects come in as leads and enrol in Basic Training; its graduates go
+# on to the Advanced Course, then the Leadership Program, with optional courses alongside. The
+# office staff own the deals for their program: Yann Basic Training, Zaki the Advanced Course,
+# Sox the Leadership Program; Beth is their manager.
+format: 1
+name: default

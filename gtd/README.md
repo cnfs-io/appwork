@@ -77,6 +77,22 @@ Capture is limited per client IP through partitia-support's named limit
 `limits.appwork_gtd_capture`; 429 past it). It counts in the app's cache store: a null or
 memory store never limits across processes.
 
+## Seeds
+
+gtd reads a seed set's `gtd/` files (`Partitia::Support::Seeds`, partitia-support's README), as
+its seed schema (`db/seed_schema.yml`) says, in this order; each person's names are their own:
+
+| File | Model | Natural key |
+|------|-------|-------------|
+| `gtd/contexts.yml` | Context | `owner` + `name` |
+| `gtd/projects.yml` | Project | `owner` + `name` |
+| `gtd/actions.yml` | Action | `owner` + `title` |
+
+`owner:` is a host record by label; an action's `context:` and `project:` are labels of the
+same owner's. Factories ship in `lib/appwork/gtd/factories` (they build owners with the host's
+`:person` factory). The dummy's default set is `test/dummy/db/seeds/default` (`bin/rails
+db:seed`).
+
 ## Development
 
 ```sh

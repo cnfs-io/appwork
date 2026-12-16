@@ -1,0 +1,3 @@
+engine_room_ada: { conversation: engine_room, participant: ada, role: owner }
+engine_room_babbage: { conversation: engine_room, participant: babbage }
+engine_room_bot: { conversation: engine_room, participant: support_bot }

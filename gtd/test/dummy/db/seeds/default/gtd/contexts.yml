@@ -1,0 +1,4 @@
+home: { name: "@home", position: 0, owner: ada }
+computer: { name: "@computer", position: 1, owner: ada }
+calls: { name: "@calls", position: 2, owner: ada }
+errands: { name: "@errands", position: 3, owner: ada }

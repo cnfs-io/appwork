@@ -1,0 +1,2 @@
+hello: { conversation: engine_room, sender: ada, content: The punched cards for Tuesday are ready. }
+reply: { conversation: engine_room, sender: babbage, content: "Good: I'll bring the second set of gears." }

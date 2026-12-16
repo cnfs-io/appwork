@@ -1,0 +1,4 @@
+# gtd's default seed set (bin/rails db:seed in test/dummy, or partitia:seed): two people, each
+# with their own GTD, so every list has something on it. Fake data, re-runnable.
+format: 1
+name: default

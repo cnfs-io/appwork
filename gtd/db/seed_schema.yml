@@ -1,0 +1,14 @@
+# appwork-gtd's seed schema (Partitia::Support::Seeds; README "Seeds"): the files of a seed set
+# gtd reads, in load order, each with its model and natural key (each person's GTD is their
+# own: an owner's names are unique to them).
+format: 1
+files:
+  gtd/contexts:
+    model: Appwork::Gtd::Context
+    key: [owner, name]
+  gtd/projects:
+    model: Appwork::Gtd::Project
+    key: [owner, name]
+  gtd/actions:
+    model: Appwork::Gtd::Action
+    key: [owner, title]

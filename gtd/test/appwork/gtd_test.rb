@@ -11,7 +11,7 @@ class Appwork::GtdTest < ActiveSupport::TestCase
     assert_includes Partitia::Support.component_namespaces, "Appwork"
     assert_equal "appwork_gtd", Partitia::Support.component_tag("Appwork::Gtd::Anything")
     assert_includes Partitia::Support.migrations_paths.values.flatten, Appwork::Gtd::Engine.root.join("db/migrate").to_s
-    assert_equal [ Appwork::Gtd::Engine.root.join("test/factories").to_s ], Partitia::Support.factory_paths(Appwork::Gtd::Engine)
+    assert_equal [ Appwork::Gtd::Engine.root.join("lib/appwork/gtd/factories").to_s ], Partitia::Support.factory_paths(Appwork::Gtd::Engine)
   end
 
   test "registers GTD in the shell's main menu, for signed-in users only" do

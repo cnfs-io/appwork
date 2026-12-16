@@ -1,0 +1,6 @@
+# The default pipeline (Appwork::Crm::Stage::DEFAULTS)
+qualification: { name: Qualification, kind: open, position: 1 }
+proposal: { name: Proposal, kind: open, position: 2 }
+negotiation: { name: Negotiation, kind: open, position: 3 }
+won: { name: Won, kind: won, position: 4 }
+lost: { name: Lost, kind: lost, position: 5 }

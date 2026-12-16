@@ -1,0 +1,5 @@
+# chatter's default seed set (bin/rails db:seed in test/dummy, or partitia:seed): a handful of
+# human participants and one non-human agent, so you can open two tabs, "become" different
+# participants, and watch real-time delivery. Fake data, re-runnable.
+format: 1
+name: default

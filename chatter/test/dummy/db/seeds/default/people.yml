@@ -1,0 +1,4 @@
+ada: { name: Ada }
+babbage: { name: Babbage }
+carol: { name: Carol }
+dijkstra: { name: Dijkstra }

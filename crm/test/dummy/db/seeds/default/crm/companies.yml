@@ -1,0 +1,3 @@
+# Most participants come on their own; an employer sometimes sponsors one (company mode)
+harbourview: { name: Harbourview Logistics, industry: Logistics, website: harbourview.example, owner: yann, _actor: yann }
+meridian: { name: Meridian Health, industry: Healthcare, website: meridianhealth.example, owner: sox, _actor: sox }

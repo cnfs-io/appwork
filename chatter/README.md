@@ -125,6 +125,23 @@ initializer (`Partitia::Support.extend_model "Appwork::Chatter::Conversation", w
 deletes nothing from its screens; a host that keeps a conversation (`restrict_with_error`)
 gets `false` from `destroy`. The dummy's `ConversationExtension` is the sample.
 
+## Seeds
+
+chatter reads a seed set's `chatter/` files (`Partitia::Support::Seeds`, partitia-support's
+README), as its seed schema (`db/seed_schema.yml`) says, in this order:
+
+| File | Model | Natural key |
+|------|-------|-------------|
+| `chatter/conversations.yml` | Conversation (group) | `name` |
+| `chatter/memberships.yml` | Membership | `conversation` + `participant` |
+| `chatter/messages.yml` | Message | `conversation` + `sender` + `content` |
+
+Participants are the host's records, by label (`participant: ada`, `sender: support_bot`). A
+direct conversation needs both members as it is made: a set's `factories.rb` makes it,
+`Appwork::Chatter::Conversation.find_or_create_direct(label(:ada), label(:carol))`. Factories ship
+in `lib/appwork/chatter/factories` (they build participants with the host's `:person` factory).
+The dummy's default set is `test/dummy/db/seeds/default` (`bin/rails db:seed`).
+
 ## Development
 
 ```bash

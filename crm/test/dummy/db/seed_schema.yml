@@ -1,0 +1,6 @@
+# The dummy host's seed schema: its people (who works the CRM: owners, authors, assignees)
+format: 1
+files:
+  people:
+    model: Person
+    key: name

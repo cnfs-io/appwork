@@ -1,0 +1,7 @@
+call_priya: { title: Call Priya about the guest event, subject: priya, due_on: <%= Date.current - 1 %>, assignee: yann, _actor: yann }
+confirm_alice: { title: "Confirm Alice's January seat", subject: alice_basic, due_on: <%= Date.current %>, assignee: yann, _actor: yann }
+invoice_bob: { title: "Send Bob's invoice to Harbourview", subject: bob_basic, due_on: <%= Date.current + 3 %>, assignee: yann, _actor: yann }
+plan_event: { title: Plan the January guest event, assignee: yann, _actor: yann }
+brochure_eve: { title: Send Eve the Basic Training brochure, subject: eve, status: done, assignee: yann, _actor: yann }
+interview_rob: { title: "Book Rob's Advanced Course interview", subject: rob_advanced, due_on: <%= Date.current + 2 %>, assignee: zaki, _actor: zaki }
+signoff_melissa: { title: "Get Meridian's sign-off on Melissa's payment plan", subject: melissa_leadership, due_on: <%= Date.current %>, assignee: sox, _actor: sox }

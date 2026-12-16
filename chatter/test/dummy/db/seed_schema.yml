@@ -1,0 +1,9 @@
+# The dummy host's seed schema: its participants, human and not
+format: 1
+files:
+  people:
+    model: Person
+    key: name
+  agents:
+    model: Agent
+    key: name

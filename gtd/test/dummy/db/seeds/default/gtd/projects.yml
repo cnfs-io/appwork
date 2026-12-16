@@ -1,0 +1,3 @@
+site: { name: Launch the new website, outcome: The site is live and the old one redirects., owner: ada }
+taxes: { name: File the taxes, outcome: "Return filed, receipt saved.", owner: ada }
+sailing: { name: Learn to sail, status: someday, owner: ada }

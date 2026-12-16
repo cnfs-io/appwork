@@ -147,6 +147,28 @@ deal matches by its name, its contact's or its company's. SQLite's FTS5 is the l
 that already has the lead's email is reused (and announces no `crm.contact.created`), and a company
 is found by name, then by the email's domain against its website, before one is made.
 
+## Seeds
+
+crm reads a seed set's `crm/` files (`Partitia::Support::Seeds`, partitia-support's README),
+as its seed schema (`db/seed_schema.yml`) says, in this order, each found again by its natural
+key:
+
+| File | Model | Natural key |
+|------|-------|-------------|
+| `crm/stages.yml` | Stage | `name` |
+| `crm/companies.yml` | Company | `website`, else `name` |
+| `crm/contacts.yml` | Contact | `email`, else `first_name` + `last_name` |
+| `crm/deals.yml` | Deal | `name` + `contact` |
+| `crm/leads.yml` | Lead | `email`, else `first_name` + `last_name` |
+| `crm/activities.yml` | Activity | `subject` + `body` |
+| `crm/tasks.yml` | Task | `title` + `subject`, else `title` |
+
+Attributes are the models' (associations by label: `owner: yann`, `stage: won`, `subject:
+alice_basic`); `_actor: <label>` records who created a row. A tenant's pipeline is already
+seeded when it is provisioned, so `crm/stages.yml` only names (or adds) stages. Factories ship in
+`lib/appwork/crm/factories` (`:appwork_crm_lead`, `:appwork_crm_deal`, ...) for a set's
+`factories.rb`. The dummy's default set is `test/dummy/db/seeds/default` (`bin/rails db:seed`).
+
 ## Development
 
 ```sh

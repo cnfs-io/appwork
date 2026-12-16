@@ -1,0 +1,5 @@
+alice_call: { subject: alice_basic, kind: call, body: "Walked through the January dates; she's confirming time off.", occurred_at: <%= Date.current %>, author: yann }
+daniel_meeting: { subject: daniel, kind: meeting, body: Talked after the guest event; wants the February intake., occurred_at: <%= Date.current - 1 %>, author: yann }
+rob_meeting: { subject: rob, kind: meeting, body: "Graduation chat: keen on the Advanced Course.", occurred_at: <%= Date.current - 3 %>, author: zaki }
+trent_note: { subject: trent_advanced, kind: note, body: Can't make this round's dates; revisit for the spring course., occurred_at: <%= Date.current - 12 %>, author: zaki }
+melissa_email: { subject: melissa_leadership, kind: email, body: Sent the Leadership Program schedule and payment plan., occurred_at: <%= Date.current %>, author: sox }

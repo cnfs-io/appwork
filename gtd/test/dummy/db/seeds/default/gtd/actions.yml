@@ -1,0 +1,11 @@
+homepage_copy: { title: Draft the homepage copy, status: next, context: computer, project: site, due_on: <%= Date.current + 3 %>, owner: ada }
+hero_image: { title: Pick a hero image, status: next, context: computer, project: site, owner: ada }
+bank: { title: Call the bank about the mortgage letter, status: next, context: calls, due_on: <%= Date.current - 1 %>, owner: ada }
+bulbs: { title: Buy light bulbs, status: next, context: errands, owner: ada }
+tap: { title: Fix the dripping tap, status: next, context: home, start_on: <%= Date.current + 5 %>, owner: ada }
+hosting_quote: { title: Quote for the hosting move, status: waiting, waiting_for: Hosting Co., project: site, waiting_since: <%= Date.current - 10 %>, owner: ada }
+novel: { title: Write a novel, status: someday, owner: ada }
+passport: { title: Renew the passport, status: done, owner: ada }
+newsletter: { title: "Idea: newsletter for clients", owner: ada }
+receipts: { title: Receipts from the conference, owner: ada }
+grace_inbox: { title: "Grace's own inbox item", owner: grace }

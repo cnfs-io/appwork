@@ -1,0 +1,16 @@
+# Basic Training ($1,200, Yann)
+alice_basic: { name: Basic Training — January, amount: 1200, stage: proposal, contact: alice, owner: yann, _actor: yann, expected_close_on: <%= Date.current + 21 %> }
+bob_basic: { name: Basic Training — January, amount: 1200, stage: negotiation, contact: bob, company: harbourview, owner: yann, _actor: yann, expected_close_on: <%= Date.current + 7 %> }
+eve_basic: { name: Basic Training — February, amount: 1200, stage: qualification, contact: eve, owner: yann, _actor: yann, expected_close_on: <%= Date.current + 45 %> }
+rob_basic: { name: Basic Training — November, amount: 1200, stage: won, contact: rob, owner: yann, _actor: yann, closed_at: <%= Date.current - 20 %> }
+trent_basic: { name: Basic Training — August, amount: 1200, stage: won, contact: trent, owner: yann, _actor: yann, closed_at: <%= Date.current - 110 %> }
+melissa_basic: { name: Basic Training — March, amount: 1200, stage: won, contact: melissa, company: meridian, owner: yann, _actor: yann, closed_at: <%= Date.current - 270 %> }
+
+# Advanced Course ($2,000, Zaki)
+rob_advanced: { name: Advanced Course, amount: 2000, stage: proposal, contact: rob, owner: zaki, _actor: zaki, expected_close_on: <%= Date.current + 14 %> }
+trent_advanced: { name: Advanced Course, amount: 2000, stage: lost, contact: trent, owner: zaki, _actor: zaki, closed_at: <%= Date.current - 12 %> }
+melissa_advanced: { name: Advanced Course, amount: 2000, stage: won, contact: melissa, company: meridian, owner: zaki, _actor: zaki, closed_at: <%= Date.current - 150 %> }
+trent_speaking: { name: Public Speaking, amount: 400, stage: won, contact: trent, owner: zaki, _actor: zaki, closed_at: <%= Date.current - 5 %> }
+
+# Leadership Program ($900, Sox)
+melissa_leadership: { name: Leadership Program, amount: 900, stage: negotiation, contact: melissa, company: meridian, owner: sox, _actor: sox, expected_close_on: <%= Date.current - 2 %> }

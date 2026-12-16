@@ -10,8 +10,9 @@ require "factory_bot_rails"
 # Turbo includes it only once Action Cable loads, which may be after the tests that name it
 require "turbo/broadcastable/test_helper"
 
-# Rails.root is test/dummy: FactoryBot reads the engine's factories (its paths["test/factories"])
-FactoryBot.definition_file_paths = Partitia::Support.factory_paths(Appwork::Chatter::Engine)
+# Rails.root is test/dummy: FactoryBot reads the engine's published factories (paths["factories"],
+# lib/appwork/chatter/factories) and the dummy host's own (test/factories)
+FactoryBot.definition_file_paths = Partitia::Support.factory_paths(Appwork::Chatter::Engine) + [ File.expand_path("factories", __dir__) ]
 FactoryBot.reload
 
 Dir[File.expand_path("support/**/*.rb", __dir__)].sort.each { |file| require file }

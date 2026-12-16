@@ -1,0 +1,26 @@
+# appwork-crm's seed schema (Partitia::Support::Seeds; README "Seeds"): the files of a seed set
+# crm reads, in load order, each with its model and the natural key a record is found by on a
+# second load. keys: tries each in order (the ones a row has in full).
+format: 1
+files:
+  crm/stages:
+    model: Appwork::Crm::Stage
+    key: name
+  crm/companies:
+    model: Appwork::Crm::Company
+    keys: [website, name]
+  crm/contacts:
+    model: Appwork::Crm::Contact
+    keys: [email, [first_name, last_name]]
+  crm/deals:
+    model: Appwork::Crm::Deal
+    key: [name, contact]
+  crm/leads:
+    model: Appwork::Crm::Lead
+    keys: [email, [first_name, last_name]]
+  crm/activities:
+    model: Appwork::Crm::Activity
+    key: [subject, body]
+  crm/tasks:
+    model: Appwork::Crm::Task
+    keys: [[title, subject], title]

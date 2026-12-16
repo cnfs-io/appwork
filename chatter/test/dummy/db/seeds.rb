@@ -1,9 +1,2 @@
-# A handful of human participants and one non-human agent, so you can open two
-# tabs, "become" different participants, and watch real-time delivery.
-%w[Ada Babbage Carol Dijkstra].each do |name|
-  Person.find_or_create_by!(name: name)
-end
-
-Agent.find_or_create_by!(name: "Support Bot")
-
-puts "Seeded #{Person.count} people and #{Agent.count} agents."
+# The dummy's default seed set (db/seeds/default, Partitia::Support::Seeds): re-runnable
+Partitia::Support::Seeds.load(Rails.root.join("db/seeds/default")).lines.each { |line| puts line }
