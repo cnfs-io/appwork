@@ -1,6 +1,6 @@
 # AGENTS.md — appwork
 
-Rails engines for functionality only some CNFS apps need: chatter, chorus, crm, gtd, manager, okf.
+Rails engines for functionality only some CNFS apps need: chatter, crm, gtd.
 One gem per directory (`<dir>/appwork-<dir>.gemspec`, module `Appwork::<Name>`), built on
 partitia's engines (`partitia-support` everywhere) and held to partitia's engine contract.
 
@@ -9,7 +9,7 @@ Read first:
 - `ROADMAP.md` — what is done, what is left per gem, and what an agent needs to know.
 - partitia's `ARCHITECTURE.md` (the engine contract) and `AGENTS.md`, in the partitia repo
   (`gem-local path partitia-support`, then its parent).
-- `<gem>/AGENTS.md` where a gem has one (chorus), then its `README.md` and `progress.md`
+- `<gem>/AGENTS.md` where a gem has one, then its `README.md` and `progress.md`
   (`progress.md` is a history log, not maintained docs).
 
 Working here:
@@ -25,7 +25,7 @@ Working here:
   `partitia.services`; `cnfs new`'s recipe resolver and `cnfs engine list` read it, so the
   keys are a published contract (add keys; never rename or drop one):
   - `partitia.requires`: engines it needs in the app, by gem name (`partitia-support
-    appwork-okf`); must cover every `partitia-*`/`appwork-*` runtime dependency
+    partitia-ui`); must cover every `partitia-*`/`appwork-*` runtime dependency
   - `partitia.tenancy`: `single`, `multi` or `any` (required: the catalog entry)
   - `partitia.tables`: where its tables go in a multi-tenant app: `tenant` (`db/migrate`, every
     tenant database: domain data), `global` (`db/global_migrate`) or `none`

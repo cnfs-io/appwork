@@ -3,11 +3,8 @@ updates:
 - package-ecosystem: bundler
   directories:
     - "/chatter"
-    - "/chorus"
     - "/crm"
     - "/gtd"
-    - "/manager"
-    - "/okf"
   schedule:
     interval: weekly
   open-pull-requests-limit: 10

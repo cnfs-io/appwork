@@ -1,5 +1,9 @@
 # Roadmap
 
+Pruned 2026-12-16: chorus and okf moved to the legacy repo cnfs-io/gems with their history
+(local branches `export/chorus` and `export/okf` here hold it until then); manager was
+dropped and `gtd.orig/` deleted. Entries below that name them are history.
+
 ## D8 — appwork on the partitia names and engine contract (2026-10-22)
 
 - [x] Rename: `appwork-<name>` / `Appwork::<Name>` for chatter, chorus, gtd, manager (was
@@ -18,7 +22,7 @@
 
 ## CI
 
-- [x] An RSpec job beside lint, on one gem matrix (chatter, chorus, gtd, manager, okf), Ruby
+- [x] An RSpec job beside lint, on one gem matrix (chatter, crm, gtd; then also chorus, manager, okf), Ruby
       4.0.7 at the top of `.github/workflows/ci.yml`; dependabot follows the renamed dirs
 - [ ] First run on GitHub (not pushed yet). If cnfs-io/partitia is private, add a
       `PARTITIA_READ_TOKEN` secret that can read it (the jobs check it out)
@@ -33,19 +37,13 @@
 ## What is left, per gem
 
 - [x] **gtd:** rebuilt fresh (2026-11-28), database-backed, no OKF and no boards; the old
-      spike is kept unbuilt in `gtd.orig/` (its gemspec renamed `.orig` so gem-local and
-      `cnfs engine check` skip it). Below, "GTD spike"
+      spike (`gtd.orig/`) was deleted on 2026-12-16. Below, "GTD spike"
 - [ ] **events:** `Partitia::Support.component_tag` tags by the first namespace segment, so
-      every appwork event is `partitia_appwork.<class>.<verb>` (okf's `sync.run` and chorus'
-      `source.fetch` share one component). `appwork_<name>.*` needs support to treat
+      every appwork event is `partitia_appwork.<class>.<verb>` (all engines share one
+      component). `appwork_<name>.*` needs support to treat
       `Appwork::<Name>` like `Partitia::<Name>`, and telemetry to subscribe to it (a
       partitia change)
 - [x] **chatter:** screens in Phlex on partitia-ui (wave 4, 2026-10-23; below, "UI")
-- [ ] **chorus:** `AGENTS.md`, `README.md` and `ARCHITECTURE-testing-scope.md` still describe
-      the Workspace as the occupier of a workable in places; since plan 011 the subject
-      rides on WorkOrder. Needs a readme-authoring pass
-- [ ] **manager:** no routes or views; its specs were moved onto chorus' WorkOrder API (they
-      predated it)
 - [x] **okf, chorus, gtd, manager, chatter:** proven in a fresh app (2026-10-23): the testbed's
       `kitchen-sink` (below)
 - [ ] `progress.md`, `patrol.md` and the plan files are history: renamed where mechanical,
@@ -147,8 +145,8 @@
 - [x] chatter's 500 on `/chatter`: its seams are wired by cnfs's partitia template when the app
       has partitia-iam (a marked block in `config/initializers/appwork_chatter.rb`, which
       chatter's installer writes); signed out it answers 401 with a sign-in card
-- [ ] The installers only check `database.yml` and print what is left; chorus' and okf's write
-      no initializer yet (chatter's writes its seams', commented)
+- [ ] The installers only check `database.yml` and print what is left (chatter's writes its
+      seams' initializer, commented)
 
 ## UI (ADR 0008)
 
@@ -162,9 +160,7 @@ logic in models, services and query objects; screens in Phlex + RubyUI, kept thi
       partitia-ui's); `Inbox` (query) and `StartConversation`, `Delivery` (services) hold the
       logic. Proven in the testbed's `chat` app: sign-in, Messages, sending, live delivery to a
       second session, `smoke --login` (screenshots `wave4-*` there)
-- [ ] Engines render inside the host's layout and register navigation (chorus, gtd, manager,
-      okf: when their screens move)
-- [ ] Existing ERB views (chorus, gtd, manager, okf) become Phlex
+- [x] Engines render inside the host's layout and register navigation (chatter, crm, gtd)
 - [ ] appwork's own components (gtd's Kanban boards: Board, Column, Placement) live in appwork,
       not partitia-ui; decide whether they are one shared appwork gem or per engine
 
