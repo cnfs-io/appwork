@@ -5,8 +5,6 @@ context, waiting for, someday/maybe, projects that need a next action, and the w
 Database-backed; every record belongs to its owner and each owner sees only their own. Phlex
 screens on partitia-ui, in the host's layout (ADR 0008). A spike: the MyGTD app comes later.
 
-The earlier OKF- and board-based spike is kept, unbuilt, in `../gtd.orig` for reference.
-
 ## Install
 
 ```ruby

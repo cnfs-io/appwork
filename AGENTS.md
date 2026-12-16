@@ -1,6 +1,6 @@
 # AGENTS.md — appwork
 
-Rails engines for functionality only some CNFS apps need: chatter, chorus, crm, gtd, manager, okf.
+Rails engines for functionality only some CNFS apps need: chatter, crm, gtd.
 One gem per directory (`<dir>/appwork-<dir>.gemspec`, module `Appwork::<Name>`), built on
 partitia's engines (`partitia-support` everywhere) and held to partitia's engine contract.
 
@@ -12,7 +12,7 @@ Read first:
   (`units/<gem>.progress.md`). Its AGENTS.md says how to work there.
 - partitia's `ARCHITECTURE.md` (the engine contract) and `AGENTS.md`, in the partitia repo
   (`gem-local path partitia-support`, then its parent).
-- `<gem>/AGENTS.md` where a gem has one (chorus), then its `README.md`.
+- `<gem>/AGENTS.md` where a gem has one, then its `README.md`.
 
 Working here:
 
@@ -27,7 +27,7 @@ Working here:
   `partitia.services`; `cnfs new`'s recipe resolver and `cnfs engine list` read it, so the
   keys are a published contract (add keys; never rename or drop one):
   - `partitia.requires`: engines it needs in the app, by gem name (`partitia-support
-    appwork-okf`); must cover every `partitia-*`/`appwork-*` runtime dependency
+    partitia-ui`); must cover every `partitia-*`/`appwork-*` runtime dependency
   - `partitia.tenancy`: `single`, `multi` or `any` (required: the catalog entry)
   - `partitia.tables`: where its tables go in a multi-tenant app: `tenant` (`db/migrate`, every
     tenant database: domain data), `global` (`db/global_migrate`) or `none`
@@ -72,8 +72,8 @@ Bundling, schemas and CI:
   Another machine or CI bundles with `BUNDLE_FROZEN=false`; only that path line changes.
 - `gem-local build` relinks everything from `~/.config/ruby/local-gems` (this repo is listed
   there).
-- CI (`.github/workflows/ci.yml`): lint and an RSpec job on one gem matrix (chatter, chorus,
-  crm, gtd, manager, okf); the Ruby is `RUBY_VERSION` at the top of the file. The jobs check
+- CI (`.github/workflows/ci.yml`): lint and an RSpec job on one gem matrix (chatter, crm,
+  gtd); the Ruby is `RUBY_VERSION` at the top of the file. The jobs check
   out cnfs-io/partitia (a `PARTITIA_READ_TOKEN` secret if it is private). `cnfs ci` cannot run
   this repo yet: pcm's ruby-ci job mounts only the repo under test, so partitia's engines are
   missing.
@@ -88,8 +88,6 @@ Bundling, schemas and CI:
   `.keep` there.
 - The URN partition is `Partitia::Support::UrnConfig` (ADR 0007); no appwork gem mints URNs
   yet.
-- `gtd.orig/` is the old gtd spike, kept unbuilt (its gemspec renamed `.orig`, so gem-local
-  and `cnfs engine check` skip it).
 
 Screens (Phlex; partitia's `AGENTS.md` has the general traps):
 
