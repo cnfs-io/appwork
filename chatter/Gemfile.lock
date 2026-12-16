@@ -7,14 +7,14 @@ PATH
       rails (~> 8.1, >= 8.1.4)
 
 PATH
-  remote: /Users/roberto/work/foundation/gems/partitia-dev
+  remote: /Users/roberto/.local/share/gems/partitia-dev
   specs:
     partitia-dev (0.1.1)
       amazing_print (~> 2.0)
       rails (~> 8.1, >= 8.1.4)
 
 PATH
-  remote: /Users/roberto/work/foundation/gems/partitia-support
+  remote: /Users/roberto/.local/share/gems/partitia-support
   specs:
     partitia-support (0.1.1)
       activesupport (~> 8.1, >= 8.1.4)
@@ -24,7 +24,7 @@ PATH
       opentelemetry-semantic_conventions (~> 1.37)
 
 PATH
-  remote: /Users/roberto/work/foundation/gems/partitia-tenanted
+  remote: /Users/roberto/.local/share/gems/partitia-tenanted
   specs:
     partitia-tenanted (0.1.1)
       activerecord-tenanted (~> 0.9.0)
@@ -32,7 +32,7 @@ PATH
       rails (~> 8.1, >= 8.1.4)
 
 PATH
-  remote: /Users/roberto/work/foundation/gems/partitia-ui
+  remote: /Users/roberto/.local/share/gems/partitia-ui
   specs:
     partitia-ui (0.1.1)
       pagy (~> 43.0)
