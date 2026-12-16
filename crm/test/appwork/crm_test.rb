@@ -6,6 +6,16 @@ class Appwork::CrmTest < ActiveSupport::TestCase
 
   teardown { Appwork::Crm.current_owner = nil }
 
+  test "a model's and a controller's logger answer as a Logger (partitia-support's TaggedLogger forwards)" do
+    [ Appwork::Crm::Deal.logger, Appwork::Crm::ApplicationController.new.logger ].each do |logger|
+      assert_kind_of Integer, logger.level
+      assert logger.add(Logger::INFO, "added")
+      assert_equal :ok, logger.silence { :ok }
+      assert_equal :ok, logger.tagged("x") { :ok }
+      assert_respond_to logger, :formatter
+    end
+  end
+
   test "keeps partitia-support's engine contract; its family, Appwork, comes from the engine" do
     assert_includes Partitia::Support.engines, Appwork::Crm::Engine
     assert_includes Partitia::Support.component_namespaces, "Appwork"
