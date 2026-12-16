@@ -26,4 +26,21 @@ RSpec.describe Appwork::Chatter::StartConversation do
     expect(conversation).not_to be_persisted
     expect(conversation.errors[:name]).to be_present
   end
+
+  it "adds no one the starter may not pick (outside participant_candidates)" do
+    outsider = create(:person, name: "Outsider")
+
+    group = described_class.call(starter: alice, kind: "group", name: "G", member_gids: [ bob.to_gid.to_s, outsider.to_gid.to_s ],
+                                 candidates: [ bob ])
+    direct = described_class.call(starter: alice, kind: "direct", participant_gid: outsider.to_gid.to_s, candidates: [ bob ])
+
+    expect(group.participants).to contain_exactly(alice, bob)
+    expect(direct).not_to be_persisted
+  end
+
+  it "refuses a GlobalID naming any other class, or none, without a 500" do
+    %w[gid://dummy/Kernel/1 gid://dummy/NoSuchThing/1 gid://other/Person/1 not-a-gid].each do |gid|
+      expect(described_class.call(starter: alice, kind: "direct", participant_gid: gid)).not_to be_persisted
+    end
+  end
 end

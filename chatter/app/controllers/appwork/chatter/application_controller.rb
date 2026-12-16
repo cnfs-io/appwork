@@ -17,9 +17,16 @@ module Appwork
         @current_participant = Appwork::Chatter.current_participant.call(self)
       end
 
+      # A participant, or the sign-in card. A host whose current user isn't a Participant (the
+      # model doesn't include Appwork::Chatter::Participant) gets the card too, and a warning
+      # in the log saying why, not a 500.
       def require_participant
-        return if current_participant
+        return if current_participant.is_a?(Participant)
 
+        if current_participant
+          logger.warn("appwork-chatter: the current participant, a #{current_participant.class.name}, isn't an " \
+                      "Appwork::Chatter::Participant (include it in the model, or set Appwork::Chatter.current_participant)")
+        end
         render Views::Participants::Missing.new(sign_in_path: Appwork::Chatter.sign_in_path&.call(self)), status: :unauthorized
       end
 

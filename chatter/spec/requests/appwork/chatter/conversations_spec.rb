@@ -27,6 +27,18 @@ RSpec.describe "Appwork::Chatter::Conversations", type: :request do
     end
   end
 
+  describe "a host user that isn't a Participant" do
+    it "gets the sign-in card, not a 500" do
+      Appwork::Chatter.current_participant = ->(_controller) { Object.new }
+
+      get "/chatter"
+
+      expect(response).to have_http_status(:unauthorized)
+    ensure
+      Appwork::Chatter.current_participant = nil
+    end
+  end
+
   describe "GET /chatter/conversations" do
     it "lists the participant's conversations in the shell, the newest first, with their last message" do
       older = Appwork::Chatter::Conversation.find_or_create_direct(alice, bob)

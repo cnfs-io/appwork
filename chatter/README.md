@@ -45,7 +45,9 @@ Appwork::Chatter.parent_controller      = "::ApplicationController" # the defaul
 ```
 
 Signed out (no participant), Messages answers 401 with a sign-in card (the link when
-`sign_in_path` gives one). `chatter_display_name` is the participant's `name`, else its
+`sign_in_path` gives one); so does a current user that isn't a `Participant` (a warning in the
+log says why). `participant_candidates` is also who may be added: a conversation is started
+only with participants among them, whatever GlobalIDs a request sends. `chatter_display_name` is the participant's `name`, else its
 `email`; a model overrides it to show something else.
 
 ## Screens
