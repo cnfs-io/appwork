@@ -1,4 +1,5 @@
 require "rails/generators"
+require "partitia/ui/generators/helpers"
 
 module Appwork
   module Crm
@@ -21,20 +22,17 @@ module Appwork
       #
       # Idempotent: every write is guarded; a second run changes nothing.
       class InstallGenerator < Rails::Generators::Base
+        include Partitia::Ui::Generators::Helpers
+
         source_root File.expand_path("templates", __dir__)
 
         MOUNT_PATH = "/crm".freeze
         ROUTES = "config/routes.rb".freeze
-        DATABASE_YML = "config/database.yml".freeze
-        REGISTRY = "Partitia::Support.migrations_paths".freeze
         INITIALIZER = "config/initializers/appwork_crm.rb".freeze
 
         # What crm's screens render (RubyUI's names, for ruby_ui:component). None of them
         # brings Stimulus controllers.
         RUBY_UI_COMPONENTS = %w[Alert Badge Button Card Input Link NativeSelect Table Textarea Typography].freeze
-
-        TAILWIND_ENTRY = "app/assets/tailwind/application.css".freeze # tailwindcss-rails 4
-        SOURCES_IMPORT = %(@import "../builds/tailwind/appwork_crm";).freeze
 
         desc "Mount Appwork::Crm::Engine (#{MOUNT_PATH}), write its seams' initializer, add the " \
              "RubyUI components and Tailwind sources its screens need, and print what is left."
@@ -49,14 +47,7 @@ module Appwork
 
         # crm's migrations reach the app through partitia-support's registry, never by
         # copying (partitia ARCHITECTURE §5).
-        def check_migrations_paths
-          if file_matches?(DATABASE_YML, /#{Regexp.escape(REGISTRY)}/)
-            say_status :ok, "#{DATABASE_YML} reads #{REGISTRY}", :blue
-          else
-            say_status :missing, "#{DATABASE_YML} does not read #{REGISTRY}", :yellow
-            left << "bin/rails generate partitia:support:install  (points database.yml at the engines' migrations)"
-          end
-        end
+        def check_migrations_paths = check_migrations_registry
 
         def seams_initializer
           if exist?(INITIALIZER)
@@ -66,33 +57,11 @@ module Appwork
           end
         end
 
-        def ruby_ui_components
-          unless exist?("config/initializers/ruby_ui.rb")
-            left << "RubyUI: bin/rails generate partitia:ui:install, then this generator again (it adds " \
-                    "#{RUBY_UI_COMPONENTS.join(', ')} to app/components/ruby_ui)"
-            return
-          end
+        def ruby_ui_components = add_ruby_ui_components(RUBY_UI_COMPONENTS, engine: "appwork:crm")
 
-          missing = RUBY_UI_COMPONENTS.reject { |name| exist?("app/components/ruby_ui/#{name.underscore}") }
-          if missing.empty?
-            say_status :identical, "app/components/ruby_ui (#{RUBY_UI_COMPONENTS.join(', ')})", :blue
-          else
-            generate_ruby_ui_components(missing)
-          end
-        end
+        def tailwind = add_tailwind_sources("appwork_crm", label: "appwork-crm")
 
-        def tailwind
-          return tailwind_sources(TAILWIND_ENTRY) if exist?(TAILWIND_ENTRY)
-
-          left << "Tailwind: crm's screens need the app's (tailwindcss-rails, as partitia-ui's do); " \
-                  "then this generator again (it adds crm's sources)"
-        end
-
-        def tailwind_build
-          return unless exist?(TAILWIND_ENTRY) && exist?("bin/rails") && locked?("tailwindcss-rails")
-
-          rails_command "tailwindcss:build", abort_on_failure: false
-        end
+        def tailwind_build = build_tailwind
 
         def check_seams
           wired = exist?(INITIALIZER) && read(INITIALIZER).match?(/^\s*Appwork::Crm\.(current_owner|owner_candidates)\s*=/)
@@ -110,45 +79,7 @@ module Appwork
           say "  bin/rails appwork:crm:seed_stages  (the default pipeline, once: Qualification, Proposal, Negotiation, Won, Lost; " \
               "edit it under CRM > Pipeline). A tenanted app (partitia-tenanted): each new tenant gets it when provisioned; " \
               "the task seeds tenants that already exist"
-          return if left.empty?
-
-          say "Left to do:", :yellow
-          left.each { |item| say "  - #{item}", :yellow }
-        end
-
-        private
-
-        def left = @left ||= []
-
-        def exist?(rel) = File.exist?(File.join(destination_root, rel))
-
-        def read(rel) = File.read(File.join(destination_root, rel))
-
-        def file_matches?(rel, pattern) = exist?(rel) && read(rel).match?(pattern)
-
-        def locked?(gem_name) = file_matches?("Gemfile.lock", /^\s{4}#{Regexp.escape(gem_name)}\s/)
-
-        # RubyUI's way: its generator copies each component's source into the app
-        # (app/components/ruby_ui/<name>/). It writes under Rails.root, so it runs only when
-        # that is where this generator writes (always, from bin/rails generate).
-        def generate_ruby_ui_components(names)
-          unless File.expand_path(destination_root) == Rails.root.to_s
-            raise Thor::Error, "appwork:crm:install: ruby_ui:component writes into Rails.root, not #{destination_root}"
-          end
-
-          require "generators/ruby_ui/component_generator"
-          Rails::Generators.invoke("ruby_ui:component", names, behavior: :invoke)
-        end
-
-        def tailwind_sources(entry)
-          return say_status(:identical, "#{entry} (crm's sources)", :blue) if read(entry).include?(SOURCES_IMPORT)
-
-          line = "\n/* appwork-crm's classes (tailwindcss-rails writes this file from its engine.css) */\n#{SOURCES_IMPORT}\n"
-          if read(entry).match?(/^@import\s+["']tailwindcss["'];?\s*$/)
-            insert_into_file entry, line, after: /^@import\s+["']tailwindcss["'];?\s*$/
-          else
-            prepend_to_file entry, "#{line.lstrip}\n"
-          end
+          print_left
         end
       end
     end

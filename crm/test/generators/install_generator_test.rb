@@ -13,7 +13,7 @@ class Appwork::Crm::Generators::InstallGeneratorTest < ActiveSupport::TestCase
     end
 
     no_commands do
-      def generate_ruby_ui_components(names)
+      def generate_ruby_ui_components(names, **)
         self.class.generated << names
         names.each { |name| FileUtils.mkdir_p(File.join(destination_root, "app/components/ruby_ui", name.underscore)) }
       end

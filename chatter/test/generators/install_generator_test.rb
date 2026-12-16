@@ -11,7 +11,7 @@ class Appwork::Chatter::InstallGeneratorTest < ActiveSupport::TestCase
 
     private
 
-    def generate_ruby_ui_components(names) = StubRubyUiComponents.hook ? StubRubyUiComponents.hook.call(names) : super
+    def generate_ruby_ui_components(names, **) = StubRubyUiComponents.hook ? StubRubyUiComponents.hook.call(names) : super
   end
   Generator.prepend(StubRubyUiComponents)
 
