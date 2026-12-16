@@ -27,8 +27,7 @@ Working here:
 - Names: gem `appwork-<name>`, require `appwork/<name>`, tables `appwork_<name>_*`,
   generators `appwork:<name>:install`, rake `appwork:<name>:*`, config
   `config_name :appwork_<name>` (`APPWORK_<NAME>_*`).
-- Every gemspec carries the engine catalog (partitia `ARCHITECTURE.md` §9), beside
-  `partitia.services`; `cnfs new`'s recipe resolver and `cnfs engine list` read it, so the
+- Every gemspec carries the engine catalog (partitia `ARCHITECTURE.md` §9); `cnfs new`'s recipe resolver and `cnfs engine list` read it, so the
   keys are a published contract (add keys; never rename or drop one):
   - `partitia.requires`: engines it needs in the app, by gem name (`partitia-support
     partitia-ui`); must cover every `partitia-*`/`appwork-*` runtime dependency
