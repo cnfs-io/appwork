@@ -15,6 +15,16 @@ module Appwork
         Rails.autoloaders.main.push_dir(root.join("app/views/appwork/crm"), namespace: Appwork::Crm::Views)
       end
 
+      # Under partitia-tenanted, every tenant provisioned gets the default pipeline (a new
+      # tenant's database has no stages, and a deal needs one). Not the platform's own
+      # database: no one works a CRM there.
+      config.after_initialize do
+        next unless defined?(Partitia::Tenanted) && Partitia::Tenanted.respond_to?(:after_provision)
+
+        hooks = Partitia::Tenanted.after_provision
+        hooks << Appwork::Crm::SEED_TENANT_PIPELINE unless hooks.include?(Appwork::Crm::SEED_TENANT_PIPELINE)
+      end
+
       # The navigation contract (ADR 0008 §4): "CRM" in the shell's main menu, for whoever is
       # signed in; crm's own sections are tabs on its screens
       initializer "appwork_crm.navigation" do

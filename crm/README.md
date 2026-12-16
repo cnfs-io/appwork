@@ -17,6 +17,10 @@ bin/rails db:migrate
 bin/rails appwork:crm:seed_stages        # the default pipeline, once (CRM > Pipeline edits it)
 ```
 
+In a tenanted app (partitia-tenanted) each tenant has its own pipeline: crm registers a
+`Partitia::Tenanted.after_provision` hook that seeds a new tenant's, and `seed_stages` seeds
+every tenant that already exists.
+
 ## Mode
 
 `Appwork::Crm::Config` (anyway_config: `config/appwork_crm.yml`, credentials `appwork_crm`,

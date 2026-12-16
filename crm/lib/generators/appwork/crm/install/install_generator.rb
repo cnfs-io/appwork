@@ -108,7 +108,8 @@ module Appwork
           say "  Mode: company (B2B) by default; APPWORK_CRM_MODE=individual (or config/appwork_crm.yml) for B2C"
           say "  bin/rails db:migrate  (its tables, through partitia-support's registry)"
           say "  bin/rails appwork:crm:seed_stages  (the default pipeline, once: Qualification, Proposal, Negotiation, Won, Lost; " \
-              "edit it under CRM > Pipeline)"
+              "edit it under CRM > Pipeline). A tenanted app (partitia-tenanted): each new tenant gets it when provisioned; " \
+              "the task seeds tenants that already exist"
           return if left.empty?
 
           say "Left to do:", :yellow

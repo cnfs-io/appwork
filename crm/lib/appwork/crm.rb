@@ -31,6 +31,15 @@ module Appwork
       controller.send(:current_user) if controller.respond_to?(:current_user, true)
     end
 
+    # partitia-tenanted's after_provision hook (the engine registers it when the app is
+    # tenanted): the new tenant's default pipeline. context is the Tenant, or the platform's
+    # PlatformContext, which is skipped.
+    SEED_TENANT_PIPELINE = lambda do |context|
+      next if defined?(Partitia::Tenanted::PlatformContext) && context.is_a?(Partitia::Tenanted::PlatformContext)
+
+      Appwork::Crm::Stage.seed_defaults!
+    end
+
     # The host's base controller (a string, constantized when crm's controllers load): crm's
     # screens render in its layout and run its filters.
     mattr_accessor :parent_controller, default: "::ApplicationController"
