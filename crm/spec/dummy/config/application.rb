@@ -18,6 +18,12 @@ require "action_cable/engine"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# APPWORK_TENANTED=1 makes the dummy a partitia-tenanted host (database-per-tenant, one
+# tenant): the engine's suite then runs inside a tenant, as in a multi-tenant app (CI's
+# tenanted job). The tenant side is config/database.yml, ApplicationRecord and
+# spec/support/tenanted.rb.
+require "partitia/tenanted" if ENV["APPWORK_TENANTED"].present?
+
 module Dummy
   class Application < Rails::Application
     config.load_defaults Rails::VERSION::STRING.to_f

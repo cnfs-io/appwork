@@ -100,6 +100,7 @@ gets `false` from `destroy`. The dummy's `ConversationExtension` is the sample.
 ```bash
 bundle exec rspec
 bin/rubocop
+APPWORK_TENANTED=1 bundle exec rspec    # again, inside a tenant of a partitia-tenanted dummy
 ```
 
 `spec/dummy` is a host: an ERB layout rendering partitia-ui's shell, the front-end gems in

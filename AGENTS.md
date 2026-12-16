@@ -73,7 +73,12 @@ Bundling, schemas and CI:
 - `gem-local build` relinks everything from `~/.config/ruby/local-gems` (this repo is listed
   there).
 - CI (`.github/workflows/ci.yml`): lint and an RSpec job on one gem matrix (chatter, crm,
-  gtd); the Ruby is `RUBY_VERSION` at the top of the file. The jobs check
+  gtd); the Ruby is `RUBY_VERSION` at the top of the file. RSpec runs twice per gem: as is,
+  and tenanted (`APPWORK_TENANTED=1`: the dummy becomes a partitia-tenanted host and the
+  suite runs inside one tenant; `spec/support/tenanted.rb`). Run both before a commit.
+- Under partitia-tenanted, `ActiveRecord::Base` is the global database and an engine's
+  models are the tenant's: open transactions on the engine's own `ApplicationRecord`
+  (`Appwork::<Name>::ApplicationRecord.transaction`), never `ActiveRecord::Base`'s. The jobs check
   out cnfs-io/partitia (a `PARTITIA_READ_TOKEN` secret if it is private). `cnfs ci` cannot run
   this repo yet: pcm's ruby-ci job mounts only the repo under test, so partitia's engines are
   missing.

@@ -129,6 +129,7 @@ deal matches by its name, its contact's or its company's. SQLite's FTS5 is the l
 
 ```sh
 bundle exec rspec && bin/rubocop
+APPWORK_TENANTED=1 bundle exec rspec    # again, inside a tenant of a partitia-tenanted dummy
 cd spec/dummy && bin/rails db:prepare db:seed && bin/dev     # switcher at the top picks who you are
 APPWORK_CRM_MODE=individual bin/dev                          # B2C
 ```

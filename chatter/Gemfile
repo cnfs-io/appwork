@@ -38,3 +38,5 @@ partitia_gems = ENV.fetch("RUBY_LOCAL_GEMS_HOME") { File.join(ENV.fetch("XDG_DAT
 gem "partitia-support", path: "#{partitia_gems}/partitia-support"
 gem "partitia-dev", path: "#{partitia_gems}/partitia-dev"
 gem "partitia-ui", path: "#{partitia_gems}/partitia-ui"
+# Only the tenanted run (APPWORK_TENANTED=1, spec/dummy/config/application.rb) loads it
+gem "partitia-tenanted", path: "#{partitia_gems}/partitia-tenanted", require: false

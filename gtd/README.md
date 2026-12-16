@@ -56,5 +56,6 @@ project.
 
 ```sh
 bundle exec rspec && bin/rubocop
+APPWORK_TENANTED=1 bundle exec rspec    # again, inside a tenant of a partitia-tenanted dummy
 cd spec/dummy && bin/rails db:prepare && bin/dev    # seeded; the switcher at the top picks who you are
 ```

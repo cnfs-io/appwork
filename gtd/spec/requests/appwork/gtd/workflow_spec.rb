@@ -8,7 +8,7 @@ RSpec.describe "Appwork::Gtd workflow", type: :request do
   before { sign_in ada }
 
   it "captures into the inbox, owned by the signed-in user" do
-    post "/gtd/actions", params: { gtd_action: { title: "Buy milk" } }, headers: { "HTTP_REFERER" => "http://www.example.com/gtd/inbox" }
+    post "/gtd/actions", params: { gtd_action: { title: "Buy milk" } }, headers: { "HTTP_REFERER" => "http://#{host}/gtd/inbox" }
 
     expect(response).to redirect_to("/gtd/inbox")
     expect(Appwork::Gtd::Action.last).to have_attributes(title: "Buy milk", status: "inbox", owner: ada)
@@ -76,7 +76,7 @@ RSpec.describe "Appwork::Gtd workflow", type: :request do
     project = create(:appwork_gtd_project, owner: ada)
 
     post "/gtd/actions", params: { gtd_action: { title: "Draft copy", status: "next", project_id: project.id } },
-                         headers: { "HTTP_REFERER" => "http://www.example.com/gtd/projects/#{project.id}" }
+                         headers: { "HTTP_REFERER" => "http://#{host}/gtd/projects/#{project.id}" }
 
     expect(project.actions.last).to have_attributes(title: "Draft copy", status: "next")
     expect(response).to redirect_to("/gtd/projects/#{project.id}")

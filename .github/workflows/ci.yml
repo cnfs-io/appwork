@@ -69,11 +69,17 @@ jobs:
         run: bin/rubocop -f github
 
   test:
+    name: test (${{ matrix.gem }}, ${{ matrix.tenancy }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         gem: [ chatter, crm, gtd ]
+        # tenanted: the same suite with the dummy as a partitia-tenanted host, inside a tenant
+        # (APPWORK_TENANTED=1, spec/dummy/config/application.rb)
+        tenancy: [ single, tenanted ]
+    env:
+      APPWORK_TENANTED: ${{ matrix.tenancy == 'tenanted' && '1' || '' }}
     defaults:
       run:
         working-directory: ${{ matrix.gem }}
