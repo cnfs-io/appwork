@@ -8,7 +8,7 @@ module Appwork
     # (app/assets/tailwind/appwork_crm/engine.css, imported by appwork:crm:install).
     class Engine < ::Rails::Engine
       isolate_namespace Appwork::Crm
-      Partitia::Support.plugins << self
+      include Partitia::Support::Engine
 
       # Screens are Phlex classes under app/views/appwork/crm (Appwork::Crm::Views)
       initializer "appwork_crm.views" do

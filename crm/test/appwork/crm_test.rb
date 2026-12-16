@@ -6,6 +6,14 @@ class Appwork::CrmTest < ActiveSupport::TestCase
 
   teardown { Appwork::Crm.current_owner = nil }
 
+  test "keeps partitia-support's engine contract; its family, Appwork, comes from the engine" do
+    assert_includes Partitia::Support.engines, Appwork::Crm::Engine
+    assert_includes Partitia::Support.component_namespaces, "Appwork"
+    assert_equal "appwork_crm", Partitia::Support.component_tag("Appwork::Crm::Anything")
+    assert_includes Partitia::Support.migrations_paths.values.flatten, Appwork::Crm::Engine.root.join("db/migrate").to_s
+    assert_equal [ Appwork::Crm::Engine.root.join("test/factories").to_s ], Partitia::Support.factory_paths(Appwork::Crm::Engine)
+  end
+
   test "takes the owner from the host controller's current_user by default" do
     assert_equal :yann, Appwork::Crm.owner_for(Controller.new(:yann))
     assert_equal :yann, Appwork::Crm.owner_for(View.new(Controller.new(:yann)))

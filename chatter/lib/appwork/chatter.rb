@@ -3,9 +3,6 @@ require "partitia/ui"
 require "appwork/chatter/version"
 require "appwork/chatter/engine"
 
-# appwork's engines are a family: Appwork::Crm logs and instruments as appwork_crm
-Partitia::Support.component_namespaces << "Appwork"
-
 module Appwork
   # Direct and group conversations between the host's participants (any model that includes
   # Appwork::Chatter::Participant), delivered live over Turbo Streams when the host has

@@ -9,7 +9,7 @@ module Appwork
     # and live delivery uses the host's Turbo (turbo-rails, which a Rails 8 app has).
     class Engine < ::Rails::Engine
       isolate_namespace Appwork::Chatter
-      Partitia::Support.plugins << self
+      include Partitia::Support::Engine
 
       # Screens are Phlex classes under app/views/appwork/chatter (Appwork::Chatter::Views)
       initializer "appwork_chatter.views" do

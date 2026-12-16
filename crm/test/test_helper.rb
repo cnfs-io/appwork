@@ -8,8 +8,8 @@ ActiveRecord.maintain_test_schema = false if ENV["APPWORK_TENANTED"].present?
 require "rails/test_help"
 require "factory_bot_rails"
 
-# Rails.root is test/dummy: FactoryBot reads the engine's test/factories
-FactoryBot.definition_file_paths = [ File.expand_path("factories", __dir__) ]
+# Rails.root is test/dummy: FactoryBot reads the engine's factories (its paths["test/factories"])
+FactoryBot.definition_file_paths = Partitia::Support.factory_paths(Appwork::Crm::Engine)
 FactoryBot.reload
 
 Dir[File.expand_path("support/**/*.rb", __dir__)].sort.each { |f| require f }

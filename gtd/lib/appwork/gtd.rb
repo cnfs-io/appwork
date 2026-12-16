@@ -4,9 +4,6 @@ require "appwork/gtd/version"
 require "appwork/gtd/config"
 require "appwork/gtd/engine"
 
-# appwork's engines are a family: Appwork::Crm logs and instruments as appwork_crm
-Partitia::Support.component_namespaces << "Appwork"
-
 module Appwork
   # Getting Things Done: capture into the inbox, clarify each item (a next action, waiting
   # for, someday, done in two minutes, a project, or trash), next actions by context,

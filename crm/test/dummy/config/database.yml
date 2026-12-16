@@ -8,8 +8,9 @@ default: &default
   adapter: sqlite3
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   timeout: 5000
-  # Every registered engine's db/migrate (partitia-support's registry), in every environment
-  migrations_paths: <%= Partitia::Support.migrations_paths[:primary] %>
+  # The app's and every engine's db/migrate (partitia-support), in every environment: the
+  # :primary scope, or :tenant in the tenanted run (partitia-tenanted declares its scopes)
+  migrations_paths: <%= Partitia::Support.migrations_paths_yaml(ENV["APPWORK_TENANTED"].present? ? :tenant : :primary) %>
 
 development:
   <<: *default
@@ -24,11 +25,11 @@ test:
   global:
     <<: *default
     database: storage/tenanted/test-global.sqlite3
-    migrations_paths: <%= Partitia::Support.migrations_paths[:global] %>
+    migrations_paths: <%= Partitia::Support.migrations_paths_yaml(:global) %>
   tenant:
     <<: *default
     database: <%= Rails.root.join("storage/tenanted/test") %>/%{tenant}.sqlite3
-    migrations_paths: <%= Partitia::Support.migrations_paths[:tenant] %>
+    migrations_paths: <%= Partitia::Support.migrations_paths_yaml(:tenant) %>
     tenanted: true
 <% else %>
   <<: *default

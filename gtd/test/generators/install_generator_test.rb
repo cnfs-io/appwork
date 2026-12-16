@@ -88,7 +88,7 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
   end
 
   test "does not point at partitia:support:install once database.yml reads the registry" do
-    root.join("config/database.yml").write("default:\n  migrations_paths: <%= Partitia::Support.migrations_paths[:primary] %>\n")
+    root.join("config/database.yml").write("default:\n  migrations_paths: <%= Partitia::Support.migrations_paths_yaml(:primary) %>\n")
 
     refute_includes run_generator, "partitia:support:install"
   end

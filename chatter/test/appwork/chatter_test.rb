@@ -6,6 +6,14 @@ class Appwork::ChatterTest < ActiveSupport::TestCase
 
   teardown { Appwork::Chatter.current_participant = nil }
 
+  test "keeps partitia-support's engine contract; its family, Appwork, comes from the engine" do
+    assert_includes Partitia::Support.engines, Appwork::Chatter::Engine
+    assert_includes Partitia::Support.component_namespaces, "Appwork"
+    assert_equal "appwork_chatter", Partitia::Support.component_tag("Appwork::Chatter::Anything")
+    assert_includes Partitia::Support.migrations_paths.values.flatten, Appwork::Chatter::Engine.root.join("db/migrate").to_s
+    assert_equal [ Appwork::Chatter::Engine.root.join("test/factories").to_s ], Partitia::Support.factory_paths(Appwork::Chatter::Engine)
+  end
+
   test "takes the participant from the host controller's current_user by default" do
     assert_equal :ada, Appwork::Chatter.participant_for(Controller.new(:ada))
     assert_equal :ada, Appwork::Chatter.participant_for(View.new(Controller.new(:ada))) # a view: its controller

@@ -8,7 +8,7 @@ module Appwork
     # (app/assets/tailwind/appwork_gtd/engine.css, imported by appwork:gtd:install).
     class Engine < ::Rails::Engine
       isolate_namespace Appwork::Gtd
-      Partitia::Support.plugins << self
+      include Partitia::Support::Engine
 
       # Screens are Phlex classes under app/views/appwork/gtd (Appwork::Gtd::Views)
       initializer "appwork_gtd.views" do
