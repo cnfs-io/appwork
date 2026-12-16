@@ -31,7 +31,6 @@ gem "stimulus-rails"
 gem "tailwindcss-rails"
 
 gem "amazing_print"
-gem "pry-rails"
 
 # Partitia's engines, by gem name from gem-local's links (gem-local list); appwork's own
 # gems from their sibling dirs
