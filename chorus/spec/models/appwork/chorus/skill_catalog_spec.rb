@@ -255,7 +255,7 @@ RSpec.describe Appwork::Chorus::SkillCatalog, type: :model do
   end
 
   # Verify the CNFS instrumentation contract at the notification layer — every
-  # shell exec emits under the stable `partitia_appwork.skill_catalog.*` prefix, and
+  # shell exec emits under the stable `appwork_chorus.skill_catalog.*` prefix, and
   # never leaks a token/blob into the payload.
   describe "instrumentation" do
     def capture_events(pattern)
@@ -265,15 +265,15 @@ RSpec.describe Appwork::Chorus::SkillCatalog, type: :model do
       events
     end
 
-    it "emits partitia_appwork.skill_catalog.npx_exec carrying the command" do
+    it "emits appwork_chorus.skill_catalog.npx_exec carrying the command" do
       allow(Appwork::Chorus::Config).to receive(:skill_copy).and_return(false)
       allow(Partitia::Support::Shell).to receive(:run).and_return(shell)
-      events = capture_events("partitia_appwork.skill_catalog.npx_exec") do
+      events = capture_events("appwork_chorus.skill_catalog.npx_exec") do
         catalog.add("acme/repo")
       end
       expect(events.size).to eq(1)
       name, payload = events.first
-      expect(name).to eq("partitia_appwork.skill_catalog.npx_exec")
+      expect(name).to eq("appwork_chorus.skill_catalog.npx_exec")
       expect(payload[:cmd]).to eq("npx skills add acme/repo -y")
     end
   end

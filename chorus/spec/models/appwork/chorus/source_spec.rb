@@ -169,7 +169,7 @@ RSpec.describe Appwork::Chorus::Source::Git, type: :model do
   end
 
   # Verify the CNFS instrumentation contract at the notification layer (no OTel
-  # SDK). Every Source kind emits under the `partitia_appwork.source.*` prefix — pinned in
+  # SDK). Every Source kind emits under the `appwork_chorus.source.*` prefix — pinned in
   # the STI base so a three-level subclass name does not leak "chorus/source"
   # into the component tag. We assert event names and payloads directly.
   describe "instrumentation" do
@@ -182,60 +182,60 @@ RSpec.describe Appwork::Chorus::Source::Git, type: :model do
       events
     end
 
-    it "emits partitia_appwork.source.fetch with a useful payload" do
+    it "emits appwork_chorus.source.fetch with a useful payload" do
       source = create(:appwork_chorus_source_git, :on_branch)
       allow(source).to receive(:run_git)
       allow(source).to receive(:capture_git).and_return("abc123\n")
 
-      events = capture_events("partitia_appwork.source.fetch") { source.fetch }
+      events = capture_events("appwork_chorus.source.fetch") { source.fetch }
 
       expect(events.size).to eq(1)
       name, payload = events.first
-      expect(name).to eq("partitia_appwork.source.fetch")
+      expect(name).to eq("appwork_chorus.source.fetch")
       expect(payload).to include(source_id: source.id, resource: source.resource, path: source.path)
     end
 
-    it "emits partitia_appwork.source.refresh with a useful payload" do
+    it "emits appwork_chorus.source.refresh with a useful payload" do
       source = create(:appwork_chorus_source_git, :on_branch, path: "/tmp/repo")
       allow(source).to receive(:run_git)
       allow(source).to receive(:capture_git).and_return("newsha\n")
 
-      events = capture_events("partitia_appwork.source.refresh") { source.refresh }
+      events = capture_events("appwork_chorus.source.refresh") { source.refresh }
 
       expect(events.size).to eq(1)
       _name, payload = events.first
       expect(payload).to include(source_id: source.id, path: "/tmp/repo", tracking_ref: "main")
     end
 
-    it "emits partitia_appwork.source.current_ref with a useful payload" do
+    it "emits appwork_chorus.source.current_ref with a useful payload" do
       source = build(:appwork_chorus_source_git, :on_branch)
       allow(source).to receive(:capture_git).and_return("deadbeef\trefs/heads/main\n")
 
-      events = capture_events("partitia_appwork.source.current_ref") { source.current_ref }
+      events = capture_events("appwork_chorus.source.current_ref") { source.current_ref }
 
       expect(events.size).to eq(1)
       _name, payload = events.first
       expect(payload).to include(source_id: source.id, resource: source.resource, tracking_ref: "main")
     end
 
-    it "emits a partitia_appwork.source.git_exec span at the shell boundary, carrying the command" do
+    it "emits a appwork_chorus.source.git_exec span at the shell boundary, carrying the command" do
       source = build(:appwork_chorus_source_git)
 
-      events = capture_events("partitia_appwork.source.git_exec") do
+      events = capture_events("appwork_chorus.source.git_exec") do
         # Harmless, offline git subcommand — no network, always succeeds.
         source.send(:capture_git, "--version")
       end
 
       expect(events.size).to eq(1)
       name, payload = events.first
-      expect(name).to eq("partitia_appwork.source.git_exec")
+      expect(name).to eq("appwork_chorus.source.git_exec")
       expect(payload[:cmd]).to eq("git --version")
     end
 
     it "marks the git_exec event with the exception when the command fails" do
       source = build(:appwork_chorus_source_git)
 
-      events = capture_events("partitia_appwork.source.git_exec") do
+      events = capture_events("appwork_chorus.source.git_exec") do
         expect { source.send(:capture_git, "rev-parse", "--verify", "definitely-not-a-ref") }
           .to raise_error(/failed/)
       end

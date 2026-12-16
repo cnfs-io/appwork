@@ -12,8 +12,7 @@ module Appwork
     # derived deterministically from the workspace id (stable across runs) under the
     # host-configured `Appwork::Chorus::Config.workspace_root`, and materialized on demand.
     # 009 only gives it a path and creates it lazily; it NEVER deletes — teardown /
-    # archival timing is entangled with session/claim work and is deferred
-    # (doc/plans/003-heartbeat-and-checkout.md).
+    # archival timing is entangled with session/claim work and is deferred.
     class Workspace < ApplicationRecord
       # A plot of land carries the role it was provisioned for (plan 011 §6).
       belongs_to :role

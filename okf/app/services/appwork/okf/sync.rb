@@ -14,7 +14,7 @@ module Appwork
     #
     # The owned-concept policy (Appwork::Okf::Config.owned_concept_policy) governs what
     # happens to a concept WITH an owner that changed on disk. Unowned concepts are
-    # always reconciled disk-wins. See doc/plans/PLAN-sync-and-listener.md.
+    # always reconciled disk-wins.
     class Sync
       include Partitia::Support::Logging
       include Partitia::Support::Instrumentable

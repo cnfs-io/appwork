@@ -57,8 +57,7 @@ before a real org hits it.
 
 - **In Chorus:** model specs (associations, validations, `dependent:` behavior),
   plus a lifecycle/workflow integration spec walking the full occupancy cycle
-  against a synthetic workable (not yet written). When heartbeat/checkout land (the
-  heartbeat-and-checkout plan, `doc/plans/003`), that spec extends to cover
+  against a synthetic workable (not yet written). When heartbeat/checkout land, that spec extends to cover
   claim/lease/release end to end. Never any efficacy assertion.
 - **In Factory / lgat-admin:** "given our real domain, does running this harness
   produce the outcomes we care about." Agents + skills pointed at real goals;

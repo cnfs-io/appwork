@@ -4,14 +4,13 @@ module Appwork
       before_action :set_lead, except: %i[index new create]
 
       def index
-        status = params[:status].presence_in(Lead.statuses.keys)
-        leads = Lead.search(params[:q]).includes(:owner).recent
-        leads = status ? leads.where(status: status) : leads.active
-        render Views::Leads::Index.new(leads: leads.to_a, status: status, q: params[:q])
+        list = list_for(Lists::Leads, Lead.includes(:owner))
+        render Views::Leads::Index.new(leads: list.records.to_a, list: list)
       end
 
       def show
-        render Views::Leads::Show.new(lead: @lead, activities: @lead.activities.includes(:author).to_a)
+        render Views::Leads::Show.new(lead: @lead, activities: @lead.activities.includes(:author).to_a,
+                                     tasks: open_tasks(@lead), owners: assignee_options)
       end
 
       def new

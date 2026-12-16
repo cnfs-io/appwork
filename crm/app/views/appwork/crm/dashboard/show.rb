@@ -14,14 +14,17 @@ module Appwork
               Link(href: appwork_crm.new_deal_path, variant: :primary) { t("appwork_crm.deals.new") }
             end
 
-            div(class: "mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4") do
+            overdue = @dashboard.overdue_tasks
+            # No hover prefetch (Turbo's): each tile and stage is a list's worth of queries
+            div(class: "mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5", data: { turbo_prefetch: "false" }) do
+              stat(:overdue_tasks, overdue, appwork_crm.tasks_path, alert: overdue.positive?)
               stat(:active_leads, @dashboard.active_leads, appwork_crm.leads_path)
               stat(:open_deals, @dashboard.open_deals, appwork_crm.deals_path)
-              stat(:pipeline, money(@dashboard.pipeline_amount), appwork_crm.deals_path)
+              stat(:pipeline, money(@dashboard.pipeline_amount), appwork_crm.board_deals_path)
               stat(:won_this_month, money(@dashboard.won_this_month), appwork_crm.deals_path(stage: @dashboard.won_stage&.id))
             end
 
-            div(class: "grid gap-6 lg:grid-cols-2") do
+            div(class: "grid gap-6 lg:grid-cols-2", data: { turbo_prefetch: "false" }) do
               pipeline
               recent_activity
             end
@@ -33,11 +36,11 @@ module Appwork
 
           def page_title = t("appwork_crm.dashboard.title")
 
-          def stat(key, value, href)
+          def stat(key, value, href, alert: false)
             a(href: href, class: "block", data: { crm_stat: key.to_s }) do
               Card(class: "p-5 transition-colors hover:bg-muted/50") do
                 p(class: "text-sm text-muted-foreground") { t("appwork_crm.dashboard.stats.#{key}") }
-                p(class: "mt-1 text-2xl font-semibold tabular-nums") { value.to_s }
+                p(class: [ "mt-1 text-2xl font-semibold tabular-nums", (alert ? "text-destructive" : nil) ]) { value.to_s }
               end
             end
           end
@@ -46,7 +49,10 @@ module Appwork
             stages = @dashboard.pipeline
             top = stages.map(&:amount).max.to_f
             Card do
-              CardHeader { CardTitle(class: "text-base") { t("appwork_crm.dashboard.pipeline") } }
+              CardHeader(class: "flex-row items-center justify-between space-y-0") do
+                CardTitle(class: "text-base") { t("appwork_crm.dashboard.pipeline") }
+                Link(href: appwork_crm.board_deals_path, variant: :ghost, size: :sm, data: { crm: "board" }) { t("appwork_crm.dashboard.board") }
+              end
               CardContent(class: "space-y-4") do
                 stages.each do |total|
                   a(href: appwork_crm.deals_path(stage: total.stage.id), class: "block space-y-1", data: { crm_stage: total.stage.id.to_s }) do

@@ -72,7 +72,7 @@ module Appwork
         new_content = build_file_content(body)
 
         # Standardized notification via Partitia::Support::Instrumentable, emitted as
-        # "partitia_appwork.concept.persist". Scoped to the disk write only — the DB save
+        # "appwork_okf.concept.persist". Scoped to the disk write only — the DB save
         # continuation (`yield`) stays outside the span, preserving the
         # around_save contract. The exception propagates through instrument (so the
         # notification records it) and is caught below.

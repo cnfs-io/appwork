@@ -3,10 +3,12 @@ module Appwork
     module Views
       module Contacts
         class Show < Base
-          def initialize(contact:, deals:, activities:)
+          def initialize(contact:, deals:, activities:, tasks:, owners:)
             @contact = contact
             @deals = deals
             @activities = activities
+            @tasks = tasks
+            @owners = owners
           end
 
           def view_template
@@ -19,8 +21,10 @@ module Appwork
               div(class: "space-y-6 lg:col-span-2") do
                 details(rows)
                 render ActivityFeed.new(subject: @contact, activities: @activities)
+                record_history(@contact)
               end
               div(class: "space-y-6") do
+                render TaskCard.new(subject: @contact, tasks: @tasks, owners: @owners)
                 render DealList.new(deals: @deals, new_deal_path: appwork_crm.new_deal_path(contact_id: @contact.id, company_id: @contact.company_id))
               end
             end

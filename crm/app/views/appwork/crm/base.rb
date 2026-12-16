@@ -4,7 +4,7 @@ module Appwork
       # crm's screens: partitia-ui's View, crm's section tabs above the page header, and the
       # field, detail and badge helpers the screens share
       class Base < Partitia::Ui::View
-        include Phlex::Rails::Helpers::NumberToCurrency
+        include Formatting
 
         # Stages are data: won and lost by kind; open stages cycle through these by position
         OPEN_STAGE_BADGES = %i[sky indigo amber violet teal fuchsia].freeze
@@ -13,20 +13,18 @@ module Appwork
 
         private
 
-        # Which tab is current (:dashboard, :leads, :contacts, :companies, :deals, :stages)
+        # Which tab is current (:dashboard, :tasks, :leads, :contacts, :companies, :deals, :stages)
         def section = nil
 
+        # The term the section tabs' search box shows (the search screen's)
+        def search_term = nil
+
         def crm_header(title, description: nil, &actions)
-          render SectionNav.new(current: section)
+          render SectionNav.new(current: section, q: search_term)
           page_header(title, description: description, &actions)
         end
 
         def companies? = Appwork::Crm.companies?
-
-        def money(amount)
-          currency = Appwork::Crm.config.currency
-          number_to_currency(amount || 0, unit: currency == "USD" ? "$" : "#{currency} ", precision: 0)
-        end
 
         def date(value) = value && I18n.l(value.to_date, format: :long)
 
@@ -62,12 +60,15 @@ module Appwork
           end
         end
 
-        def search_form(action:, q:, placeholder:, **hidden)
-          form(action: action, method: "get", class: "flex items-center gap-2", role: "search") do
-            hidden.each { |name, value| input(type: "hidden", name: name, value: value) if value }
-            Input(type: :search, name: "q", value: q, placeholder: placeholder, class: "w-64")
-            Button(type: :submit, variant: :outline) { t("appwork_crm.search") }
-          end
+        # --- lists (Lists::*, partitia-ui's list base: filters, sort and page in the URL) ---
+
+        # The list on RubyUI's DataTable (partitia-ui's ListTable): search, filters, the table
+        # (yielded the ListTable: table.sort_head(key, label) for a column header), pages
+        def list_table(id, note: nil, &) = render(Partitia::Ui::ListTable.new(list: @list, id: id, note: note), &)
+
+        # The empty list's row: `empty` when nothing is filtered, else that nothing matches
+        def empty_list_row(cols, empty)
+          empty_row(cols, @list.filtered? ? t("appwork_crm.filters.no_match") : empty)
         end
 
         # Filter pills (status or stage): `current` nil is the first, "all active" pill
@@ -75,6 +76,20 @@ module Appwork
           nav(class: "mb-4 flex flex-wrap gap-2", aria_label: t("appwork_crm.filter")) do
             pill(path_for.call(nil), default_label, current.nil?)
             options.each { |value, label| pill(path_for.call(value), label, current == value) }
+          end
+        end
+
+        # The deals' List / Board switch
+        def view_switch(current)
+          nav(class: "inline-flex rounded-md border border-border p-0.5", aria_label: t("appwork_crm.deals.views.label"), data: { crm: "views" }) do
+            { list: appwork_crm.deals_path, board: appwork_crm.board_deals_path }.each do |key, href|
+              active = key == current
+              a(href: href, aria_current: (active ? "page" : nil), data: { crm_view: key.to_s },
+                class: [ "rounded px-3 py-1 text-sm transition-colors",
+                         active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground" ]) do
+                t("appwork_crm.deals.views.#{key}")
+              end
+            end
           end
         end
 
@@ -86,6 +101,18 @@ module Appwork
 
         def empty_row(cols, text)
           TableRow { TableCell(colspan: cols, class: "py-10 text-center text-muted-foreground") { text } }
+        end
+
+        # Who made the record and who last changed it, and when (Recorded); records from before
+        # anyone was recorded (or from the console) say only when
+        def record_history(record)
+          parts = [ change_note(:created, record.creator_label, record.created_at) ]
+          parts << change_note(:updated, record.updater_label, record.updated_at) if record.updated_at > record.created_at + 1
+          p(id: "record_history", class: "text-xs text-muted-foreground") { parts.join(" · ") }
+        end
+
+        def change_note(what, by, at)
+          by ? t("appwork_crm.history.#{what}_by", by: by, on: date(at)) : t("appwork_crm.history.#{what}", on: date(at))
         end
 
         def delete_button(path, confirm:)

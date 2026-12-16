@@ -16,9 +16,9 @@ module Appwork
         expect(conversation.messages.to_a).to eq([ older, newer ])
       end
 
-      it "announces a created message (partitia_appwork.message.created), after its commit" do
+      it "announces a created message (appwork_chatter.message.created), after its commit" do
         heard = []
-        subscriber = ActiveSupport::Notifications.subscribe("partitia_appwork.message.created") { |event| heard << event.payload }
+        subscriber = ActiveSupport::Notifications.subscribe("appwork_chatter.message.created") { |event| heard << event.payload }
 
         message = create(:appwork_chatter_message)
         message.update!(content: "Edited")

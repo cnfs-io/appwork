@@ -2,39 +2,35 @@ module Appwork
   module Crm
     module Views
       module Leads
-        # Leads to work (open, contacted, qualified) by default; a status pill shows only those
+        # Leads to work (open, contacted, qualified) by default, newest first; filtered, sorted
+        # and paged by the query string (Lists::Leads)
         class Index < Base
-          def initialize(leads:, status: nil, q: nil)
+          # leads: the list's page; list: the Lists::Leads they came from
+          def initialize(leads:, list:)
             @leads = leads
-            @status = status
-            @q = q
+            @list = list
           end
 
           def view_template
             crm_header(t("appwork_crm.leads.title"), description: t("appwork_crm.leads.description")) do
-              search_form(action: appwork_crm.leads_path, q: @q, placeholder: t("appwork_crm.leads.search"), status: @status)
               Link(href: appwork_crm.new_lead_path, variant: :primary) { t("appwork_crm.leads.new") }
             end
 
-            filter_pills(->(status) { appwork_crm.leads_path(status: status, q: @q.presence) }, current: @status,
-                         options: Lead.statuses.keys.map { |s| [ s, status_label(s) ] }, default_label: t("appwork_crm.leads.active"))
-
-            Card(class: "overflow-hidden") do
-              Table(id: "leads") do
-                TableHeader do
-                  TableRow do
-                    TableHead { t("appwork_crm.columns.name") }
-                    TableHead { t("appwork_crm.columns.company") } if companies?
-                    TableHead { t("appwork_crm.columns.email") }
-                    TableHead { t("appwork_crm.columns.source") }
-                    TableHead { t("appwork_crm.columns.status") }
-                    TableHead { t("appwork_crm.columns.owner") }
-                  end
+            list_table("leads") do |table|
+              TableHeader do
+                TableRow do
+                  table.sort_head(:name, t("appwork_crm.columns.name"))
+                  table.sort_head(:company, t("appwork_crm.columns.company")) if companies?
+                  table.sort_head(:email, t("appwork_crm.columns.email"))
+                  table.sort_head(:source, t("appwork_crm.columns.source"))
+                  table.sort_head(:status, t("appwork_crm.columns.status"))
+                  TableHead { t("appwork_crm.columns.owner") }
+                  table.sort_head(:created, t("appwork_crm.columns.created"))
                 end
-                TableBody do
-                  empty_row(companies? ? 6 : 5, t("appwork_crm.leads.empty")) if @leads.empty?
-                  @leads.each { |lead| row(lead) }
-                end
+              end
+              TableBody do
+                empty_list_row(companies? ? 7 : 6, t("appwork_crm.leads.empty")) if @leads.empty?
+                @leads.each { |lead| row(lead) }
               end
             end
           end
@@ -53,6 +49,7 @@ module Appwork
               TableCell { lead.source.present? ? t("appwork_crm.leads.sources.#{lead.source}") : muted }
               TableCell { status_badge(lead.status) }
               TableCell { lead.owner_label || muted }
+              TableCell(class: "whitespace-nowrap text-muted-foreground") { date(lead.created_at) }
             end
           end
         end

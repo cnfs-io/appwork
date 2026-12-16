@@ -4,6 +4,9 @@ require "appwork/crm/version"
 require "appwork/crm/config"
 require "appwork/crm/engine"
 
+# appwork's engines are a family: Appwork::Crm logs and instruments as appwork_crm
+Partitia::Support.component_namespaces << "Appwork"
+
 module Appwork
   # A light CRM: leads qualified and converted into contacts (and their companies) and deals,
   # deals moved through the app's pipeline of stages (Stage), and the activity (notes, calls,

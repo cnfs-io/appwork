@@ -156,8 +156,8 @@ appwork-okf has no secrets.
 ## Events
 
 Instrumented through `Partitia::Support::Instrumentable`: `sync.run` and `concept.persist`,
-emitted as `partitia_appwork.sync.run` and `partitia_appwork.concept.persist` (support tags
-every `Appwork::*` constant `partitia_appwork`; see the repo ROADMAP).
+emitted as `appwork_okf.sync.run` and `appwork_okf.concept.persist` (appwork's engines
+register the `Appwork` family with support, so each engine has its own component).
 
 ## Development
 

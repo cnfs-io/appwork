@@ -32,12 +32,12 @@ module Appwork
 
       private
 
-      # Emit all ExternalAccount instrumentation under the `partitia_appwork.external_account.*`
+      # Emit all ExternalAccount instrumentation under the `appwork_chorus.external_account.*`
       # prefix, regardless of STI subclass. The default Instrumentable#instrument
       # derives the subject from the demodulized class name, so a three-level subclass
       # like Appwork::Chorus::ExternalAccount::GitHub would emit
-      # "partitia_appwork.git_hub.<verb>". Pinning the subject to "Appwork::Chorus::ExternalAccount"
-      # gives every kind a stable "partitia_appwork.external_account.<verb>" name.
+      # "appwork_chorus.git_hub.<verb>". Pinning the subject to "Appwork::Chorus::ExternalAccount"
+      # gives every kind a stable "appwork_chorus.external_account.<verb>" name.
       def instrument(verb, **payload, &block)
         name = Partitia::Support::Instrumentable.event_name("Appwork::Chorus::ExternalAccount", verb)
         ActiveSupport::Notifications.instrument(name, **payload, &block)

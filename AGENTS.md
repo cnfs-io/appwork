@@ -6,11 +6,13 @@ partitia's engines (`partitia-support` everywhere) and held to partitia's engine
 
 Read first:
 
-- `ROADMAP.md` — what is done, what is left per gem, and what an agent needs to know.
+- Plans live in the cnfs docs repo (cnfs-io/docs, `~/spaces/cnfs/cnfs-dev/docs`, project
+  `cnfs`, chorus format 2): a unit per gem (`units/<gem>.md`), crm's feature catalog
+  (`units/crm.features.md`), items, ROADMAP.md, and the gems' old progress logs
+  (`units/<gem>.progress.md`). Its AGENTS.md says how to work there.
 - partitia's `ARCHITECTURE.md` (the engine contract) and `AGENTS.md`, in the partitia repo
   (`gem-local path partitia-support`, then its parent).
-- `<gem>/AGENTS.md` where a gem has one (chorus), then its `README.md` and `progress.md`
-  (`progress.md` is a history log, not maintained docs).
+- `<gem>/AGENTS.md` where a gem has one (chorus), then its `README.md`.
 
 Working here:
 
@@ -36,7 +38,7 @@ Working here:
   Lists are space-separated. `cnfs engine check` checks them (§9); `cnfs engine list` shows them.
 - Screens (ADR 0008): Phlex on partitia-ui's bases, in the host's layout, styled with the
   semantic tokens; no layout, ERB, JavaScript or front-end gem in an engine. chatter is the
-  model (its README; partitia ROADMAP, "What an agent needs to know (D9 first cut)"). The
+  model (its README; partitia's `AGENTS.md`, "Screens"). The
   dummy of an engine with screens is a host (front-end gems in its Gemfile, the installers' output
   committed).
 - Check RubyGems before building a utility. Before writing general-purpose infrastructure
@@ -46,7 +48,85 @@ Working here:
   unless it conflicts with a partitia convention (events, Phlex screens, engine boundaries) or
   costs more than it saves. Prefer database-agnostic gems: our apps run SQLite
   (activerecord-tenanted supports only SQLite). Record the choice and the alternatives
-  weighed in the gem's README or ROADMAP, including a decision to build it ourselves.
+  weighed in the gem's README or the docs repo, including a decision to build it ourselves.
 - Avoid `default_scope`: it applies everywhere unseen (associations, joins, counts,
   validations) and `unscoped` drops every scope. Use a named scope, called where it applies.
-- Commit to main; the person reviews and pushes.
+- Cross-cutting first: before building something in one engine or app, ask whether partitia's
+  gems, appwork's engines and the apps would all want it (rate limiting, redaction, an HTTP
+  client with timeouts, an installer or console helper). If so, it is a strong candidate for
+  partitia-support (or a partitia gem of its own when it needs a dependency support must not
+  carry): a seam the engine uses and the app configures in one place, the engine keeping only
+  its use of it. Say so to the person and file it in the docs repo's `support` unit rather
+  than building it locally (support's D6).
+- Commits: on a branch (chorus guards main), the person reviews and pushes. A commit for a
+  catalog row carries the trailer `Chorus-Item: <unit>#<slug>` (`chorus features <unit>
+  --json`), for an item `Chorus-Item: <id>` (the docs repo's AGENTS.md). New work is
+  `chorus new item` in the docs repo, never a plan file here.
+
+## What an agent needs to know
+
+Bundling, schemas and CI:
+
+- Partitia's engines come from gem-local: the Gemfiles read `RUBY_LOCAL_GEMS_HOME` (as
+  partitia's app template does), so `Gemfile.lock` records this machine's absolute path.
+  Another machine or CI bundles with `BUNDLE_FROZEN=false`; only that path line changes.
+- `gem-local build` relinks everything from `~/.config/ruby/local-gems` (this repo is listed
+  there).
+- CI (`.github/workflows/ci.yml`): lint and an RSpec job on one gem matrix (chatter, chorus,
+  crm, gtd, manager, okf); the Ruby is `RUBY_VERSION` at the top of the file. The jobs check
+  out cnfs-io/partitia (a `PARTITIA_READ_TOKEN` secret if it is private). `cnfs ci` cannot run
+  this repo yet: pcm's ruby-ci job mounts only the repo under test, so partitia's engines are
+  missing.
+- A dummy's test database loads `spec/dummy/db/schema.rb`. Regenerate it from migrations,
+  not by hand: delete it, migrate a throwaway database
+  (`DATABASE_URL=sqlite3:/tmp/x.sqlite3 RAILS_ENV=development bin/rails db:migrate
+  db:schema:dump` in `spec/dummy`). An existing schema.rb can seed a fresh database and
+  hide a stale table.
+- Specs sit one directory deeper than the gem name suggests (`spec/models/appwork/<name>/`);
+  relative fixture paths need `../../../fixtures`.
+- partitia-ui's initializers require `app/components` in the host: gtd's dummy keeps a
+  `.keep` there.
+- The URN partition is `Partitia::Support::UrnConfig` (ADR 0007); no appwork gem mints URNs
+  yet.
+- `gtd.orig/` is the old gtd spike, kept unbuilt (its gemspec renamed `.orig`, so gem-local
+  and `cnfs engine check` skip it).
+
+Screens (Phlex; partitia's `AGENTS.md` has the general traps):
+
+- Phlex dasherizes symbol attribute values: `data: { crm_stat: :open_deals }` renders
+  `open-deals`; pass strings.
+- A Phlex element given a block yields itself to it: `span(&a_lambda)` calls it with an
+  argument (a zero-arity lambda raises); write `span { a_lambda.call }`.
+- Don't name a view helper after an HTML element: Phlex's `section` is the element (gtd's
+  current tab is `current_tab`).
+- RubyUI's `NativeSelect` wraps the select in a `w-fit` div; crm's `full_width` stretches it.
+- Inputs get `input_value`: a BigDecimal's `to_s` is `0.1e4`, and Phlex refuses a Float.
+- An `sr-only` element (absolute) inside a horizontal scroller widens the whole page unless
+  an ancestor inside the scroller is `relative` (crm's `PipelineBoard` is).
+
+Dummies and dev servers:
+
+- crm's dummy: `DUMMY_USER=Yann` (development only) signs in without the switcher, for
+  headless screenshots and curl.
+- A dummy's `tmp/pids/server.pid` may belong to the person's own server: start a scratch one
+  with `-P <scratch>/server.pid` and stop it by that PID.
+- In chatter's dummy `current_user` is the fake switcher's participant, so the default
+  `current_participant` seam is what the specs exercise.
+
+crm:
+
+- Stage names are data: no i18n for them (only `appwork_crm.stages.kinds.*`); filters and
+  `data-crm-stage` use the stage's id. Specs start with the default pipeline
+  (`spec/support/stages.rb`; `stage(:won)` finds one by name).
+- Badge colour: won/lost by kind, open stages cycle `OPEN_STAGE_BADGES` by position (Base).
+- Task forms post `subject_gid` (a GlobalID, located with `only:` crm's four record classes,
+  else 404) and `assignee_gid` (`chosen_owner(fallback, param: :assignee_gid)`), and come
+  back to `return_to` through `url_from` (a path in this app; anything else is ignored).
+  `DealsController#stage` does the same (the board's moves).
+- `money` lives in `Appwork::Crm::Formatting`, shared by `Views::Base` and the components.
+
+gtd:
+
+- `params[:action]` is Rails' (the controller action): an Action's form posts as
+  `gtd_action[...]` (`ActionsController::PARAM_KEY`, `Views::Base#param_key`).
+- Action's enum has `scopes: false` (`next` is a keyword); use `in_status(:next)` or `next_up`.

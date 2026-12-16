@@ -5,13 +5,15 @@ module Appwork
       before_action :set_company, except: %i[index new create]
 
       def index
-        companies = Company.search(params[:q]).includes(:owner).by_name
-        render Views::Companies::Index.new(companies: companies.to_a, contact_counts: Contact.group(:company_id).count, q: params[:q])
+        list = list_for(Lists::Companies, Company.includes(:owner))
+        companies = list.records.to_a
+        render Views::Companies::Index.new(companies: companies, contact_counts: Contact.where(company: companies).group(:company_id).count, list: list)
       end
 
       def show
         render Views::Companies::Show.new(company: @company, contacts: @company.contacts.by_name.to_a,
-                                          deals: @company.deals.includes(:stage).recent.to_a, activities: @company.activities.includes(:author).to_a)
+                                          deals: @company.deals.includes(:stage).recent.to_a, activities: @company.activities.includes(:author).to_a,
+                                          tasks: open_tasks(@company), owners: assignee_options)
       end
 
       def new

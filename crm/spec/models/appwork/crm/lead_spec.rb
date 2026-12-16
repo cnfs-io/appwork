@@ -15,10 +15,10 @@ RSpec.describe Appwork::Crm::Lead do
   end
 
   it "searches name and email, case-insensitively" do
-    marge = create(:appwork_crm_lead, first_name: "Marge", email: "marge@brainerd.example")
-    create(:appwork_crm_lead, first_name: "Jerry")
+    priya = create(:appwork_crm_lead, first_name: "Priya", email: "pnair@example.com")
+    create(:appwork_crm_lead, first_name: "Sofia")
 
-    expect(described_class.search("MARGE")).to eq([ marge ])
-    expect(described_class.search("brainerd")).to eq([ marge ])
+    expect(described_class.search("PRIYA")).to eq([ priya ])
+    expect(described_class.search("pnair")).to eq([ priya ])
   end
 end

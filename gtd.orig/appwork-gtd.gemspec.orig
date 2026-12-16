@@ -27,7 +27,7 @@ Gem::Specification.new do |spec|
   spec.metadata["partitia.tenancy"] = "any"
   spec.metadata["partitia.tables"] = "tenant"
   spec.metadata["partitia.provides"] = "gtd actions projects contexts"
-  spec.metadata["partitia.notes"] = "Boards need Board/Column/Placement and Kanban components nobody has built yet (appwork ROADMAP); actions, projects and contexts install and work without them"
+  spec.metadata["partitia.notes"] = "Boards need Board/Column/Placement and Kanban components nobody has built yet (cnfs docs, unit gtd); actions, projects and contexts install and work without them"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
@@ -42,7 +42,7 @@ Gem::Specification.new do |spec|
   # they meet; the two gems never reference each other. The UI stack (turbo,
   # stimulus, importmap, tailwindcss, phlex) arrives transitively through
   # partitia-ui. NOTE: partitia-ui has no Board/Column/Placement or Kanban
-  # components today (see ROADMAP.md), so the board half of gtd does not load.
+  # components today (cnfs docs, unit gtd), so the board half of gtd does not load.
   spec.add_dependency "appwork-okf"
   spec.add_dependency "partitia-ui"
 end

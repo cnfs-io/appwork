@@ -148,10 +148,10 @@ RSpec.describe Appwork::Chorus::ExternalAccount::GitHub, type: :model do
       events
     end
 
-    # Every ExternalAccount kind emits under the `partitia_appwork.external_account.*`
+    # Every ExternalAccount kind emits under the `appwork_chorus.external_account.*`
     # prefix — pinned in the STI base so a three-level subclass name does not leak
     # `git_hub` into the component tag (the same pinning trick Source uses).
-    CREATE_REPO_EVENT = "partitia_appwork.external_account.create_repository".freeze
+    CREATE_REPO_EVENT = "appwork_chorus.external_account.create_repository".freeze
 
     it "emits one create_repository event under the pinned subject" do
       account = create(:appwork_chorus_external_account_github, name: "acme-org")

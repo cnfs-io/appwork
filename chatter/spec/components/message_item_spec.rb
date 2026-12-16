@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# Render specs (partitia ROADMAP D9's way): the component in a controller's view context
+# Render specs (partitia AGENTS.md, "Screens"): the component in a controller's view context
 RSpec.describe Appwork::Chatter::MessageItem do
   def render_component(component)
     controller = ApplicationController.new

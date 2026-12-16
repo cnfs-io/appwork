@@ -127,7 +127,6 @@ Participants (top-level roots):
 ```
 Agent           has_one_okf :concept  (no direct workspace FK; no Role — IAM owns Role)
 AgentProfile    has_many :agents (nullify); has_one_okf :concept
-                (Agent↔AgentProfile FK direction is being settled — see plan 001)
 ```
 
 Skill catalog (mirror of the external agent-skills ecosystem):
@@ -158,7 +157,7 @@ ExternalAccount   STI base (ExternalAccount::GitHub acts) — a tenant's 3rd-par
   `workable_id`/`workable_type`. This is deliberate: serial reuse prevents
   concurrent occupants from clobbering each other's artifacts. Do not model
   Workspace↔workable as a live many-to-many. Past-occupant *history* is
-  deliberately not modelled yet — parked in `doc/plans/003-heartbeat-and-checkout.md`.
+  deliberately not modelled yet — parked with heartbeat/checkout.
 - **`Appwork::Chorus::Workable` is occupiability only.** It provides the polymorphic
   `has_one :workspace, as: :workable` inverse and nothing else — no status, no
   host-domain semantics. Status is a separate host-side facility
@@ -258,7 +257,7 @@ how a later session would know the claim stopped being true.
   live Workspace↔workable many-to-many, and past-occupant history is not modelled.
   referent: `appwork_chorus_workspaces` carries polymorphic `workable_id`/`workable_type`
   (and no `active_project_id`); docs describe no occupancy-history table (deferred
-  to `doc/plans/003`).
+  with heartbeat/checkout).
 - [high] `Appwork::Chorus::Workable` is occupiability only: it provides the polymorphic
   `has_one :workspace, as: :workable` inverse and carries no status or host-domain
   semantics. Status is a separate host-side facility (`okf_frontmatter :status`
@@ -289,17 +288,16 @@ how a later session would know the claim stopped being true.
 
 ### coherence of docs ↔ plans
 
-- [medium] `doc/plans` holds unimplemented work only; shipped/superseded plans are
-  retired to `chorus/.trash` (the space-root trash), not kept in the queue.
-  referent: every file in `doc/plans` corresponds to work not yet green in the
-  suite; no shipped plan (e.g. 004/005/006) remains in the queue; no `PHASE-*.md`
-  at the gem root.
+- [medium] This gem keeps no plans: its work is planned in the cnfs docs repo (unit
+  `chorus`, its items; the old progress and patrol logs are `units/chorus.progress.md` and
+  `units/chorus.patrol.md` there).
+  referent: no `doc/plans`, `progress.md`, `patrol.md` or `PHASE-*.md` in the gem.
 - [medium] No live doc references a deleted file or superseded naming
   (`ARCHITECTURE-content-storage.md`, `PHASE-A*`/`PHASE-B`, "respine",
   "nine-model spine").
-  referent: grep of `AGENTS.md`, `README.md`, `ARCHITECTURE-*.md`, and `doc/plans`
-  for those names returns nothing (the append-only `progress.md` history is exempt
-  — it records past state by design).
+  referent: grep of `AGENTS.md`, `README.md` and `ARCHITECTURE-*.md` for those names
+  returns nothing (the progress log in the docs repo is exempt — it records past state by
+  design).
 
 ### features in flux (provisional — not scored)
 
@@ -313,7 +311,6 @@ how a later session would know the claim stopped being true.
   placeholders — `Role` has left Chorus, so these must be resolved or removed).
   Claims about `AgentProfile`'s final shape and the Agent↔profile relationship are
   PROVISIONAL.
-  tracking: `doc/plans/001-model-layer-stabilization.md`
 - **Lifecycle integration and heartbeat/checkout** are open arcs. The end-to-end
   coordination lifecycle spec is not yet written, and claim/lease/heartbeat
   semantics do not exist. NOTE: plans 002 and 003 predate the org extraction and
@@ -321,5 +318,3 @@ how a later session would know the claim stopped being true.
   post-extraction world (host-side Ticket lifecycle, or a Workable-level
   lifecycle) before execution; that re-scope is an open operator decision. Claims
   about atomic claim/lease/heartbeat semantics are PROVISIONAL until these land.
-  tracking: `doc/plans/002-lifecycle-integration.md`,
-  `doc/plans/003-heartbeat-and-checkout.md`

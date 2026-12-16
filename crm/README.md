@@ -3,7 +3,7 @@
 A light CRM engine: leads worked and converted into contacts (and, in company mode, their
 companies) and deals; deals moved through the app's pipeline of stages until won or lost; activity (notes,
 calls, emails, meetings) on any of them. Phlex screens on partitia-ui, in the host's layout
-(ADR 0008). A spike: single-tenant, no custom fields, no events yet.
+(ADR 0008). A spike: single-tenant, no custom fields.
 
 ## Install
 
@@ -48,6 +48,55 @@ Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
 | Stage    | the pipeline, in `position` order; `kind` open, won or lost (won and lost close a deal). Always an open and a won stage; one a deal is at can't be deleted. `Stage.seed_defaults!` (`appwork:crm:seed_stages`): Qualification, Proposal, Negotiation, Won, Lost, when there are none |
 | Deal     | `belongs_to :stage`, starting at the first open one; `closed_at` stamped at a won/lost stage, cleared when it reopens; `Deal.open`/`closed`/`won`/`lost` by kind |
 | Activity | polymorphic `subject` (any of the above), `kind` note/call/email/meeting, `author` (host model) |
+| Task     | `title`, `notes`, `due_on`; `status` todo → in_progress → done (`completed_at` stamped when done, cleared when reopened); optional polymorphic `subject` (a lead, contact, company or deal, or none); `assignee` (host model, among `owner_candidates`; default the creator). Scopes `open`, `overdue`, `due_today`, `upcoming`, `undated`, `assigned_to(x)`, `by_due`, `recently_completed` (no default scope). "My tasks" (`MyTasks` query: overdue, today, upcoming, no date; done) and a Tasks card on each record |
+
+Leads, contacts, companies, deals and tasks are `Recorded`:
+
+- **Who:** `creator` and `updater` are the request's actor (`Appwork::Crm::Current.actor`, the
+  `current_owner` seam), polymorphic like `owner`, blank from the console.
+- **Events** (ActiveSupport::Notifications, so partitia-telemetry makes each a span):
+
+  | event | payload |
+  |-------|---------|
+  | `appwork_crm.<model>.created`, `.updated`, `.destroyed` | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values) |
+  | `appwork_crm.deal.stage_changed` | `from_stage_id`, `to_stage_id` |
+  | `appwork_crm.deal.won`, `.lost` | `amount` |
+  | `appwork_crm.lead.converted` | `contact_id`, `deal_id` |
+  | `appwork_crm.task.completed` | `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
+
+## Screens
+
+Tabs under one "CRM" item: Overview (dashboard), Tasks (My tasks), Leads, Contacts, Companies
+(company mode), Deals, Pipeline (the stages). Each resource has index, show and new/edit.
+
+Deals has a List / Board switch. The board (`/crm/deals/board`, `DealBoard` query,
+`PipelineBoard` component) has a column per stage in pipeline order, each with its count and
+summed amount. Won and lost columns show only deals closed in the last
+`DealBoard::CLOSED_WINDOW` (30 days), with an "N more" link to the list at that stage. Cards
+show the company (company mode) and the contact, amount, owner, expected close (red when an
+open deal is past it) and a mark for overdue tasks. Each card moves with ← / → or a "move to"
+select: plain forms that PATCH `/crm/deals/:id/stage` with `return_to`, answered 303 back to the
+board. `?scope=mine` shows only the acting user's deals. On a phone the columns scroll sideways
+inside the board. There is no drag-and-drop: it needs JavaScript (the crm unit's D4 in the cnfs docs repo).
+
+Every list (leads, contacts, companies, deals) filters, sorts and pages from the query string,
+on partitia-ui's list base (`Partitia::Ui::List`; `Lists::Leads`, `::Contacts`, `::Companies`,
+`::Deals` declare what each offers): a text filter (`q`, the model's `search` scope), selects
+(lead status and source, deal stage by id or `won`/`lost`/`all`, company, industry), owner
+(`mine`, `none` or an owner candidate's GlobalID) and date ranges (`created_from`/`_to`, a
+deal's `close_from`/`_to`), `sort=<column>&direction=asc|desc` from the column headers, and
+`page=` (25 a page, pagy). Leads default to active, deals to open. Individual mode has no
+company filter, column or sort. The screens draw it with partitia-ui's `ListTable`, on RubyUI's
+DataTable: the search box submits as you type (debounced), a select or date applies when it
+changes, and both swap only the list's Turbo Frame and update the address bar. That needs the
+host's Stimulus controllers from partitia-ui's installer (crm ships no JavaScript); without
+them, or without JavaScript, the filters wait for Apply. Every control is a GET: a filtered
+list is a link. The deals list's total is of every deal it matches, not just the page.
+
+The search box on every crm screen (`/crm/search?q=`) shows leads, contacts, companies
+(company mode) and deals that match, ten of each with a link to the whole list filtered the
+same way. `search` (`Searchable`) is `LIKE` through Arel, so it runs on SQLite (our apps'); a
+deal matches by its name, its contact's or its company's. SQLite's FTS5 is the later option.
 
 `Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.
 

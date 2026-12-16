@@ -20,7 +20,7 @@ end
 
 # Strategy CLAIMS an existing concept from a bundle (ownership does not create
 # the file — it points at one). This is what activates Sync's owned_concept_policy
-# branch. See doc/plans/PLAN-cnfs-support-walker-and-cleanup.md Tier B4.
+# branch.
 strategy = account.strategies.create!(title: "Q3 Expansion")
 bundle   = account.bundles.find { |b| b.path.end_with?("acme") }
 strategy.update!(concept: bundle.concepts.find_by!(path: "strategies/q3-expansion.md"))

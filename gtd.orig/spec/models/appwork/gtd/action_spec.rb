@@ -84,7 +84,7 @@ RSpec.describe Appwork::Gtd::Action do
 
   # --- Hat 2: placement subject (011 / ADR 0005) ----------------------------
   describe "as a placement subject (appears on boards via placements)",
-           skip: "partitia-ui has no Board/Column/Placement or Kanban components yet (appwork ROADMAP)" do
+           skip: "partitia-ui has no Board/Column/Placement or Kanban components yet (cnfs docs, unit gtd)" do
     it "has_many placements polymorphically, and multi-board is free" do
       action = Appwork::Gtd::Action.create!(status: "inbox")
       workflow = Partitia::Ui::Board.create!(name: "Workflow")
