@@ -10,11 +10,6 @@ en:
       companies: "Companies"
       deals: "Deals"
       stages: "Pipeline"
-    owners:
-      missing:
-        title: "Sign in to use the CRM"
-        description: "Leads, contacts and deals are for this app's team; sign in to see them."
-        sign_in: "Sign in"
     search:
       label: "Search the CRM"
       placeholder: "Search…"

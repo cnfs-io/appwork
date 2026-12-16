@@ -64,12 +64,13 @@ module Appwork
         def tailwind_build = build_tailwind
 
         def check_seams
-          wired = exist?(INITIALIZER) && read(INITIALIZER).match?(/^\s*Appwork::Crm\.(current_owner|owner_candidates)\s*=/)
+          wired = exist?(INITIALIZER) && read(INITIALIZER).match?(/^\s*Appwork::Crm\.owner_candidates\s*=/)
           return if wired
 
-          left << "Who works the CRM: in #{INITIALIZER}, set owner_candidates (whom records may be assigned to), " \
-                  "and current_owner unless the controller's current_user is the user"
+          left << "Who works the CRM: in #{INITIALIZER}, set owner_candidates (whom records may be assigned to)"
         end
+
+        def check_actor = check_actor_seams
 
         def print_post_install
           say ""

@@ -62,7 +62,7 @@ class Appwork::Crm::Generators::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_includes @routes.read, %(mount Appwork::Crm::Engine => "/crm")
     initializer = @root.join("config/initializers/appwork_crm.rb").read
-    [ "# Appwork::Crm.current_owner", "# Appwork::Crm.owner_candidates", "APPWORK_CRM_MODE" ].each { assert_includes initializer, it }
+    [ "Partitia::Support.current_actor", "# Appwork::Crm.owner_candidates", "APPWORK_CRM_MODE" ].each { assert_includes initializer, it }
     [ "mounted at /crm", "appwork:crm:seed_stages", "Who works the CRM", "partitia:support:install", "partitia:ui:install" ].each { assert_includes output, it }
   end
 

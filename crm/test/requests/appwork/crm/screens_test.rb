@@ -14,7 +14,7 @@ class Appwork::Crm::ScreensTest < ActionDispatch::IntegrationTest
 
     assert_response :unauthorized
     assert page.at("[data-shell=brand]")
-    assert_includes page.text, "Sign in to use the CRM"
+    assert page.at("[data-sign-in-required]") # partitia-ui's card, through partitia-support's require_principal
     assert_nil page.at("a[data-shell-nav=crm]")
   end
 

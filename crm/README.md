@@ -44,12 +44,17 @@ null or memory store never limits across processes.
 
 ## Seams
 
-Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
+crm never names a host model. Who works the CRM (the request's actor: it owns what it creates
+and authors activity), the link a signed-out visitor gets and the base controller are the
+app's, set once for every engine (partitia-support's README, "The actor"):
+`Partitia::Support.current_actor` (default: the controller's `current_user`),
+`Partitia::Support.sign_in_path` and `Partitia::Support.parent_controller`. A signed-out visitor
+gets partitia-ui's sign-in card (401). For crm alone to differ:
+`Appwork::Crm::ApplicationController.actor_seam = ->(controller) { ... }`, in `to_prepare`.
 
-- `Appwork::Crm.current_owner`: callable `(controller)`, the acting user. It owns what it creates and authors activity. Default: `current_user`.
+crm's own, in `config/initializers/appwork_crm.rb`:
+
 - `Appwork::Crm.owner_candidates`: callable `()`, whom records may be assigned to. Default: none (the creator owns it).
-- `Appwork::Crm.sign_in_path`: callable `(controller)`, the link shown to a signed-out visitor.
-- `Appwork::Crm.parent_controller`: default `"::ApplicationController"`.
 
 ## Domain
 
@@ -63,19 +68,21 @@ Set in `config/initializers/appwork_crm.rb`. crm never names a host model.
 | Activity | polymorphic `subject` (any of the above), `kind` note/call/email/meeting, `author` (host model) |
 | Task     | `title`, `notes`, `due_on`; `status` todo → in_progress → done (`completed_at` stamped when done, cleared when reopened); optional polymorphic `subject` (a lead, contact, company or deal, or none); `assignee` (host model, among `owner_candidates`; default the creator). Scopes `open`, `overdue`, `due_today`, `upcoming`, `undated`, `assigned_to(x)`, `by_due`, `recently_completed` (no default scope). "My tasks" (`MyTasks` query: overdue, today, upcoming, no date; done) and a Tasks card on each record |
 
-Leads, contacts, companies, deals and tasks are `Recorded`:
+Leads, contacts, companies, deals and tasks are partitia-support's `Recorded`:
 
-- **Who:** `creator` and `updater` are the request's actor (`Appwork::Crm::Current.actor`, the
-  `current_owner` seam), polymorphic like `owner`, blank from the console.
-- **Events** (`Rails.event`, after commit; a host reacts with `Partitia::Support.on_event`):
+- **Who:** `creator` and `updater` are the request's actor (`Partitia::Support::Current.actor`),
+  polymorphic like `owner`, blank from the console (set it there with
+  `Partitia::Support::Current.set(actor: ...) { ... }`).
+- **Events** (`Rails.event`, after commit; who and where are the event's context, the
+  principal and tenant, never its payload; a host reacts with `Partitia::Support.on_event`):
 
   | event | payload |
   |-------|---------|
-  | `crm.<record>.created`, `.updated`, `.destroyed` (`lead`, `contact`, `company`, `deal`, `task`) | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values). No `.updated` when nothing changed (a touch, a save of the same values) |
-  | `crm.deal.stage_changed` | `id`, `actor`, `from_stage_id`, `to_stage_id` |
-  | `crm.deal.won`, `.lost` | `id`, `actor`, `amount` |
-  | `crm.lead.converted` | `id`, `actor`, `contact_id`, `deal_id` |
-  | `crm.task.completed` | `id`, `actor`, `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
+  | `crm.<record>.created`, `.updated`, `.destroyed` (`lead`, `contact`, `company`, `deal`, `task`) | `id`, `changed` (attribute names on update; never values). No `.updated` when nothing changed (a touch, a save of the same values) |
+  | `crm.deal.stage_changed` | `id`, `from_stage_id`, `to_stage_id` |
+  | `crm.deal.won`, `.lost` | `id`, `amount`, `contact_id` |
+  | `crm.lead.converted` | `id`, `contact_id`, `deal_id` |
+  | `crm.task.completed` | `id`, `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
 
   Events and extension points are public API: renaming or removing one is a breaking change.
 

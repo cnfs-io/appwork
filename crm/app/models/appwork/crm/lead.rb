@@ -5,7 +5,7 @@ module Appwork
     # (ConvertLead)
     class Lead < ApplicationRecord
       include Owned
-      include Recorded
+      include Partitia::Support::Recorded
       include PersonName
       include WithActivities
       include WithTasks

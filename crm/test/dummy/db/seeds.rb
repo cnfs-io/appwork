@@ -17,7 +17,7 @@ end
 
 crm = Appwork::Crm
 # Each record made by its owner (or author), so record pages say who created it
-crm::Current.actor = yann
+Partitia::Support::Current.actor = yann
 stages = crm::Stage.ordered.index_by(&:name)
 today = Date.current
 
@@ -36,7 +36,7 @@ melissa = crm::Contact.create!(first_name: "Melissa", last_name: "Varga", email:
 trent = crm::Contact.create!(first_name: "Trent", last_name: "Obi", email: "trent.obi@example.com", owner: zaki)
 
 deal = lambda do |name, amount, stage, contact, owner, **attrs|
-  crm::Current.set(actor: owner) do
+  Partitia::Support::Current.set(actor: owner) do
     crm::Deal.create!(name: name, amount: amount, stage: stages.fetch(stage), contact: contact, owner: owner, **attrs)
   end
 end
@@ -83,7 +83,7 @@ crm::Task.create!(title: "Send Eve the Basic Training brochure", subject: eve, s
 crm::Task.create!(title: "Book Rob's Advanced Course interview", subject: rob_advanced, due_on: today + 2, assignee: zaki)
 crm::Task.create!(title: "Get Meridian's sign-off on Melissa's payment plan", subject: melissa_leadership, due_on: today, assignee: sox)
 
-crm::Current.reset
+Partitia::Support::Current.reset
 
 puts "Seeded #{crm::Company.count} companies, #{crm::Contact.count} contacts, " \
      "#{crm::Deal.count} deals, #{crm::Lead.count} leads, #{crm::Task.count} tasks."

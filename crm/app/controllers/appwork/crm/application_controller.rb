@@ -1,31 +1,25 @@
 module Appwork
   module Crm
-    # Inherits the host's base controller (Appwork::Crm.parent_controller, default
-    # ::ApplicationController): crm's screens render in the host's layout (partitia-ui's shell,
-    # in an app cnfs new made) and run the host's filters, sign-in resolution included.
-    class ApplicationController < Appwork::Crm.parent_controller.constantize
+    # Inherits the app's base controller (Partitia::Support.parent_controller, default
+    # ::ApplicationController): crm's screens render in the app's layout (partitia-ui's shell,
+    # in an app cnfs new made) and run its filters, sign-in resolution included. Who is
+    # working: the request's actor (Partitia::Support::ActsForPrincipal, which also sets
+    # Partitia::Support::Current.actor for Recorded), else the sign-in card.
+    class ApplicationController < Partitia::Support.parent_controller.constantize
+      include Partitia::Support::ActsForPrincipal
       # partitia_rate_limit <name>: the engine's named limits (lib/appwork/crm.rb)
       include Partitia::Support::RateLimiting
 
-      before_action :require_owner
-      before_action { Current.actor = current_owner }
+      before_action :require_principal
 
       helper_method :current_owner
 
       private
 
-      # The acting user, from the host (Appwork::Crm.current_owner)
-      def current_owner
-        return @current_owner if defined?(@current_owner)
+      # The owner of what the request creates, and the author of its activity: the actor
+      def current_owner = current_actor
 
-        @current_owner = Appwork::Crm.current_owner.call(self)
-      end
-
-      def require_owner
-        return if current_owner
-
-        render Views::Owners::Missing.new(sign_in_path: Appwork::Crm.sign_in_path&.call(self)), status: :unauthorized
-      end
+      def sign_in_page_title = t("appwork_crm.navigation.crm")
 
       # Companies exist only in company mode: 404 in individual mode
       def require_companies

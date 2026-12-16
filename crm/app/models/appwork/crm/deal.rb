@@ -4,7 +4,7 @@ module Appwork
     # lost one; a new deal starts at the first open stage
     class Deal < ApplicationRecord
       include Owned
-      include Recorded
+      include Partitia::Support::Recorded
       include WithActivities
       include WithTasks
       include Searchable
@@ -50,7 +50,7 @@ module Appwork
       def announce_stage
         from, to = saved_change_to_stage_id
         announce(:stage_changed, from_stage_id: from, to_stage_id: to)
-        announce(stage.kind.to_sym, amount: amount.to_s) if stage&.closing?
+        announce(stage.kind.to_sym, amount: amount.to_s, contact_id: contact_id) if stage&.closing?
       end
 
       def stamp_closed_at

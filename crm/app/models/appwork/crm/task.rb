@@ -4,7 +4,7 @@ module Appwork
     # a lead, contact, company or deal, or standing alone. todo → in progress → done;
     # completed_at is stamped when it is done and cleared when it reopens.
     class Task < ApplicationRecord
-      include Recorded
+      include Partitia::Support::Recorded
 
       SUBJECT_TYPES = Activity::SUBJECT_TYPES
 
@@ -16,7 +16,7 @@ module Appwork
       validates :title, presence: true
       validates :subject_type, inclusion: { in: SUBJECT_TYPES }, allow_nil: true
 
-      before_validation(on: :create) { self.assignee ||= Current.actor }
+      before_validation(on: :create) { self.assignee ||= Partitia::Support::Current.actor }
       before_save :stamp_completed_at, if: :will_save_change_to_status?
       # crm.task.completed (subject_type, subject_id, assignee), when it becomes done
       after_commit :announce_completed, on: %i[create update], if: -> { saved_change_to_status?(to: "done") }

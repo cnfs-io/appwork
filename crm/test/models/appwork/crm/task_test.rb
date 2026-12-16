@@ -17,11 +17,11 @@ class Appwork::Crm::TaskTest < ActiveSupport::TestCase
   end
 
   test "is for the request's actor unless given someone, and starts as todo" do
-    task = Appwork::Crm::Current.set(actor: @yann) { create(:appwork_crm_task) }
+    task = Partitia::Support::Current.set(actor: @yann) { create(:appwork_crm_task) }
 
     assert_attributes task, assignee: @yann, creator: @yann, status: "todo"
 
-    assert_equal @zaki, Appwork::Crm::Current.set(actor: @yann) { create(:appwork_crm_task, assignee: @zaki) }.assignee
+    assert_equal @zaki, Partitia::Support::Current.set(actor: @yann) { create(:appwork_crm_task, assignee: @zaki) }.assignee
   end
 
   test "refuses a status it does not have" do
@@ -80,7 +80,7 @@ class Appwork::Crm::TaskTest < ActiveSupport::TestCase
     deal = create(:appwork_crm_deal)
     task = nil
     heard = crm_events do
-      Appwork::Crm::Current.set(actor: @yann) do
+      Partitia::Support::Current.set(actor: @yann) do
         task = create(:appwork_crm_task, title: "Send the contract", notes: "secret terms", subject: deal)
         task.update!(status: :done)
       end
@@ -88,7 +88,7 @@ class Appwork::Crm::TaskTest < ActiveSupport::TestCase
 
     assert_equal %w[crm.task.created crm.task.updated crm.task.completed], heard.map(&:first)
     assert_equal(
-      { id: task.id, actor: @yann.to_gid_param, subject_type: "Appwork::Crm::Deal", subject_id: deal.id, assignee: @yann.to_gid_param },
+      { id: task.id, subject_type: "Appwork::Crm::Deal", subject_id: deal.id, assignee: @yann.to_gid_param },
       heard.to_h["crm.task.completed"]
     )
     assert_same_elements %w[status completed_at], heard.to_h["crm.task.updated"][:changed]

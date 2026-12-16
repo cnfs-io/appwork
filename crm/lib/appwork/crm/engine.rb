@@ -35,7 +35,7 @@ module Appwork
           path: ->(view) { view.appwork_crm.root_path },
           icon: "users",
           order: 30,
-          visible_if: ->(view) { Appwork::Crm.owner_for(view).present? }
+          visible_if: ->(view) { Partitia::Support.actor_for(view).present? }
         )
       end
     end

@@ -7,11 +7,11 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
   end
 
   test "stamps the request's actor as creator, then as updater on each change" do
-    company = Appwork::Crm::Current.set(actor: @yann) { create(:appwork_crm_company, name: "Harbourview Logistics") }
+    company = Partitia::Support::Current.set(actor: @yann) { create(:appwork_crm_company, name: "Harbourview Logistics") }
 
     assert_attributes company, creator: @yann, updater: @yann
 
-    Appwork::Crm::Current.set(actor: @zaki) { company.update!(industry: "Healthcare") }
+    Partitia::Support::Current.set(actor: @zaki) { company.update!(industry: "Healthcare") }
 
     assert_attributes company.reload, creator: @yann, updater: @zaki
   end
@@ -23,7 +23,7 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
   test "announces created, updated (attribute names only) and destroyed" do
     contact = nil
     heard = crm_events do
-      Appwork::Crm::Current.set(actor: @yann) do
+      Partitia::Support::Current.set(actor: @yann) do
         contact = create(:appwork_crm_contact, first_name: "Daniel", email: "daniel@harbourview.example")
         contact.update!(email: "daniel.okafor@example.com")
         contact.destroy!
@@ -31,7 +31,8 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
     end
 
     assert_equal(%w[created updated destroyed].map { |verb| "crm.contact.#{verb}" }, heard.map(&:first))
-    heard.each { |_, payload| assert_equal({ id: contact.id, actor: @yann.to_gid_param }, payload.slice(:id, :actor)) }
+    # who is the event's context (the principal), not its payload
+    heard.each { |_, payload| assert_equal({ id: contact.id }, payload.except(:changed)) }
     assert_equal [ "email" ], heard[1].last[:changed]
     refute_includes heard.flat_map { |_, payload| payload.values }.join, "ripley"
   end
@@ -45,7 +46,7 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
       contact.update!(first_name: "Dan")
     end
 
-    assert_equal [ [ "crm.contact.updated", { id: contact.id, actor: nil, changed: [ "first_name" ] } ] ], heard
+    assert_equal [ [ "crm.contact.updated", { id: contact.id, changed: [ "first_name" ] } ] ], heard
   end
 
   test "announces a deal's stage change, then won or lost" do
@@ -53,7 +54,7 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
 
     assert_events_reported([
       { name: "crm.deal.stage_changed", payload: { from_stage_id: stage(:proposal).id, to_stage_id: stage(:won).id } },
-      { name: "crm.deal.won", payload: { id: deal.id, amount: "900.0" } }
+      { name: "crm.deal.won", payload: { id: deal.id, amount: "900.0", contact_id: deal.contact_id } }
     ]) { deal.update!(stage: stage(:won)) }
   end
 
