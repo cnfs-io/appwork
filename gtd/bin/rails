@@ -4,11 +4,14 @@
 
 ENGINE_ROOT = File.expand_path("..", __dir__)
 ENGINE_PATH = File.expand_path("../lib/appwork/gtd/engine", __dir__)
-APP_PATH = File.expand_path("../spec/dummy/config/application", __dir__)
+APP_PATH = File.expand_path("../test/dummy/config/application", __dir__)
 
 # Set up gems listed in the Gemfile.
 ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
 require "bundler/setup" if File.exist?(ENV["BUNDLE_GEMFILE"])
+
+# Line coverage (COVERAGE=1 bin/rails test) starts before the engine loads
+require_relative "../test/coverage" if ENV["COVERAGE"]
 
 require "rails"
 # Pick the frameworks you want:
@@ -22,5 +25,5 @@ require "action_mailbox/engine"
 require "action_text/engine"
 require "action_view/railtie"
 require "action_cable/engine"
-# require "rails/test_unit/railtie"
+require "rails/test_unit/railtie"
 require "rails/engine/commands"

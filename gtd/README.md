@@ -63,7 +63,8 @@ memory store never limits across processes.
 ## Development
 
 ```sh
-bundle exec rspec && bin/rubocop
-APPWORK_TENANTED=1 bundle exec rspec    # again, inside a tenant of a partitia-tenanted dummy
-cd spec/dummy && bin/rails db:prepare && bin/dev    # seeded; the switcher at the top picks who you are
+bin/rails test && bin/rubocop
+APPWORK_TENANTED=1 bin/rails test    # again, inside a tenant of a partitia-tenanted dummy
+COVERAGE=1 bin/rails test            # with SimpleCov line coverage (coverage/)
+cd test/dummy && bin/rails db:prepare && bin/dev    # seeded; the switcher at the top picks who you are
 ```
