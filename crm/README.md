@@ -98,7 +98,7 @@ engine's models"; support D9):
 - **Refused deletes:** a host may keep a record from being deleted (`dependent:
   :restrict_with_error` in its extension, a callback, or a foreign key from its table).
   crm's delete then redirects back to the record with the reason as an alert, never a 500.
-- The dummy app is a host: `spec/dummy/config/initializers/extensions.rb`,
+- The dummy app is a host: `test/dummy/config/initializers/extensions.rb`,
   `app/models/contact_extension.rb` (enrollments, a host table, keep a contact), the
   `lgat_referral_source` column, shown on the contact's screens.
 
@@ -143,8 +143,9 @@ is found by name, then by the email's domain against its website, before one is 
 ## Development
 
 ```sh
-bundle exec rspec && bin/rubocop
-APPWORK_TENANTED=1 bundle exec rspec    # again, inside a tenant of a partitia-tenanted dummy
-cd spec/dummy && bin/rails db:prepare db:seed && bin/dev     # switcher at the top picks who you are
+bin/rails test && bin/rubocop
+APPWORK_TENANTED=1 bin/rails test    # again, inside a tenant of a partitia-tenanted dummy
+COVERAGE=1 bin/rails test            # with SimpleCov line coverage (coverage/)
+cd test/dummy && bin/rails db:prepare db:seed && bin/dev     # switcher at the top picks who you are
 APPWORK_CRM_MODE=individual bin/dev                          # B2C
 ```

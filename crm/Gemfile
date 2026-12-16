@@ -11,19 +11,21 @@ gem "propshaft"
 
 # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
 gem "rubocop-rails-omakase", require: false
+gem "rubocop-minitest", require: false
 
 # Start debugger with binding.b [https://github.com/ruby/debug]
 # gem "debug", ">= 1.0.0"
 
 group :development, :test do
   gem "factory_bot_rails"
-  gem "rspec-rails"
 end
 
-group :development do
-  gem "ruby-lsp-rspec", require: false
+group :test do
+  # Line coverage of the engine's code: COVERAGE=1 bin/rails test
+  gem "simplecov", require: false
 end
-# spec/dummy is a host app, with the front end a Rails 8.1 app has (crm's gemspec forces
+
+# test/dummy is a host app, with the front end a Rails 8.1 app has (crm's gemspec forces
 # none of these)
 gem "importmap-rails"
 gem "turbo-rails"
@@ -38,5 +40,5 @@ partitia_gems = ENV.fetch("RUBY_LOCAL_GEMS_HOME") { File.join(ENV.fetch("XDG_DAT
 gem "partitia-support", path: "#{partitia_gems}/partitia-support"
 gem "partitia-dev", path: "#{partitia_gems}/partitia-dev"
 gem "partitia-ui", path: "#{partitia_gems}/partitia-ui"
-# Only the tenanted run (APPWORK_TENANTED=1, spec/dummy/config/application.rb) loads it
+# Only the tenanted run (APPWORK_TENANTED=1, test/dummy/config/application.rb) loads it
 gem "partitia-tenanted", path: "#{partitia_gems}/partitia-tenanted", require: false
