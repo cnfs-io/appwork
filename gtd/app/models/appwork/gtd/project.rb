@@ -7,7 +7,9 @@ module Appwork
 
       enum :status, { active: 0, someday: 1, done: 2, dropped: 3 }, validate: true
 
-      has_many :actions, dependent: :destroy
+      # Deleting a project keeps its actions, done ones included (their history): they stay,
+      # with no project
+      has_many :actions, dependent: :nullify
 
       validates :name, presence: true
 

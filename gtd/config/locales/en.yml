@@ -49,7 +49,7 @@ en:
         waiting: "On your waiting-for list."
         someday: "Parked for someday."
         done: "Done in two minutes."
-        project: "Now a project: give it a next action."
+        project: "Now a project, with this as its first next action."
         trash: "Trashed."
     inbox:
       title: "Inbox"

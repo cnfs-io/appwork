@@ -26,4 +26,14 @@ RSpec.describe Appwork::Gtd::Project do
 
     expect(project.completed_at).to be_present
   end
+
+  it "keeps its actions, done ones included, when it is deleted" do
+    project = create(:appwork_gtd_project)
+    done = create(:appwork_gtd_action, owner: project.owner, project: project, status: :done)
+    open = create(:appwork_gtd_action, owner: project.owner, project: project, status: :next)
+
+    project.destroy!
+
+    expect([ done.reload, open.reload ].map(&:project_id)).to eq([ nil, nil ])
+  end
 end

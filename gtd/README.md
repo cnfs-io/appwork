@@ -38,7 +38,8 @@ Set these hooks in `config/initializers/appwork_gtd.rb`. gtd never names a host 
 | Review  | one row per weekly review done |
 
 `Clarify` (service) takes an inbox item to its outcome: next, waiting, someday, done, project
-(the item becomes a project), or trash. `NextActions` and `WeeklyReview` (queries) feed those
+(a project named for the item, with the item as its first next action), or trash. Deleting a
+project keeps its actions, with no project. `NextActions` and `WeeklyReview` (queries) feed those
 screens.
 
 An Action's form posts as `gtd_action[...]`: `params[:action]` is Rails' own.

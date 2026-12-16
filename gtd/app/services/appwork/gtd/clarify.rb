@@ -6,8 +6,9 @@ module Appwork
     #   waiting  — someone else's to do (waiting_for: who)
     #   someday  — maybe later
     #   done     — took less than two minutes: done now
-    #   project  — more than one step: becomes a project (the item's title its name, its
-    #              notes the outcome); the item itself is gone
+    #   project  — more than one step: a project (the item's title its name, its notes the
+    #              outcome), and the item, with its context and days, its first next action,
+    #              so the project starts with a step and isn't stalled
     #   trash    — not actionable: deleted
     #
     #   result = Clarify.call(action:, as: "next", context_id: 3)
@@ -66,10 +67,10 @@ module Appwork
         # engine's tables are in the tenant's database, not ActiveRecord::Base's
         ApplicationRecord.transaction do
           project = Project.create!(name: @action.title, outcome: @action.notes, owner: @action.owner)
-          @action.destroy!
+          @action.update!(@attributes.slice(:context_id, :start_on, :due_on).compact.merge(status: "next", project: project))
         end
         Result.new(record: project, error: nil)
-      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotDestroyed, ActiveRecord::InvalidForeignKey => e
+      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved => e
         failure(error_for(e))
       end
 
