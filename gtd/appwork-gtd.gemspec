@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description = "appwork's GTD engine: database-backed actions, projects and contexts per owner, " \
                      "Phlex screens on partitia-ui (ADR 0008), the host's users through seams."
   spec.license     = "MIT"
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 3.4"
 
   # Prevent pushing this gem to RubyGems.org. To allow pushes either set the "allowed_push_host"
   # to allow pushing to a single host or delete this section to allow pushing to any host.

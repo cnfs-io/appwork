@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
                     "reconciled with disk. Consumer models own concepts via a polymorphic " \
                     "association."
   spec.license     = "MIT"
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 3.4"
 
   # Prevent pushing this gem to RubyGems.org. To allow pushes either set the "allowed_push_host"
   # to allow pushing to a single host or delete this section to allow pushing to any host.
