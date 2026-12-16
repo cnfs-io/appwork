@@ -44,7 +44,7 @@ module Appwork
       def convert
         result = ConvertLead.call(lead: @lead, owner: current_owner, deal: optional_params(:deal, %i[name amount]))
         if result.success?
-          redirect_to result.deal || result.contact, notice: t("appwork_crm.flash.converted", name: @lead.to_s), status: :see_other
+          redirect_to result.deal || result.contact, notice: converted_notice(result), status: :see_other
         else
           redirect_to @lead, alert: result.error, status: :see_other
         end
@@ -58,6 +58,13 @@ module Appwork
 
       def lead_params
         params.expect(lead: [ *%i[first_name last_name email phone title company_name source status notes], *host_fields(Lead) ])
+      end
+
+      # Says so when the lead's email already belonged to a contact, and which
+      def converted_notice(result)
+        return t("appwork_crm.flash.converted", name: @lead.to_s) unless result.contact_reused?
+
+        t("appwork_crm.flash.converted_reused", name: @lead.to_s, contact: result.contact.to_s, email: result.contact.email)
       end
 
       def form(lead) = Views::Leads::Form.new(lead: lead, owners: owner_options)

@@ -65,4 +65,65 @@ RSpec.describe Appwork::Crm::ConvertLead do
 
     expect(heard).to be_empty
   end
+
+  context "when the lead's email already belongs to a contact" do
+    let(:harbourview) { create(:appwork_crm_company, name: "Harbourview Logistics") }
+    let!(:daniel) { create(:appwork_crm_contact, first_name: "Dan", last_name: "Okafor", email: "Daniel@Harbourview.example", company: harbourview) }
+
+    it "reuses that contact, and its company, for the deal and the lead" do
+      result = described_class.call(lead: lead, deal: { name: "Advanced Course — March", amount: "900" })
+
+      expect(result).to be_success
+      expect(result).to be_contact_reused
+      expect(result.contact).to eq(daniel)
+      expect(result.company).to eq(harbourview)
+      expect(result.deal).to have_attributes(contact: daniel, company: harbourview)
+      expect(lead.reload).to have_attributes(status: "converted", contact: daniel, deal: result.deal)
+      expect(Appwork::Crm::Contact.count).to eq(1)
+      expect(Appwork::Crm::Company.count).to eq(1)
+    end
+
+    it "leaves the contact as it was" do
+      expect { described_class.call(lead: lead) }.not_to(change { daniel.reload.attributes })
+    end
+
+    it "announces no crm.contact.created" do
+      heard = events { described_class.call(lead: lead, deal: { name: "Advanced Course — March" }) }
+
+      expect(heard.map(&:first)).to include("crm.deal.created", "crm.lead.converted")
+      expect(heard.map(&:first)).not_to include("crm.contact.created")
+    end
+
+    it "finds or makes the lead's company when the contact has none" do
+      daniel.update!(company: nil)
+
+      result = described_class.call(lead: lead)
+
+      expect(result.company).to eq(harbourview)
+      expect(daniel.reload.company).to be_nil
+    end
+  end
+
+  it "announces crm.contact.created when it makes the contact" do
+    lead
+    heard = events { described_class.call(lead: lead) }
+
+    expect(heard.map(&:first)).to include("crm.contact.created", "crm.lead.converted")
+  end
+
+  it "joins an existing company by the lead's email domain when no name matches" do
+    harbourview = create(:appwork_crm_company, name: "Harbourview Logistics Ltd", website: "https://www.Harbourview.example/about")
+    create(:appwork_crm_company, name: "Not Harbourview", website: "https://harbourview.example.org")
+    lead.update!(company_name: "Harbourview")
+
+    expect(described_class.call(lead: lead).company).to eq(harbourview)
+    expect(Appwork::Crm::Company.count).to eq(2)
+  end
+
+  it "joins a company by domain even when the lead names none" do
+    harbourview = create(:appwork_crm_company, name: "Harbourview Logistics", website: "harbourview.example")
+    lead.update!(company_name: nil)
+
+    expect(described_class.call(lead: lead).company).to eq(harbourview)
+  end
 end

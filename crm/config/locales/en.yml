@@ -47,6 +47,7 @@ en:
       not_deleted: "%{name} wasn't deleted: %{reason}"
       in_use: "other records still refer to it"
       converted: "%{name} converted."
+      converted_reused: "%{name} converted, linked to the existing contact %{contact} (%{email})."
       stage: "Moved %{name} to %{stage}."
       logged: "Activity logged."
       activity_deleted: "Activity deleted."

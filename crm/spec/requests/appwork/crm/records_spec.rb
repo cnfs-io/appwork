@@ -140,6 +140,20 @@ RSpec.describe "Appwork::Crm records", type: :request do
     expect(lead.reload).to be_converted
   end
 
+  it "converts a lead whose email a contact has, linking the deal to that contact and saying so" do
+    contact = create(:appwork_crm_contact, first_name: "Daniel", last_name: "Okafor", email: "daniel@harbourview.example")
+    lead = create(:appwork_crm_lead, first_name: "Danny", last_name: "Okafor", email: "Daniel@harbourview.example")
+
+    post "/crm/leads/#{lead.id}/convert", params: { deal: { name: "Basic Training — January", amount: "600" } }
+
+    deal = Appwork::Crm::Deal.last
+    expect(response).to redirect_to("/crm/deals/#{deal.id}")
+    expect(flash[:notice]).to eq("Danny Okafor converted, linked to the existing contact Daniel Okafor (daniel@harbourview.example).")
+    expect(deal.contact).to eq(contact)
+    expect(lead.reload).to have_attributes(status: "converted", contact: contact)
+    expect(Appwork::Crm::Contact.count).to eq(1)
+  end
+
   it "says why a lead cannot be converted" do
     lead = create(:appwork_crm_lead, status: :disqualified)
 

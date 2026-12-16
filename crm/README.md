@@ -136,7 +136,9 @@ The search box on every crm screen (`/crm/search?q=`) shows leads, contacts, com
 same way. `search` (`Searchable`) is `LIKE` through Arel, so it runs on SQLite (our apps'); a
 deal matches by its name, its contact's or its company's. SQLite's FTS5 is the later option.
 
-`Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction.
+`Dashboard` (query) feeds the overview; `ConvertLead` (service) does lead → contact (+ company) (+ deal) in one transaction: a contact
+that already has the lead's email is reused (and announces no `crm.contact.created`), and a company
+is found by name, then by the email's domain against its website, before one is made.
 
 ## Development
 
