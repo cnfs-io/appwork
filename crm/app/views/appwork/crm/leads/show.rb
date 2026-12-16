@@ -43,7 +43,7 @@ module Appwork
               t("appwork_crm.columns.status") => -> { status_badge(@lead.status) },
               t("appwork_crm.columns.email") => @lead.email,
               t("appwork_crm.columns.phone") => @lead.phone,
-              t("appwork_crm.columns.source") => (@lead.source.present? ? t("appwork_crm.leads.sources.#{@lead.source}") : nil),
+              t("appwork_crm.columns.source") => (Lead.source_label(@lead.source) if @lead.source.present?),
               t("appwork_crm.columns.owner") => @lead.owner_label,
               t("appwork_crm.columns.created") => date(@lead.created_at)
             }

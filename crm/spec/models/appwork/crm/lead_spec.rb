@@ -21,4 +21,19 @@ RSpec.describe Appwork::Crm::Lead do
     expect(described_class.search("PRIYA")).to eq([ priya ])
     expect(described_class.search("pnair")).to eq([ priya ])
   end
+
+  it "takes its sources from the config, a host's own included" do
+    expect(build(:appwork_crm_lead, source: "guest_event")).not_to be_valid
+
+    ENV["APPWORK_CRM_SOURCES"] = "website,guest_event"
+    Appwork::Crm::Config.reset_instance!
+
+    expect(described_class.sources).to eq(%w[website guest_event])
+    expect(build(:appwork_crm_lead, source: "guest_event")).to be_valid
+    expect(build(:appwork_crm_lead, source: "referral")).not_to be_valid
+    expect(described_class.source_options).to eq([ %w[website Website], [ "guest_event", "Guest event" ] ])
+  ensure
+    ENV.delete("APPWORK_CRM_SOURCES")
+    Appwork::Crm::Config.reset_instance!
+  end
 end

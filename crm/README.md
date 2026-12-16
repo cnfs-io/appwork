@@ -26,6 +26,7 @@ bin/rails appwork:crm:seed_stages        # the default pipeline, once (CRM > Pip
 |------------|-----------|--|
 | `mode`     | `company` | `company` (B2B: Companies screens, contacts at companies, conversion finds or makes the lead's company) or `individual` (B2C: no companies anywhere in the UI) |
 | `currency` | `USD`     | the unit money is shown in |
+| `sources`  | `website referral event outbound partner other` | where a lead may come from, in the order the screens offer them; each is labelled `appwork_crm.leads.sources.<source>`, else humanized. ENV takes a comma list |
 
 The tables are the same in both modes (`company_id` is nullable), so switching mode loses nothing.
 

@@ -1,7 +1,8 @@
 # appwork-crm configuration: who works the CRM (appwork-crm's README, "Seams").
 #
-# Settings (mode, currency) are Appwork::Crm::Config: config/appwork_crm.yml, credentials
-# appwork_crm, or ENV APPWORK_CRM_MODE=company|individual, APPWORK_CRM_CURRENCY=USD.
+# Settings (mode, currency, lead sources) are Appwork::Crm::Config: config/appwork_crm.yml,
+# credentials appwork_crm, or ENV APPWORK_CRM_MODE=company|individual, APPWORK_CRM_CURRENCY=USD,
+# APPWORK_CRM_SOURCES=website,referral,event.
 #
 # crm's controllers inherit the app's base controller, so its screens render in the app's
 # layout (partitia-ui's shell) and run its filters. Default:

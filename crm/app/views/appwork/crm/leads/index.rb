@@ -46,7 +46,7 @@ module Appwork
               TableCell { a(href: appwork_crm.lead_path(lead), class: "font-medium hover:underline") { lead.name } }
               TableCell { lead.company_name.presence || muted } if companies?
               TableCell { lead.email.presence || muted }
-              TableCell { lead.source.present? ? t("appwork_crm.leads.sources.#{lead.source}") : muted }
+              TableCell { lead.source.present? ? Lead.source_label(lead.source) : muted }
               TableCell { status_badge(lead.status) }
               TableCell { lead.owner_label || muted }
               TableCell(class: "whitespace-nowrap text-muted-foreground") { date(lead.created_at) }

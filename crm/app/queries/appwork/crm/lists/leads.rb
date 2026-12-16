@@ -11,7 +11,7 @@ module Appwork
                         choices: -> { Lead.statuses.keys.map { |s| [ s, I18n.t("appwork_crm.leads.statuses.#{s}") ] } << [ ALL, I18n.t("appwork_crm.filters.all") ] },
                         apply: ->(leads, status) { status == ALL ? leads : leads.where(status: status) },
                         otherwise: ->(leads) { leads.active }
-        select :source, label: "appwork_crm.columns.source", choices: -> { Lead::SOURCES.map { |s| [ s, I18n.t("appwork_crm.leads.sources.#{s}") ] } }
+        select :source, label: "appwork_crm.columns.source", choices: -> { Lead.source_options }
         owner :owner, label: "appwork_crm.columns.owner"
         date_range :created, column: :created_at, label: "appwork_crm.columns.created"
 

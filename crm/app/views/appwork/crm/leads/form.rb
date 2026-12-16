@@ -23,7 +23,7 @@ module Appwork
                     text_field(@lead, :phone, type: :tel)
                     text_field(@lead, :title)
                     text_field(@lead, :company_name) if companies?
-                    select_field(@lead, :source, Lead::SOURCES.map { |s| [ s, t("appwork_crm.leads.sources.#{s}") ] }, blank: "—")
+                    select_field(@lead, :source, Lead.source_options, blank: "—")
                     select_field(@lead, :status, statuses)
                   end
                   owner_field(@lead, @owners)
