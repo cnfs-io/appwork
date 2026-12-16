@@ -41,6 +41,13 @@ Working here:
   model (its README; partitia's `AGENTS.md`, "Screens"). The
   dummy of an engine with screens is a host (front-end gems in its Gemfile, the installers' output
   committed).
+- Cross-cutting first: before building something in one engine or app, ask whether partitia's
+  gems, appwork's engines and the apps would all want it (rate limiting, redaction, an HTTP
+  client with timeouts, an installer or console helper). If so, it is a strong candidate for
+  partitia-support (or a partitia gem of its own when it needs a dependency support must not
+  carry): a seam the engine uses and the app configures in one place, the engine keeping only
+  its use of it. Say so to the person and file it in the docs repo's `support` unit rather
+  than building it locally (support's D6).
 - Commits: on a branch (chorus guards main), the person reviews and pushes. A commit for a
   catalog row carries the trailer `Chorus-Item: <unit>#<slug>` (`chorus features <unit>
   --json`), for an item `Chorus-Item: <id>` (the docs repo's AGENTS.md). New work is
