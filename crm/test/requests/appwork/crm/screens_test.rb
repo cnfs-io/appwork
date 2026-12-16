@@ -39,6 +39,7 @@ class Appwork::Crm::ScreensTest < ActionDispatch::IntegrationTest
       "/crm/companies", "/crm/companies/#{company.id}", "/crm/companies/new", "/crm/companies/#{company.id}/edit",
       "/crm/deals", "/crm/deals/#{deal.id}", "/crm/deals/new", "/crm/deals/#{deal.id}/edit", "/crm/pipeline" ].each do |path|
       get path
+
       assert_equal 200, response.status, "#{path}: #{response.status}"
       assert page.at("[data-crm=sections]"), path
     end
@@ -51,11 +52,13 @@ class Appwork::Crm::ScreensTest < ActionDispatch::IntegrationTest
 
     get "/crm/leads"
     rows = page.css("#leads tbody tr").map(&:text).join
+
     assert_includes rows, "Priya"
     refute_includes rows, "Gone"
 
     get "/crm/leads", params: { status: "disqualified" }
     rows = page.css("#leads tbody tr").map(&:text).join
+
     assert_includes rows, "Gone"
     refute_includes rows, "Priya"
   end
@@ -65,6 +68,7 @@ class Appwork::Crm::ScreensTest < ActionDispatch::IntegrationTest
     get "/crm/deals/#{deal.id}"
 
     left, right = page.css("main .lg\\:grid-cols-3 > div").to_a
+
     assert left.at("#activity")
     assert_includes left.text, "Expected close"
     assert_equal %w[Qualification Proposal Negotiation Won Lost], right.css("#stages button").map(&:text)
@@ -79,10 +83,12 @@ class Appwork::Crm::ScreensTest < ActionDispatch::IntegrationTest
     create(:appwork_crm_deal, name: "Done", stage: stage(:won))
 
     get "/crm/deals"
+
     assert_includes page.css("#deals tbody").text, "Basic Training — January"
     refute_includes page.css("#deals tbody").text, "Done"
 
     get "/crm/deals", params: { stage: stage(:won).id }
+
     assert_includes page.css("#deals tbody").text, "Done"
     refute_includes page.css("#deals tbody").text, "Basic Training — January"
     assert_equal "Won", page.at("select[name=stage] option[selected]").text
@@ -107,14 +113,17 @@ class Appwork::Crm::ScreensTest < ActionDispatch::IntegrationTest
       contact
 
       get "/crm/contacts"
+
       assert_nil page.at("[data-crm-section=companies]")
       refute_includes page.css("#contacts th").map(&:text), "Company"
 
       get "/crm/deals/#{deal.id}"
+
       assert page.at("#deal_contact")
       assert_nil page.at("#deal_company")
 
       get "/crm/companies"
+
       assert_response :not_found
     end
   end

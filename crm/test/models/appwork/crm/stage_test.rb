@@ -35,6 +35,7 @@ class Appwork::Crm::StageTest < ActiveSupport::TestCase
 
   test "moves up and down, and not past either end" do
     stage(:won).move!(:up)
+
     assert_equal %w[Qualification Proposal Won Negotiation Lost], names
     assert_equal [ 1, 2, 3, 4, 5 ], Appwork::Crm::Stage.ordered.map(&:position)
 
@@ -46,10 +47,12 @@ class Appwork::Crm::StageTest < ActiveSupport::TestCase
     %i[qualification proposal].each { |name| stage(name).update!(kind: :lost) }
 
     negotiation = stage(:negotiation)
+
     assert_same false, negotiation.update(kind: :won)
     assert_includes negotiation.errors.full_messages.to_sentence, "only open stage"
 
     won = stage(:won)
+
     assert_same false, won.destroy
     assert_includes won.errors.full_messages.to_sentence, "Won is the only won stage"
     assert stage(:lost).destroy
@@ -59,6 +62,7 @@ class Appwork::Crm::StageTest < ActiveSupport::TestCase
     create(:appwork_crm_deal, stage: stage(:proposal))
 
     proposal = stage(:proposal)
+
     assert_same false, proposal.destroy
     assert_equal [ "Proposal has 1 deal; move it to another stage first." ], proposal.errors.full_messages
     assert Appwork::Crm::Stage.exists?(proposal.id)

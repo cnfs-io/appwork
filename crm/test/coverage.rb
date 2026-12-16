@@ -7,6 +7,6 @@ require "simplecov"
 SimpleCov.start do
   root File.expand_path("..", __dir__)
   coverage_dir ENV.fetch("COVERAGE_DIR", "coverage")
-  add_filter "/test/"
+  skip "/test/"
   cover "{app,lib}/**/*.rb"
 end

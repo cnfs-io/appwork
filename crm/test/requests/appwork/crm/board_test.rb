@@ -44,6 +44,7 @@ class Appwork::Crm::BoardTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "Leadership Program", "Advanced Course", "Basic — May" ], cards(:proposal)
     card = page.at("#deal_#{late.id}")
+
     assert card.at("[data-crm-past-due]")
     assert card.at("[data-crm-overdue-tasks]")
     assert_equal 2, page.css("[data-crm-past-due], [data-crm-overdue-tasks]").size
@@ -73,10 +74,12 @@ class Appwork::Crm::BoardTest < ActionDispatch::IntegrationTest
     create(:appwork_crm_deal, name: "Basic — April", owner: @zaki)
 
     get "/crm/deals/board"
+
     assert_same_elements [ "Basic — March", "Basic — April" ], cards(:qualification)
     assert_equal "Everyone", page.at("[data-crm=scopes] [aria-current=page]").text
 
     get "/crm/deals/board", params: { scope: "mine" }
+
     assert_equal [ "Basic — March" ], cards(:qualification)
     assert_equal "Mine", page.at("[data-crm=scopes] [aria-current=page]").text
     assert_equal "/crm/deals/board?scope=mine", page.at("input[name=return_to]")["value"]
@@ -103,20 +106,24 @@ class Appwork::Crm::BoardTest < ActionDispatch::IntegrationTest
 
   test "switches between the list and the board, and the dashboard links its pipeline to the board" do
     get "/crm/deals"
+
     assert_equal "/crm/deals/board", page.at("[data-crm-view=board]")["href"]
     assert_equal "page", page.at("[data-crm-view=list]")["aria-current"]
 
     get "/crm"
+
     assert_equal "/crm/deals/board", page.at("[data-crm-stat=pipeline]")["href"]
     assert_equal "/crm/deals/board", page.at("[data-crm=board]")["href"]
   end
 
   test "turns off Turbo's hover prefetch on the dashboard's tiles and stages, and the board's links" do
     get "/crm"
+
     assert_not_empty page.at("[data-crm-stat=pipeline]").ancestors("[data-turbo-prefetch=false]")
     assert_not_empty page.at("[data-crm=board]").ancestors("[data-turbo-prefetch=false]")
 
     get "/crm/deals/board"
+
     assert_equal "false", page.at("#board")["data-turbo-prefetch"]
   end
 end
@@ -151,11 +158,13 @@ class Appwork::Crm::BoardMoveTest < ActionDispatch::IntegrationTest
     assert_equal stage(:qualification), @deal.reload.stage
 
     follow_redirect!
+
     assert_includes page.text, "Moved Advanced Course to Qualification."
     assert_equal [ "Advanced Course" ], cards(:qualification)
     assert_nil page.at("#deal_#{@deal.id} [data-crm-move=previous]") # the first stage
 
     submit(form("next"))
+
     assert_equal stage(:proposal), @deal.reload.stage
   end
 
@@ -167,6 +176,7 @@ class Appwork::Crm::BoardMoveTest < ActionDispatch::IntegrationTest
     assert_predicate @deal.reload, :won?
     assert_predicate @deal.closed_at, :present?
     follow_redirect!
+
     assert_equal [ "Advanced Course" ], cards(:won)
     assert page.at("#deal_#{@deal.id} [data-crm-move=next]") # Won → Lost
   end

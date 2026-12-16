@@ -34,21 +34,27 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     leads
 
     get "/crm/leads", params: { q: "meridian" }
+
     assert_equal [ "Priya Nair" ], names(:leads)
 
     get "/crm/leads", params: { status: "all" }
+
     assert_includes names(:leads), "Gone Away"
 
     get "/crm/leads", params: { source: "event" }
+
     assert_equal [ "Sofia Lund" ], names(:leads)
 
     get "/crm/leads", params: { owner: "mine" }
+
     assert_equal [ "Priya Nair" ], names(:leads)
 
     get "/crm/leads", params: { owner: @zaki.to_gid.to_s }
+
     assert_equal [ "Sofia Lund" ], names(:leads)
 
     get "/crm/leads", params: { created_from: "2026-11-01", created_to: "2026-11-30" }
+
     assert_equal [ "Priya Nair" ], names(:leads)
     assert_equal "2026-11-01", page.at("input[name=created_from]")["value"]
   end
@@ -57,15 +63,18 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     leads
 
     get "/crm/leads"
+
     assert_equal [ "Sofia Lund", "Priya Nair" ], names(:leads)
     assert_equal "descending", page.at("#leads th[data-sort=created]")["aria-sort"]
 
     get page.at("#leads th[data-sort=name] a")["href"]
+
     assert_equal "/crm/leads?sort=name&direction=asc", request.fullpath
     assert_equal [ "Sofia Lund", "Priya Nair" ], names(:leads) # Lund, Nair
     assert_equal "ascending", page.at("#leads th[data-sort=name]")["aria-sort"]
 
     get page.at("#leads th[data-sort=name] a")["href"]
+
     assert_equal [ "Priya Nair", "Sofia Lund" ], names(:leads)
     assert_equal "/crm/leads", page.at("#leads th[data-sort=name] a")["href"]
   end
@@ -76,11 +85,14 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     get "/crm/leads", params: { q: "nair", source: "referral" }
 
     frame = page.at("turbo-frame#leads_list")
+
     assert_equal "advance", frame["data-turbo-action"]
     search = frame.at("form[data-controller='ruby-ui--data-table-search']")
+
     assert_equal({ "action" => "/crm/leads", "data-turbo-frame" => "leads_list" }, search.to_h.slice("action", "data-turbo-frame"))
     assert_equal "nair", search.at("input[name=q]")["value"]
     filters = frame.at("form[data-list=filters]")
+
     assert_equal({ "data-controller" => "partitia-ui--list-filters", "data-turbo-frame" => "leads_list" }, filters.to_h.slice("data-controller", "data-turbo-frame"))
     assert_equal "referral", filters.at("select[name=source] option[selected]")["value"]
     assert_equal "nair", filters.at("input[type=hidden][name=q]")["value"]
@@ -91,15 +103,18 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     create_list(:appwork_crm_lead, 26, last_name: "Paged", owner: @yann)
 
     get "/crm/leads", params: { q: "paged", sort: "name" }
+
     assert_equal 25, names(:leads).size
     assert_equal "1–25 of 26", page.at("[data-list=count]").text
     assert_equal "1", page.at("nav[role=navigation] a[aria-current=page]").text
 
     get page.css("nav[role=navigation] a").find { it.text == "2" }["href"]
+
     assert_equal "/crm/leads?q=paged&sort=name&direction=asc&page=2", request.fullpath
     assert_equal 1, names(:leads).size
 
     get "/crm/leads", params: { q: "paged", page: "99" }
+
     assert_equal 1, names(:leads).size # the last page
   end
 
@@ -107,10 +122,12 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     leads
 
     get "/crm/leads", params: { q: "zzz" }
+
     assert_includes page.at("#leads tbody").text, "Nothing matches these filters."
     assert_equal "/crm/leads", page.at("a[data-list=clear]")["href"]
 
     get "/crm/leads", params: { status: "1); DROP TABLE x", sort: "owner_id", owner: "Person/1" }
+
     assert_response :ok
     assert_equal [ "Sofia Lund", "Priya Nair" ], names(:leads)
   end
@@ -119,18 +136,23 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     contacts
 
     get "/crm/contacts"
+
     assert_equal [ "Bruno Costa", "Alice Moreau" ], names(:contacts)
 
     get "/crm/contacts", params: { q: "acme.test" }
+
     assert_equal [ "Bruno Costa" ], names(:contacts)
 
     get "/crm/contacts", params: { company: @globex.id }
+
     assert_equal [ "Alice Moreau" ], names(:contacts)
 
     get "/crm/contacts", params: { owner: "mine" }
+
     assert_equal [ "Alice Moreau" ], names(:contacts)
 
     get "/crm/contacts", params: { sort: "company", direction: "desc" }
+
     assert_equal [ "Alice Moreau", "Bruno Costa" ], names(:contacts)
   end
 
@@ -152,13 +174,16 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     create(:appwork_crm_company, name: "Globex", industry: "Health", owner: @zaki)
 
     get "/crm/companies", params: { industry: "Health" }
+
     assert_equal [ "Globex" ], names(:companies)
     assert_equal %w[Any Health Logistics], page.css("select[name=industry] option").map(&:text)
 
     get "/crm/companies", params: { owner: "mine" }
+
     assert_equal [ "Acme" ], names(:companies)
 
     get "/crm/companies", params: { sort: "name", direction: "desc" }
+
     assert_equal %w[Globex Acme], names(:companies)
   end
 
@@ -166,21 +191,27 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     deals
 
     get "/crm/deals"
+
     assert_same_elements %w[Small Big], names(:deals)
 
     get "/crm/deals", params: { q: "alice" }
+
     assert_equal [ "Big" ], names(:deals)
 
     get "/crm/deals", params: { stage: "won" }
+
     assert_equal [ "Closed" ], names(:deals)
 
     get "/crm/deals", params: { stage: "all" }
+
     assert_same_elements %w[Small Big Closed], names(:deals)
 
     get "/crm/deals", params: { owner: "mine" }
+
     assert_equal [ "Small" ], names(:deals)
 
     get "/crm/deals", params: { close_from: "2027-01-01", close_to: "2027-01-31" }
+
     assert_equal [ "Small" ], names(:deals)
     assert_includes page.at("main").text, "$100 in this list"
   end
@@ -189,13 +220,16 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     deals
 
     get "/crm/deals", params: { sort: "amount", direction: "desc" }
+
     assert_equal %w[Big Small], names(:deals)
 
     get "/crm/deals", params: { sort: "stage" }
+
     assert_equal %w[Small Big], names(:deals)
     assert_equal "/crm/deals?sort=stage&direction=desc", page.at("#deals th[data-sort=stage] a")["href"]
 
     get "/crm/deals", params: { sort: "stage", direction: "desc" }
+
     assert_equal %w[Big Small], names(:deals)
   end
 
@@ -216,14 +250,17 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     create(:appwork_crm_deal, name: "Moreau renewal", stage: stage(:lost))
 
     get "/crm"
+
     assert_equal "/crm/search", page.at("form[data-crm=search]")["action"]
 
     get "/crm/search", params: { q: "moreau" }
+
     assert_response :ok
     assert_equal "moreau", page.at("#crm_search")["value"]
     assert_includes page.at("#search_leads").text, "Moreau Lead"
     assert_includes page.at("#search_contacts").text, "Alice Moreau"
     [ "Moreau renewal", "Lost" ].each { assert_includes page.at("#search_deals").text, it }
+
     assert_nil page.at("#search_companies")
   end
 
@@ -233,16 +270,20 @@ class Appwork::Crm::ListsTest < ActionDispatch::IntegrationTest
     get "/crm/search", params: { q: "plan" }
 
     link = page.at("#search_deals a[href*='/crm/deals?']")
+
     assert_equal "All 11", link.text
     get link["href"]
+
     assert_equal 11, names(:deals).size
   end
 
   test "search prompts with no term and says when nothing matches" do
     get "/crm/search"
+
     assert page.at("#search_prompt")
 
     get "/crm/search", params: { q: "zzz" }
+
     assert_includes page.at("#search_none").text, "zzz"
   end
 end

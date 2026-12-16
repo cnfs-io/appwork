@@ -11,6 +11,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     post "/crm/leads", params: { lead: { first_name: "Priya", email: "priya@example.com", source: "referral" } }
 
     lead = Appwork::Crm::Lead.last
+
     assert_redirected_to "/crm/leads/#{lead.id}"
     assert_response :see_other
     assert_attributes lead, first_name: "Priya", owner: @yann, status: "open"
@@ -34,6 +35,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     [ "First name can't be blank", "Email is invalid" ].each { assert_includes page.at("#form_errors").text, it }
+
     assert_equal "true", page.at("#contact_first_name")["aria-invalid"]
   end
 
@@ -41,9 +43,11 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     deal = create(:appwork_crm_deal, name: "Old")
 
     patch "/crm/deals/#{deal.id}", params: { deal: { name: "New", amount: "250" } }
+
     assert_attributes deal.reload, name: "New", amount: 250
 
     delete "/crm/deals/#{deal.id}"
+
     assert_redirected_to "/crm/deals"
     assert_not Appwork::Crm::Deal.exists?(deal.id)
   end
@@ -56,6 +60,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     assert_predicate deal.reload, :won?
     assert_predicate deal.closed_at, :present?
     follow_redirect!
+
     assert_includes page.text, "Moved #{deal.name} to Won."
     assert_includes page.at("#stages [aria-current=step]").text, "Won"
   end
@@ -67,6 +72,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
 
     assert_equal stage(:qualification), deal.reload.stage
     follow_redirect!
+
     assert_includes page.at("#alert").text, "Stage must exist"
   end
 
@@ -85,6 +91,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     assert_attributes Appwork::Crm::Stage.ordered.last, name: "Churned", kind: "lost", position: 6
 
     post "/crm/pipeline", params: { stage: { name: "", kind: "open" } }
+
     assert_response :unprocessable_content
     assert_includes page.at("#form_errors").text, "Name can't be blank"
   end
@@ -94,6 +101,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
 
     assert_predicate Appwork::Crm::Stage.find_by!(name: "Contract"), :won?
     follow_redirect!
+
     assert_includes page.text, "Contract saved."
   end
 
@@ -104,6 +112,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
 
     assert_predicate stage(:negotiation), :open?
     follow_redirect!
+
     assert_includes page.at("#alert").text, "only open stage"
   end
 
@@ -118,11 +127,14 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     create(:appwork_crm_deal, stage: stage(:proposal))
 
     delete "/crm/pipeline/#{stage(:negotiation).id}"
+
     assert_not Appwork::Crm::Stage.exists?(name: "Negotiation")
 
     delete "/crm/pipeline/#{stage(:proposal).id}"
+
     assert Appwork::Crm::Stage.exists?(name: "Proposal")
     follow_redirect!
+
     assert_includes page.at("#alert").text, "Proposal has 1 deal; move it to another stage first."
   end
 
@@ -132,6 +144,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     post "/crm/leads/#{lead.id}/convert", params: { deal: { name: "Basic Training — January", amount: "600" } }
 
     deal = Appwork::Crm::Deal.last
+
     assert_redirected_to "/crm/deals/#{deal.id}"
     assert_equal "Harbourview Logistics", deal.company.name
     assert_predicate lead.reload, :converted?
@@ -144,6 +157,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     post "/crm/leads/#{lead.id}/convert", params: { deal: { name: "Basic Training — January", amount: "600" } }
 
     deal = Appwork::Crm::Deal.last
+
     assert_redirected_to "/crm/deals/#{deal.id}"
     assert_equal "Danny Okafor converted, linked to the existing contact Daniel Okafor (daniel@harbourview.example).", flash[:notice]
     assert_equal contact, deal.contact
@@ -157,6 +171,7 @@ class Appwork::Crm::RecordsTest < ActionDispatch::IntegrationTest
     post "/crm/leads/#{lead.id}/convert"
 
     follow_redirect!
+
     assert_includes page.at("#alert").text, "Only a lead that is neither converted nor disqualified"
   end
 

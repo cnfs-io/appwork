@@ -16,6 +16,7 @@ class Appwork::Chatter::MessageItemTest < ActiveSupport::TestCase
     html = render_component(Appwork::Chatter::MessageItem.new(message: message))
 
     item = html.at("#message_#{message.id}")
+
     assert_includes item.text, "Ada Lovelace"
     assert_includes item.text, "AL"
     assert_equal message.created_at.iso8601, item.at("time")["datetime"]

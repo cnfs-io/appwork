@@ -8,9 +8,11 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
 
   test "stamps the request's actor as creator, then as updater on each change" do
     company = Appwork::Crm::Current.set(actor: @yann) { create(:appwork_crm_company, name: "Harbourview Logistics") }
+
     assert_attributes company, creator: @yann, updater: @yann
 
     Appwork::Crm::Current.set(actor: @zaki) { company.update!(industry: "Healthcare") }
+
     assert_attributes company.reload, creator: @yann, updater: @zaki
   end
 
@@ -63,6 +65,7 @@ class Appwork::Crm::RecordedTest < ActiveSupport::TestCase
     end
 
     lead.reload
+
     assert_equal({ contact_id: lead.contact_id, deal_id: lead.deal_id }, event[:payload].slice(:contact_id, :deal_id))
   end
 end

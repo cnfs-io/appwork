@@ -7,6 +7,8 @@ ActiveRecord.maintain_test_schema = false if ENV["APPWORK_TENANTED"].present?
 require "rails/test_help"
 require "minitest/mock"
 require "factory_bot_rails"
+# Turbo includes it only once Action Cable loads, which may be after the tests that name it
+require "turbo/broadcastable/test_helper"
 
 # Rails.root is test/dummy: FactoryBot reads the engine's own test/factories
 FactoryBot.definition_file_paths = [ File.expand_path("factories", __dir__) ]

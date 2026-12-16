@@ -74,6 +74,7 @@ class Appwork::Crm::Generators::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_equal [ %w[Alert NativeSelect Table Textarea] ], generated
     css = @tailwind.read
+
     assert css.start_with?(%(@import "tailwindcss";\n)), css
     [ %(@import "../builds/tailwind/appwork_crm";), %(@import "../builds/tailwind/partitia_ui";) ].each { assert_includes css, it }
     [ "partitia:ui:install", "Tailwind:" ].each { refute_includes output, it }

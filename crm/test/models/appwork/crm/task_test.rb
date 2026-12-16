@@ -18,6 +18,7 @@ class Appwork::Crm::TaskTest < ActiveSupport::TestCase
 
   test "is for the request's actor unless given someone, and starts as todo" do
     task = Appwork::Crm::Current.set(actor: @yann) { create(:appwork_crm_task) }
+
     assert_attributes task, assignee: @yann, creator: @yann, status: "todo"
 
     assert_equal @zaki, Appwork::Crm::Current.set(actor: @yann) { create(:appwork_crm_task, assignee: @zaki) }.assignee
@@ -29,18 +30,23 @@ class Appwork::Crm::TaskTest < ActiveSupport::TestCase
 
   test "stamps completed_at when done, keeps it while done, and clears it when reopened" do
     task = create(:appwork_crm_task)
+
     assert_nil task.completed_at
 
     task.in_progress!
+
     assert_nil task.completed_at
 
     task.done!
     stamped = task.completed_at
+
     assert_predicate stamped, :present?
     task.update!(title: "Renamed")
+
     assert_equal stamped, task.completed_at
 
     task.todo!
+
     assert_nil task.completed_at
   end
 

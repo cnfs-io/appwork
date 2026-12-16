@@ -9,9 +9,11 @@ class Appwork::Crm::CraftedInputTest < ActionDispatch::IntegrationTest
 
   test "refuses a deal whose contact or company doesn't exist (422)" do
     post "/crm/deals", params: { deal: { name: "X", amount: "1", contact_id: 999_999 } }
+
     assert_response :unprocessable_content
 
     post "/crm/deals", params: { deal: { name: "X", amount: "1", company_id: 999_999 } }
+
     assert_response :unprocessable_content
     assert_equal 0, Appwork::Crm::Deal.count
   end

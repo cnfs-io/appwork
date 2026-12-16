@@ -16,7 +16,11 @@ Read first:
 
 Working here:
 
-- Each gem stands alone: `cd <gem> && bundle exec rspec`, `bin/rubocop`. appwork siblings
+- Each gem stands alone: `cd <gem> && bin/rails test`, `bin/rubocop` (`cnfs test -r` for all
+  three). Tests are Minitest (partitia's support D10): `test/test_helper.rb`, the host app in
+  `test/dummy`, FactoryBot's factories in `test/factories`, helpers in `test/support`;
+  `COVERAGE=1` adds SimpleCov. RuboCop's settings are `.rubocop-base.yml`, which each gem's
+  `.rubocop.yml` inherits (the same file as partitia's). appwork siblings
   resolve through Gemfile `path: "../<dir>"` entries; partitia's engines by gem name from
   gem-local's links (`RUBY_LOCAL_GEMS_HOME`, `gem-local list`). After adding or renaming a
   gem: `gem-local build`.
@@ -72,22 +76,23 @@ Bundling, schemas and CI:
   Another machine or CI bundles with `BUNDLE_FROZEN=false`; only that path line changes.
 - `gem-local build` relinks everything from `~/.config/ruby/local-gems` (this repo is listed
   there).
-- CI (`.github/workflows/ci.yml`): lint and an RSpec job on one gem matrix (chatter, crm,
-  gtd); the Ruby is `RUBY_VERSION` at the top of the file. RSpec runs twice per gem: as is,
-  and tenanted (`APPWORK_TENANTED=1`: the dummy becomes a partitia-tenanted host and the
-  suite runs inside one tenant; `spec/support/tenanted.rb`). Run both before a commit.
+- CI (`.github/workflows/ci.yml`): lint and a test job (`bin/rails test`) on one gem matrix
+  (chatter, crm, gtd); the Ruby is `RUBY_VERSION` at the top of the file. The tests run twice
+  per gem: as is, and tenanted (`APPWORK_TENANTED=1`: the dummy becomes a partitia-tenanted
+  host and the suite runs inside one tenant; `test/support/tenanted.rb`). Run both before a
+  commit.
 - Under partitia-tenanted, `ActiveRecord::Base` is the global database and an engine's
   models are the tenant's: open transactions on the engine's own `ApplicationRecord`
   (`Appwork::<Name>::ApplicationRecord.transaction`), never `ActiveRecord::Base`'s. The jobs check
   out cnfs-io/partitia (a `PARTITIA_READ_TOKEN` secret if it is private). `cnfs ci` cannot run
   this repo yet: pcm's ruby-ci job mounts only the repo under test, so partitia's engines are
   missing.
-- A dummy's test database loads `spec/dummy/db/schema.rb`. Regenerate it from migrations,
+- A dummy's test database loads `test/dummy/db/schema.rb`. Regenerate it from migrations,
   not by hand: delete it, migrate a throwaway database
   (`DATABASE_URL=sqlite3:/tmp/x.sqlite3 RAILS_ENV=development bin/rails db:migrate
-  db:schema:dump` in `spec/dummy`). An existing schema.rb can seed a fresh database and
+  db:schema:dump` in `test/dummy`). An existing schema.rb can seed a fresh database and
   hide a stale table.
-- Specs sit one directory deeper than the gem name suggests (`spec/models/appwork/<name>/`);
+- Tests sit one directory deeper than the gem name suggests (`test/models/appwork/<name>/`);
   relative fixture paths need `../../../fixtures`.
 - partitia-ui's initializers require `app/components` in the host: gtd's dummy keeps a
   `.keep` there.
@@ -114,7 +119,7 @@ Dummies and dev servers:
 - A dummy's `tmp/pids/server.pid` may belong to the person's own server: start a scratch one
   with `-P <scratch>/server.pid` and stop it by that PID.
 - In chatter's dummy `current_user` is the fake switcher's participant, so the default
-  `current_participant` seam is what the specs exercise.
+  `current_participant` seam is what the tests exercise.
 
 Extending an engine's models (support D9; partitia-support's README has the interface):
 
@@ -136,15 +141,15 @@ Extending an engine's models (support D9; partitia-support's README has the inte
 - Host columns show on crm's show and form screens through partitia-ui's
   `Partitia::Ui.host_fields` (Base's `details(rows, record:)` and `host_form_slot`);
   controllers permit `host_fields(Model)`.
-- Each dummy is a host with one sample extension (`spec/dummy/app/models/*_extension.rb`,
+- Each dummy is a host with one sample extension (`test/dummy/app/models/*_extension.rb`,
   `config/initializers/extensions.rb`); crm's also has a host column and table
   (`lgat_referral_source`, `enrollments`) and a job on `crm.deal.won`.
 
 crm:
 
 - Stage names are data: no i18n for them (only `appwork_crm.stages.kinds.*`); filters and
-  `data-crm-stage` use the stage's id. Specs start with the default pipeline
-  (`spec/support/stages.rb`; `stage(:won)` finds one by name).
+  `data-crm-stage` use the stage's id. Tests start with the default pipeline
+  (`test/support/stages.rb`; `stage(:won)` finds one by name).
 - Badge colour: won/lost by kind, open stages cycle `OPEN_STAGE_BADGES` by position (Base).
 - Task forms post `subject_gid` (a GlobalID, located with `only:` crm's four record classes,
   else 404) and `assignee_gid` (`chosen_owner(fallback, param: :assignee_gid)`), and come

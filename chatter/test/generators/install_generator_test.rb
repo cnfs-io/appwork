@@ -68,6 +68,7 @@ class Appwork::Chatter::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_includes routes.read, %(mount Appwork::Chatter::Engine => "/chatter")
     initializer = root.join("config/initializers/appwork_chatter.rb").read
+
     assert_includes_all initializer, "# Appwork::Chatter.current_participant", "# Appwork::Chatter.participant_candidates", "Appwork::Chatter::Participant"
     assert_includes_all output, "mounted at /chatter", "Who chats", "partitia:support:install", "partitia:ui:install"
   end
@@ -80,6 +81,7 @@ class Appwork::Chatter::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_equal [ [ "NativeSelect" ] ], generated
     css = tailwind.read
+
     assert css.start_with?(%(@import "tailwindcss";\n)), css
     assert_includes_all css, %(@import "../builds/tailwind/appwork_chatter";), %(@import "../builds/tailwind/partitia_ui";)
     refute_includes_any output, "partitia:ui:install", "Tailwind:"
@@ -100,9 +102,11 @@ class Appwork::Chatter::InstallGeneratorTest < ActiveSupport::TestCase
 
   test "says live delivery needs turbo-rails when the app has none" do
     root.join("Gemfile.lock").write("GEM\n  specs:\n    rails (8.1.4)\n")
+
     assert_includes run_generator, "turbo-rails"
 
     root.join("Gemfile.lock").write("GEM\n  specs:\n    turbo-rails (2.0.23)\n")
+
     refute_includes run_generator, "turbo-rails"
   end
 

@@ -16,6 +16,7 @@ class Appwork::Gtd::ClarifyTest < ActiveSupport::TestCase
 
     assert_predicate result, :success?
     @item.reload
+
     assert_equal [ "next", context, project, Date.new(2030, 1, 2), Date.new(2030, 1, 9) ],
                  [ @item.status, @item.context, @item.project, @item.start_on, @item.due_on ]
   end
@@ -41,6 +42,7 @@ class Appwork::Gtd::ClarifyTest < ActiveSupport::TestCase
 
     assert_equal [ "Website", "It is live", @ada, "active" ], [ project.name, project.outcome, project.owner, project.status ]
     @item.reload
+
     assert_equal [ "next", project, context, Date.new(2030, 1, 9) ], [ @item.status, @item.project, @item.context, @item.due_on ]
     refute_predicate project, :stalled?
   end

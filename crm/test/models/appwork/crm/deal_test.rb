@@ -9,13 +9,16 @@ class Appwork::Crm::DealTest < ActiveSupport::TestCase
 
   test "stamps closed_at at a won or lost stage, and clears it when reopened" do
     deal = create(:appwork_crm_deal)
+
     assert_nil deal.closed_at
 
     deal.update!(stage: stage(:won))
+
     assert_predicate deal.closed_at, :present?
     assert_predicate deal, :won?
 
     deal.update!(stage: stage(:proposal))
+
     assert_nil deal.closed_at
     assert_predicate deal, :open?
   end
@@ -43,6 +46,7 @@ class Appwork::Crm::DealTest < ActiveSupport::TestCase
     refute_predicate build(:appwork_crm_deal, amount: -1), :valid?
 
     Appwork::Crm::Stage.delete_all
+
     refute_predicate build(:appwork_crm_deal), :valid?
   end
 

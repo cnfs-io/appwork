@@ -52,6 +52,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     rows = page.css("#conversations li")
+
     assert_equal [ "conversation_#{newer.id}", "conversation_#{older.id}" ], rows.map { |row| row["id"] }
     [ "Bob", "Bob: Morning" ].each { |text| assert_includes rows.last.text, text }
     [ "Project", "Group · 2", "No messages yet" ].each { |text| assert_includes rows.first.text, text }
@@ -65,6 +66,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
     get "/chatter/conversations"
 
     options = page.css("#new_direct select[name=participant_gid] option").map(&:text)
+
     assert_includes options, "Bob"
     refute_includes options, "Alice"
     assert_equal [ @bob.to_gid.to_s ], page.css("#new_group input[name='member_gids[]']").map { |input| input["value"] }
@@ -92,6 +94,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal "Bob", page.at("h1").text
     list = page.at("#conversation_#{conversation.id}_messages")
+
     assert_equal "Hello Bob", list.at("#message_#{message.id} [data-chatter=content]").text
     assert_predicate page.at("turbo-cable-stream-source")["signed-stream-name"], :present?
     assert_equal "/chatter/conversations/#{conversation.id}/messages", page.at("form#new_message")["action"]
@@ -124,6 +127,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
 
     [ "Former participant", "Bye" ].each { |text| assert_includes page.at("[data-chatter=message]").text, text }
     get "/chatter/conversations"
+
     assert_includes page.at("#conversation_#{group.id}").text, "Former participant: Bye"
   end
 
@@ -146,6 +150,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
     end
 
     conversation = Appwork::Chatter::Conversation.last
+
     assert_predicate conversation, :direct?
     assert_same_members [ @alice, @bob ], conversation.participants
     assert_redirected_to "/chatter/conversations/#{conversation.id}"
@@ -161,6 +166,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
     }
 
     conversation = Appwork::Chatter::Conversation.last
+
     assert_predicate conversation, :group?
     assert_equal "Project", conversation.name
     assert_same_members [ @alice, @bob, carol ], conversation.participants
@@ -176,6 +182,7 @@ class Appwork::Chatter::ConversationsTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/chatter/conversations"
     follow_redirect!
+
     assert_equal "Choose someone to message.", page.at("#alert").text
   end
 end

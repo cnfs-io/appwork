@@ -68,6 +68,7 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_includes routes.read, %(mount Appwork::Gtd::Engine => "/gtd")
     initializer = root.join("config/initializers/appwork_gtd.rb").read
+
     assert_includes_all initializer, "# Appwork::Gtd.current_owner", "APPWORK_GTD_REVIEW_INTERVAL_DAYS"
     assert_includes_all output, "mounted at /gtd", "Whose GTD", "partitia:support:install", "partitia:ui:install"
   end
@@ -80,6 +81,7 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
 
     assert_equal [ %w[Alert NativeSelect Textarea] ], generated
     css = tailwind.read
+
     assert css.start_with?(%(@import "tailwindcss";\n)), css
     assert_includes_all css, %(@import "../builds/tailwind/appwork_gtd";), %(@import "../builds/tailwind/partitia_ui";)
     refute_includes_any output, "partitia:ui:install", "Tailwind:"
@@ -100,9 +102,11 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
 
   test "asks for the sign-in link with partitia-cognito, until the app sets sign_in_path" do
     root.join("Gemfile.lock").write("GEM\n  specs:\n    partitia-cognito (0.1.0)\n")
+
     assert_includes_all run_generator, "Sign-in link", "partitia_cognito.login_path"
 
     root.join("config/initializers/appwork_gtd.rb").open("a") { |f| f.puts "Appwork::Gtd.sign_in_path = ->(_c) { \"/auth/login\" }" }
+
     refute_includes run_generator, "Sign-in link"
   end
 

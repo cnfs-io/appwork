@@ -50,6 +50,7 @@ class Appwork::Gtd::ScreensTest < ActionDispatch::IntegrationTest
     get "/gtd/next"
 
     group = page.at("[data-gtd-context='#{@context.id}']").text
+
     [ "@calls", "Call the bank", "Website" ].each { |text| assert_includes group, text }
   end
 

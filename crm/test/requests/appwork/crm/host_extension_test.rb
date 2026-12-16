@@ -18,6 +18,7 @@ class Appwork::Crm::HostExtensionTest < ActionDispatch::IntegrationTest
     assert_match(/Priya Raman wasn.t deleted: .*enrollments/i, flash[:alert])
     assert Appwork::Crm::Contact.exists?(@contact.id)
     follow_redirect!
+
     assert_includes page.at("#alert").text, "wasn't deleted"
   end
 
@@ -45,6 +46,7 @@ class Appwork::Crm::HostExtensionTest < ActionDispatch::IntegrationTest
     get "/crm/contacts/#{@contact.id}"
 
     details = page.css("dl div").to_h { |row| [ row.at("dt").text, row.at("dd").text ] }
+
     assert_equal({ "Referral source" => "Guest event", "Enrolled" => "Yes" }, details.slice("Referral source", "Enrolled"))
   end
 

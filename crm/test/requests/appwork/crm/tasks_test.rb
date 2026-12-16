@@ -51,6 +51,7 @@ class Appwork::Crm::TasksTest < ActionDispatch::IntegrationTest
     post "/crm/tasks", params: { task: { title: "Plan Q1", due_on: "2026-12-20" }, return_to: "/crm/tasks" }
 
     task = Appwork::Crm::Task.last
+
     assert_redirected_to "/crm/tasks"
     assert_response :see_other
     assert_attributes task, title: "Plan Q1", due_on: Date.new(2026, 12, 20), subject: nil, assignee: @yann, creator: @yann, status: "todo"
@@ -82,6 +83,7 @@ class Appwork::Crm::TasksTest < ActionDispatch::IntegrationTest
     post "/crm/tasks", params: { task: { title: "" }, return_to: "/crm/tasks" }
 
     follow_redirect!
+
     assert_includes page.at("#alert").text, "Title can't be blank"
   end
 
@@ -95,17 +97,21 @@ class Appwork::Crm::TasksTest < ActionDispatch::IntegrationTest
     task = create(:appwork_crm_task, title: "Call", assignee: @yann, subject: @deal)
 
     patch "/crm/tasks/#{task.id}", params: { task: { status: "in_progress" }, return_to: "/crm/tasks" }
+
     assert_predicate task.reload, :in_progress?
     assert_redirected_to "/crm/tasks"
 
     patch "/crm/tasks/#{task.id}", params: { task: { status: "done" } }
+
     assert_attributes task.reload, status: "done", updater: @yann
     assert_predicate task.completed_at, :present?
     assert_redirected_to "/crm/deals/#{@deal.id}"
     follow_redirect!
+
     assert_includes page.text, "Done: Call."
 
     patch "/crm/tasks/#{task.id}", params: { task: { status: "todo" } }
+
     assert_attributes task.reload, status: "todo", completed_at: nil
   end
 
@@ -113,9 +119,11 @@ class Appwork::Crm::TasksTest < ActionDispatch::IntegrationTest
     task = create(:appwork_crm_task, assignee: @yann)
 
     patch "/crm/tasks/#{task.id}", params: { assignee_gid: create(:appwork_crm_contact).to_gid.to_s }
+
     assert_equal @yann, task.reload.assignee
 
     patch "/crm/tasks/#{task.id}", params: { assignee_gid: @zaki.to_gid.to_s }
+
     assert_equal @zaki, task.reload.assignee
   end
 

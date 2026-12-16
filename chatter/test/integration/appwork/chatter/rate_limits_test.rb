@@ -12,11 +12,14 @@ class Appwork::Chatter::RateLimitsTest < ActionDispatch::IntegrationTest
 
     Appwork::Chatter::ApplicationController.cache_store.stub(:increment, 10_000) do
       post "/chatter/conversations/#{conversation.id}/messages", params: { message: { content: "Hi" } }
+
       assert_response :too_many_requests
       post "/chatter/conversations", params: { kind: "direct", participant_gid: bob.to_gid.to_s }
+
       assert_response :too_many_requests
 
       get "/chatter/conversations/#{conversation.id}"
+
       assert_response :ok
     end
     assert_equal 0, conversation.messages.count

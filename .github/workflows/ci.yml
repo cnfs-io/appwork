@@ -58,7 +58,7 @@ jobs:
       - name: Prepare RuboCop cache
         uses: actions/cache@v4
         env:
-          DEPENDENCIES_HASH: ${{ hashFiles(format('{0}/.rubocop.yml', matrix.gem), format('{0}/.rubocop_todo.yml', matrix.gem), format('{0}/Gemfile.lock', matrix.gem)) }}
+          DEPENDENCIES_HASH: ${{ hashFiles('.rubocop-base.yml', format('{0}/.rubocop.yml', matrix.gem), format('{0}/.rubocop_todo.yml', matrix.gem), format('{0}/Gemfile.lock', matrix.gem)) }}
         with:
           path: ${{ matrix.gem }}/${{ env.RUBOCOP_CACHE_ROOT }}
           key: rubocop-${{ matrix.gem }}-${{ runner.os }}-${{ env.RUBY_VERSION }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
@@ -76,7 +76,7 @@ jobs:
       matrix:
         gem: [ chatter, crm, gtd ]
         # tenanted: the same suite with the dummy as a partitia-tenanted host, inside a tenant
-        # (APPWORK_TENANTED=1, <spec|test>/dummy/config/application.rb)
+        # (APPWORK_TENANTED=1, test/dummy/config/application.rb)
         tenancy: [ single, tenanted ]
     env:
       APPWORK_TENANTED: ${{ matrix.tenancy == 'tenanted' && '1' || '' }}
@@ -112,11 +112,4 @@ jobs:
         run: bundle install --jobs 4
 
       - name: Run tests
-        run: |
-          if [ -d spec ]; then
-            bundle exec rspec
-          elif [ -d test ]; then
-            bin/rails test
-          else
-            echo "::notice::${{ matrix.gem }} has no tests yet"
-          fi
+        run: bin/rails test

@@ -22,15 +22,20 @@ class Appwork::Crm::RateLimitsTest < ActionDispatch::IntegrationTest
     over_the_limit
 
     post "/crm/leads", params: { lead: { first_name: "A" } }
+
     assert_response :too_many_requests
     post "/crm/contacts", params: { contact: { first_name: "A" } }
+
     assert_response :too_many_requests
     get "/crm/search", params: { q: "a" }
+
     assert_response :too_many_requests
     post "/crm/leads/#{lead.id}/convert"
+
     assert_response :too_many_requests
 
     get "/crm/leads"
+
     assert_response :ok
     assert_equal 1, Appwork::Crm::Lead.count
   end

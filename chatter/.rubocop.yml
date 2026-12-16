@@ -1,19 +1,11 @@
-# Omakase Ruby styling for Rails
-inherit_gem: { rubocop-rails-omakase: rubocop.yml }
-
-plugins:
-  - rubocop-minitest
+# The repo's house style: ../.rubocop-base.yml
+inherit_from: ../.rubocop-base.yml
 
 AllCops:
-  TargetRubyVersion: 4.0
   Exclude:
-    - test/dummy/db/schema.rb
+    # Auto-generated schema dumps (regenerated on every db operation; their formatting is
+    # Rails', not ours)
+    - "test/dummy/db/schema.rb"
     # RubyUI's component sources, copied by ruby_ui:component (partitia:ui:install,
     # appwork:chatter:install): its style, kept as RubyUI ships it
     - "test/dummy/app/components/ruby_ui/**/*"
-
-# Overwrite or add rules to create your own house style
-#
-# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
-# Layout/SpaceInsideArrayLiteralBrackets:
-#   Enabled: false

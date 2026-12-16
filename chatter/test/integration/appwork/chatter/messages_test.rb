@@ -19,6 +19,7 @@ class Appwork::Chatter::MessagesTest < ActionDispatch::IntegrationTest
     end
 
     message = @conversation.messages.last
+
     assert_equal "Hi Bob", message.content
     assert_equal @alice, message.sender
     assert_redirected_to "/chatter/conversations/#{@conversation.id}"
@@ -32,6 +33,7 @@ class Appwork::Chatter::MessagesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     page = Nokogiri::HTML(response.body)
+
     assert_equal "true", page.at("#message_content")["aria-invalid"]
     assert_equal "Can't be blank", page.at("#message_content_error").text
   end

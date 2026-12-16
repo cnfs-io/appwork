@@ -10,8 +10,10 @@ class Appwork::Crm::HistoryTest < ActionDispatch::IntegrationTest
     post "/crm/companies", params: { company: { name: "Harbourview Logistics" } }
 
     company = Appwork::Crm::Company.last
+
     assert_attributes company, creator: @yann, updater: @yann
     get "/crm/companies/#{company.id}"
+
     assert page.at("#record_history").text.start_with?("Created by Yann on"), page.at("#record_history").text
   end
 

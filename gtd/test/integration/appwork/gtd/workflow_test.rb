@@ -13,6 +13,7 @@ class Appwork::Gtd::WorkflowTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/gtd/inbox"
     action = Appwork::Gtd::Action.last
+
     assert_equal [ "Buy milk", "inbox", @ada ], [ action.title, action.status, action.owner ]
   end
 
@@ -87,6 +88,7 @@ class Appwork::Gtd::WorkflowTest < ActionDispatch::IntegrationTest
                          headers: { "HTTP_REFERER" => "http://#{host}/gtd/projects/#{project.id}" }
 
     added = project.actions.last
+
     assert_equal [ "Draft copy", "next" ], [ added.title, added.status ]
     assert_redirected_to "/gtd/projects/#{project.id}"
   end
@@ -116,6 +118,7 @@ class Appwork::Gtd::WorkflowTest < ActionDispatch::IntegrationTest
     post "/gtd/review", params: { review: { notes: "Good week" } }
 
     review = Appwork::Gtd::Review.last
+
     assert_equal [ "Good week", @ada ], [ review.notes, review.owner ]
     follow_redirect!
 
