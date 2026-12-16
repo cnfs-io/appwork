@@ -31,12 +31,12 @@ module Appwork
 
       # Contribute Chorus model shortcuts to the console when partitia-dev is present.
       # Only loads in a console session (never web/job processes).
+      # No return here: the block is a proc, and a return from it raises LocalJumpError, which
+      # stops the console when partitia-dev is absent (cnfs-hip2).
       console do
-        return unless defined?(Partitia::Dev)
-
         Partitia::Dev.console do |c|
           c.namespace Appwork::Chorus, "c"
-        end
+        end if defined?(Partitia::Dev)
       end
     end
   end
