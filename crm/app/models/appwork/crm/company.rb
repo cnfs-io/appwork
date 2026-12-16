@@ -17,6 +17,10 @@ module Appwork
       searchable :name, :website, :industry
 
       def to_s = name
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

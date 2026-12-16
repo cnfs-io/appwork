@@ -54,15 +54,40 @@ Leads, contacts, companies, deals and tasks are `Recorded`:
 
 - **Who:** `creator` and `updater` are the request's actor (`Appwork::Crm::Current.actor`, the
   `current_owner` seam), polymorphic like `owner`, blank from the console.
-- **Events** (ActiveSupport::Notifications, so partitia-telemetry makes each a span):
+- **Events** (`Rails.event`, after commit; a host reacts with `Partitia::Support.on_event`):
 
   | event | payload |
   |-------|---------|
-  | `appwork_crm.<model>.created`, `.updated`, `.destroyed` | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values) |
-  | `appwork_crm.deal.stage_changed` | `from_stage_id`, `to_stage_id` |
-  | `appwork_crm.deal.won`, `.lost` | `amount` |
-  | `appwork_crm.lead.converted` | `contact_id`, `deal_id` |
-  | `appwork_crm.task.completed` | `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
+  | `crm.<record>.created`, `.updated`, `.destroyed` (`lead`, `contact`, `company`, `deal`, `task`) | `id`, `actor` (a GlobalID or nil), `changed` (attribute names on update; never values) |
+  | `crm.deal.stage_changed` | `id`, `actor`, `from_stage_id`, `to_stage_id` |
+  | `crm.deal.won`, `.lost` | `id`, `actor`, `amount` |
+  | `crm.lead.converted` | `id`, `actor`, `contact_id`, `deal_id` |
+  | `crm.task.completed` | `id`, `actor`, `subject_type`, `subject_id`, `assignee` (a GlobalID); when it becomes done |
+
+  Events and extension points are public API: renaming or removing one is a breaking change.
+
+## Extending crm (host apps)
+
+How a host adds to crm without overriding it (partitia-support's README, "Extending an
+engine's models"; support D9):
+
+- **Extension points:** Lead, Contact, Company, Deal, Task and Activity end with
+  `extension_point`. Stage doesn't (the pipeline is crm's policy). One initializer lists what
+  the host adds, by name: `Partitia::Support.extend_model "Appwork::Crm::Contact", with:
+  "ContactExtension"`. Add-only: a module that would replace a crm method, scope or
+  association refuses to boot.
+- **Reactions:** `Partitia::Support.on_event "crm.deal.won", job: "EnrollFromDealJob"`,
+  the events above; never an `after_commit` in an extension.
+- **Host columns** on crm's tables: a migration in the host's `db/migrate`, prefixed and
+  nullable. crm's show and form screens (leads, contacts, companies, deals) show the ones the
+  host declares with `Partitia::Ui.host_fields "Appwork::Crm::Contact", show: [...], form:
+  [...]`, and permit the form's.
+- **Refused deletes:** a host may keep a record from being deleted (`dependent:
+  :restrict_with_error` in its extension, a callback, or a foreign key from its table).
+  crm's delete then redirects back to the record with the reason as an alert, never a 500.
+- The dummy app is a host: `spec/dummy/config/initializers/extensions.rb`,
+  `app/models/contact_extension.rb` (enrollments, a host table, keep a contact), the
+  `lgat_referral_source` column, shown on the contact's screens.
 
 ## Screens
 

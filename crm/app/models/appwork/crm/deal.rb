@@ -19,7 +19,7 @@ module Appwork
 
       before_validation(on: :create) { self.stage ||= Stage.initial }
       before_save :stamp_closed_at, if: :will_save_change_to_stage_id?
-      # appwork_crm.deal.stage_changed (from_stage_id, to_stage_id), then .won or .lost when
+      # crm.deal.stage_changed (from_stage_id, to_stage_id), then crm.deal.won or .lost when
       # the stage closes it
       after_update_commit :announce_stage, if: :saved_change_to_stage_id?
 
@@ -53,6 +53,10 @@ module Appwork
       def stamp_closed_at
         self.closed_at = open? ? nil : (closed_at || Time.current)
       end
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

@@ -54,8 +54,7 @@ module Appwork
       end
 
       def destroy
-        @deal.destroy!
-        redirect_to deals_path, notice: t("appwork_crm.flash.deleted", name: @deal.to_s), status: :see_other
+        destroy_record(@deal, to: deals_path, back: @deal, notice: t("appwork_crm.flash.deleted", name: @deal.to_s))
       end
 
       private
@@ -67,7 +66,7 @@ module Appwork
       def deal_params
         permitted = %i[name amount stage_id expected_close_on contact_id notes]
         permitted << :company_id if Appwork::Crm.companies?
-        params.expect(deal: permitted)
+        params.expect(deal: permitted + host_fields(Deal))
       end
 
       def form(deal)

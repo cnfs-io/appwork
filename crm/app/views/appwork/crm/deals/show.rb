@@ -21,7 +21,7 @@ module Appwork
 
             div(class: "grid gap-6 lg:grid-cols-3") do
               div(class: "space-y-6 lg:col-span-2") do
-                details(rows)
+                details(rows, record: @deal)
                 render ActivityFeed.new(subject: @deal, activities: @activities)
                 record_history(@deal)
               end

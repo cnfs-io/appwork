@@ -18,6 +18,10 @@ module Appwork
       scope :recent, -> { order(occurred_at: :desc, id: :desc) }
 
       def author_label = Appwork::Crm.owner_label(author)
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

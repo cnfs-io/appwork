@@ -35,8 +35,8 @@ module Appwork
       end
 
       def destroy
-        @task.destroy!
-        back(@task, notice: t("appwork_crm.tasks.flash.deleted", name: @task.title))
+        destination = url_from(params[:return_to]) || @task.subject || tasks_path
+        destroy_record(@task, to: destination, back: destination, notice: t("appwork_crm.tasks.flash.deleted", name: @task.title))
       end
 
       private

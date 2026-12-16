@@ -28,6 +28,7 @@ module Appwork
                   end
                   owner_field(@lead, @owners)
                   text_area(@lead, :notes)
+                  host_form_slot(@lead)
                   form_actions(cancel: @lead.persisted? ? appwork_crm.lead_path(@lead) : appwork_crm.leads_path)
                 end
               end

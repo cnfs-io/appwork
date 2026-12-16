@@ -20,14 +20,14 @@ module Appwork
 
             div(class: "grid gap-6 lg:grid-cols-3") do
               div(class: "space-y-6 lg:col-span-2") do
-                details(
+                details({
                   t("appwork_crm.columns.website") => @company.website.presence && -> { a(href: website_url, class: "hover:underline", rel: "noopener", target: "_blank") { @company.website } },
                   t("appwork_crm.columns.phone") => @company.phone,
                   t("appwork_crm.columns.industry") => @company.industry,
                   t("appwork_crm.columns.owner") => @company.owner_label,
                   t("appwork_crm.columns.address") => @company.address,
                   t("appwork_crm.columns.notes") => @company.notes
-                )
+                }, record: @company)
                 render ActivityFeed.new(subject: @company, activities: @activities)
                 record_history(@company)
               end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
   create_table "appwork_crm_activities", force: :cascade do |t|
     t.integer "author_id"
     t.string "author_type"
@@ -55,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
     t.string "email"
     t.string "first_name", null: false
     t.string "last_name"
+    t.string "lgat_referral_source"
     t.text "notes"
     t.integer "owner_id"
     t.string "owner_type"
@@ -156,6 +157,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
     t.index ["updater_type", "updater_id"], name: "index_appwork_crm_tasks_on_updater"
   end
 
+  create_table "enrollments", force: :cascade do |t|
+    t.integer "contact_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "deal_id"
+    t.string "program", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_id"], name: "index_enrollments_on_contact_id"
+    t.index ["deal_id"], name: "index_enrollments_on_deal_id"
+  end
+
   create_table "people", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
@@ -168,4 +179,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_000001) do
   add_foreign_key "appwork_crm_deals", "appwork_crm_stages", column: "stage_id"
   add_foreign_key "appwork_crm_leads", "appwork_crm_contacts", column: "contact_id"
   add_foreign_key "appwork_crm_leads", "appwork_crm_deals", column: "deal_id"
+  add_foreign_key "enrollments", "appwork_crm_contacts", column: "contact_id"
+  add_foreign_key "enrollments", "appwork_crm_deals", column: "deal_id"
 end

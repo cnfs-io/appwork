@@ -3,18 +3,16 @@ module Appwork
     # A lead, contact, company or deal as crm keeps it:
     #
     # - who made it and who last changed it (creator, updater: the request's Current.actor);
-    # - each change announced: appwork_crm.<model>.created, .updated and .destroyed
-    #   (ActiveSupport::Notifications through Instrumentable, so partitia-telemetry makes each
-    #   a span). The payload is id, actor (a GlobalID, or nil from the console) and changed
-    #   (attribute names, never values: they may be personal data).
+    # - each change announced after commit: crm.<record>.created, .updated and .destroyed
+    #   (Rails.event, support D8/D9: hosts react with Partitia::Support.on_event). The payload
+    #   is id, actor (a GlobalID, or nil from the console) and changed (attribute names, never
+    #   values: they may be personal data).
     module Recorded
       extend ActiveSupport::Concern
 
       UNANNOUNCED = %w[created_at updated_at creator_id creator_type updater_id updater_type].freeze
 
       included do
-        include Partitia::Support::Instrumentable
-
         belongs_to :creator, polymorphic: true, optional: true
         belongs_to :updater, polymorphic: true, optional: true
 
@@ -32,8 +30,9 @@ module Appwork
 
       private
 
+      # crm.<record>.<verb>: "crm.deal.won"
       def announce(verb, **payload)
-        instrument(verb, id: id, actor: Current.actor&.to_gid_param, **payload)
+        Rails.event.notify("crm.#{self.class.name.demodulize.underscore}.#{verb}", id: id, actor: Current.actor&.to_gid_param, **payload)
       end
     end
   end

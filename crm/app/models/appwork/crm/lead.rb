@@ -22,7 +22,7 @@ module Appwork
 
       searchable :first_name, :last_name, :email, :phone, :company_name
 
-      # appwork_crm.lead.converted (contact_id, deal_id), when ConvertLead converts it
+      # crm.lead.converted (contact_id, deal_id), when ConvertLead converts it
       after_update_commit -> { announce(:converted, contact_id: contact_id, deal_id: deal_id) },
                           if: -> { saved_change_to_status?(to: "converted") }
 
@@ -30,6 +30,10 @@ module Appwork
       scope :recent, -> { order(created_at: :desc) }
 
       def convertible? = !converted? && !disqualified?
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

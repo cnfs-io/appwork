@@ -44,8 +44,10 @@ module Appwork
 
         def muted(text = "—") = span(class: "text-muted-foreground") { text }
 
-        # A card of label/value rows; blank values show a dash
-        def details(rows)
+        # A card of label/value rows; blank values show a dash. With the record, the host's fields
+        # for it follow (partitia-ui's host fields, support D9)
+        def details(rows, record: nil)
+          rows = rows.merge(host_show_fields(record)) if record
           Card do
             CardContent(class: "pt-6") do
               dl(class: "grid gap-x-6 gap-y-4 sm:grid-cols-2") do
@@ -189,6 +191,17 @@ module Appwork
 
         # NativeSelect's wrapper is w-fit: stretch it to the field
         def full_width(&) = div(class: "[&>div]:w-full", &)
+
+        # The host's fields for the record's form (partitia-ui's host fields, support D9), after
+        # crm's own, drawn with crm's inputs
+        def host_form_slot(record)
+          fields = host_form_fields(record)
+          return if fields.empty?
+
+          div(class: "grid gap-4 sm:grid-cols-2", data: { crm: "host_fields" }) do
+            fields.each { |field| field.type == :textarea ? text_area(record, field.name) : text_field(record, field.name, type: field.type) }
+          end
+        end
 
         def form_actions(cancel:)
           div(class: "flex items-center gap-2 pt-2") do

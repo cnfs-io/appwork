@@ -44,6 +44,8 @@ en:
       created: "%{name} added."
       updated: "%{name} saved."
       deleted: "%{name} deleted."
+      not_deleted: "%{name} wasn't deleted: %{reason}"
+      in_use: "other records still refer to it"
       converted: "%{name} converted."
       stage: "Moved %{name} to %{stage}."
       logged: "Activity logged."

@@ -29,3 +29,10 @@
 
 en:
   hello: "Hello world"
+  "yes": "Yes"
+  "no": "No"
+  activerecord:
+    attributes:
+      appwork/crm/contact:
+        lgat_referral_source: "Referral source"
+        enrolled: "Enrolled"

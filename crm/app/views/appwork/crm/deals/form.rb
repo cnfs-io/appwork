@@ -28,6 +28,7 @@ module Appwork
                   end
                   owner_field(@deal, @owners)
                   text_area(@deal, :notes)
+                  host_form_slot(@deal)
                   form_actions(cancel: @deal.persisted? ? appwork_crm.deal_path(@deal) : appwork_crm.deals_path)
                 end
               end

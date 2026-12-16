@@ -35,8 +35,7 @@ module Appwork
       end
 
       def destroy
-        @lead.destroy!
-        redirect_to leads_path, notice: t("appwork_crm.flash.deleted", name: @lead.to_s), status: :see_other
+        destroy_record(@lead, to: leads_path, back: @lead, notice: t("appwork_crm.flash.deleted", name: @lead.to_s))
       end
 
       # Lead -> contact (and company, in company mode) and, when a deal name is given, a deal
@@ -56,7 +55,7 @@ module Appwork
       end
 
       def lead_params
-        params.expect(lead: %i[first_name last_name email phone title company_name source status notes])
+        params.expect(lead: [ *%i[first_name last_name email phone title company_name source status notes], *host_fields(Lead) ])
       end
 
       def form(lead) = Views::Leads::Form.new(lead: lead, owners: owner_options)

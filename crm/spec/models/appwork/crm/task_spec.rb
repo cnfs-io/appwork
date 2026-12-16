@@ -4,16 +4,6 @@ RSpec.describe Appwork::Crm::Task do
   let(:yann) { create(:person, name: "Yann") }
   let(:zaki) { create(:person, name: "Zaki") }
 
-  # The appwork_crm.* events emitted while the block runs, as [name, payload]
-  def events
-    heard = []
-    subscriber = ActiveSupport::Notifications.subscribe(/\Aappwork_crm\./) { |event| heard << [ event.name, event.payload ] }
-    yield
-    heard
-  ensure
-    ActiveSupport::Notifications.unsubscribe(subscriber)
-  end
-
   it "needs a title; stands alone or is about a lead, contact, company or deal" do
     expect(described_class.new(title: "")).not_to be_valid
     expect(create(:appwork_crm_task, subject: nil)).to be_persisted
@@ -90,11 +80,11 @@ RSpec.describe Appwork::Crm::Task do
         end
       end
 
-      expect(heard.map(&:first)).to eq(%w[appwork_crm.task.created appwork_crm.task.updated appwork_crm.task.completed])
-      expect(heard.to_h["appwork_crm.task.completed"]).to eq(
+      expect(heard.map(&:first)).to eq(%w[crm.task.created crm.task.updated crm.task.completed])
+      expect(heard.to_h["crm.task.completed"]).to eq(
         id: task.id, actor: yann.to_gid_param, subject_type: "Appwork::Crm::Deal", subject_id: deal.id, assignee: yann.to_gid_param
       )
-      expect(heard.to_h["appwork_crm.task.updated"][:changed]).to contain_exactly("status", "completed_at")
+      expect(heard.to_h["crm.task.updated"][:changed]).to contain_exactly("status", "completed_at")
       expect(heard.flat_map { |_, payload| payload.values }.join).not_to include("contract", "secret")
     end
 
@@ -106,8 +96,8 @@ RSpec.describe Appwork::Crm::Task do
         task.done!
       end
 
-      expect(heard.map(&:first).count("appwork_crm.task.completed")).to eq(1)
-      expect(events { create(:appwork_crm_task, status: :done) }.map(&:first)).to include("appwork_crm.task.completed")
+      expect(heard.map(&:first).count("crm.task.completed")).to eq(1)
+      expect(events { create(:appwork_crm_task, status: :done) }.map(&:first)).to include("crm.task.completed")
     end
   end
 end

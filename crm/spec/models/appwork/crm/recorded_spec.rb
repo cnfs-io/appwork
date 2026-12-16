@@ -4,16 +4,6 @@ RSpec.describe Appwork::Crm::Recorded do
   let(:yann) { create(:person, name: "Yann") }
   let(:zaki) { create(:person, name: "Zaki") }
 
-  # The appwork_crm.* events emitted while the block runs, as [name, payload]
-  def events
-    heard = []
-    subscriber = ActiveSupport::Notifications.subscribe(/\Aappwork_crm\./) { |event| heard << [ event.name, event.payload ] }
-    yield
-    heard
-  ensure
-    ActiveSupport::Notifications.unsubscribe(subscriber)
-  end
-
   describe "who made and changed it" do
     it "stamps the request's actor as creator, then as updater on each change" do
       Appwork::Crm::Current.set(actor: yann) { @company = create(:appwork_crm_company, name: "Harbourview Logistics") }
@@ -39,7 +29,7 @@ RSpec.describe Appwork::Crm::Recorded do
         end
       end
 
-      expect(heard.map(&:first)).to eq(%w[created updated destroyed].map { |verb| "appwork_crm.contact.#{verb}" })
+      expect(heard.map(&:first)).to eq(%w[created updated destroyed].map { |verb| "crm.contact.#{verb}" })
       expect(heard.map(&:last)).to all(include(id: contact.id, actor: yann.to_gid_param))
       expect(heard[1].last[:changed]).to eq([ "email" ])
       expect(heard.flat_map { |_, payload| payload.values }.join).not_to include("ripley")
@@ -50,9 +40,9 @@ RSpec.describe Appwork::Crm::Recorded do
 
       heard = events { deal.update!(stage: stage(:won)) }
 
-      expect(heard.map(&:first)).to include("appwork_crm.deal.stage_changed", "appwork_crm.deal.won")
-      expect(heard.to_h["appwork_crm.deal.stage_changed"]).to include(from_stage_id: stage(:proposal).id, to_stage_id: stage(:won).id)
-      expect(heard.to_h["appwork_crm.deal.won"]).to include(id: deal.id, amount: "900.0")
+      expect(heard.map(&:first)).to include("crm.deal.stage_changed", "crm.deal.won")
+      expect(heard.to_h["crm.deal.stage_changed"]).to include(from_stage_id: stage(:proposal).id, to_stage_id: stage(:won).id)
+      expect(heard.to_h["crm.deal.won"]).to include(id: deal.id, amount: "900.0")
     end
 
     it "announces a converted lead" do
@@ -60,7 +50,7 @@ RSpec.describe Appwork::Crm::Recorded do
 
       heard = events { Appwork::Crm::ConvertLead.call(lead: lead, deal: { name: "Basic Training — January" }) }
 
-      expect(heard.to_h["appwork_crm.lead.converted"]).to include(id: lead.id, contact_id: lead.reload.contact_id, deal_id: lead.deal_id)
+      expect(heard.to_h["crm.lead.converted"]).to include(id: lead.id, contact_id: lead.reload.contact_id, deal_id: lead.deal_id)
     end
   end
 end

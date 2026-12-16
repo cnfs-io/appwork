@@ -38,8 +38,7 @@ module Appwork
       end
 
       def destroy
-        @company.destroy!
-        redirect_to companies_path, notice: t("appwork_crm.flash.deleted", name: @company.to_s), status: :see_other
+        destroy_record(@company, to: companies_path, back: @company, notice: t("appwork_crm.flash.deleted", name: @company.to_s))
       end
 
       private
@@ -49,7 +48,7 @@ module Appwork
       end
 
       def company_params
-        params.expect(company: %i[name website industry phone address notes])
+        params.expect(company: [ *%i[name website industry phone address notes], *host_fields(Company) ])
       end
 
       def form(company) = Views::Companies::Form.new(company: company, owners: owner_options)

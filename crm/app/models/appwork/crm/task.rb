@@ -18,7 +18,7 @@ module Appwork
 
       before_validation(on: :create) { self.assignee ||= Current.actor }
       before_save :stamp_completed_at, if: :will_save_change_to_status?
-      # appwork_crm.task.completed (subject_type, subject_id, assignee), when it becomes done
+      # crm.task.completed (subject_type, subject_id, assignee), when it becomes done
       after_commit :announce_completed, on: %i[create update], if: -> { saved_change_to_status?(to: "done") }
 
       scope :open, -> { where.not(status: :done) }
@@ -47,6 +47,10 @@ module Appwork
       def announce_completed
         announce(:completed, subject_type: subject_type, subject_id: subject_id, assignee: assignee&.to_gid_param)
       end
+
+      # Hosts extend this model here (Partitia::Support.extend_model, support D9): always the
+      # last statement
+      extension_point
     end
   end
 end

@@ -36,8 +36,7 @@ module Appwork
       end
 
       def destroy
-        @contact.destroy!
-        redirect_to contacts_path, notice: t("appwork_crm.flash.deleted", name: @contact.to_s), status: :see_other
+        destroy_record(@contact, to: contacts_path, back: @contact, notice: t("appwork_crm.flash.deleted", name: @contact.to_s))
       end
 
       private
@@ -49,7 +48,7 @@ module Appwork
       def contact_params
         permitted = %i[first_name last_name email phone title notes]
         permitted << :company_id if Appwork::Crm.companies?
-        params.expect(contact: permitted)
+        params.expect(contact: permitted + host_fields(Contact))
       end
 
       def form(contact)

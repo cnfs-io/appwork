@@ -26,6 +26,7 @@ module Appwork
                   end
                   owner_field(@contact, @owners)
                   text_area(@contact, :notes)
+                  host_form_slot(@contact)
                   form_actions(cancel: @contact.persisted? ? appwork_crm.contact_path(@contact) : appwork_crm.contacts_path)
                 end
               end

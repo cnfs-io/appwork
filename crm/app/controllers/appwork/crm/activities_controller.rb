@@ -17,8 +17,7 @@ module Appwork
 
       def destroy
         activity = Activity.find(params[:id])
-        activity.destroy!
-        redirect_to activity.subject, notice: t("appwork_crm.flash.activity_deleted"), status: :see_other
+        destroy_record(activity, to: activity.subject, back: activity.subject, notice: t("appwork_crm.flash.activity_deleted"))
       end
 
       private

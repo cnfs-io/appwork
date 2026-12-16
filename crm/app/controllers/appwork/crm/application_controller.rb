@@ -54,6 +54,29 @@ module Appwork
         gid && owner_options.find { |owner| owner.to_gid.to_s == gid } || fallback
       end
 
+      # Delete a record, or say why not. A host may refuse (support D9): a restrict_with_error
+      # association or a callback it added, or a foreign key from one of its tables. Gone:
+      # redirect to `to` with the notice; refused: back to `back` with the reason, never a 500.
+      def destroy_record(record, to:, back:, notice:)
+        if destroy_or_refuse(record)
+          redirect_to to, notice: notice, status: :see_other
+        else
+          name = record.to_s.start_with?("#<") ? record.model_name.human : record.to_s
+          redirect_to back, alert: t("appwork_crm.flash.not_deleted", name: name, reason: record.errors.full_messages.to_sentence),
+                            status: :see_other
+        end
+      end
+
+      def destroy_or_refuse(record)
+        record.destroy
+      rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordNotDestroyed
+        record.errors.add(:base, t("appwork_crm.flash.in_use")) if record.errors.empty?
+        false
+      end
+
+      # The fields a host added to a model's form (partitia-ui's host fields), to permit
+      def host_fields(model) = Partitia::Ui::HostFields.permitted(model)
+
       def saved(record, notice_key)
         redirect_to record, notice: t("appwork_crm.flash.#{notice_key}", name: record.to_s), status: :see_other
       end

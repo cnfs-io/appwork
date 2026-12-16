@@ -24,6 +24,7 @@ module Appwork
                   owner_field(@company, @owners)
                   text_area(@company, :address, rows: 3)
                   text_area(@company, :notes)
+                  host_form_slot(@company)
                   form_actions(cancel: @company.persisted? ? appwork_crm.company_path(@company) : appwork_crm.companies_path)
                 end
               end
