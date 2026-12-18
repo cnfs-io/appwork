@@ -100,17 +100,17 @@ class Appwork::Gtd::InstallGeneratorTest < ActiveSupport::TestCase
     refute_includes run_generator, "Who acts"
   end
 
-  test "asks for the sign-in link with partitia-cognito, until the app sets sign_in_path" do
-    root.join("Gemfile.lock").write("GEM\n  specs:\n    partitia-cognito (0.1.0)\n")
+  test "asks for the sign-in link with partitia-signin, until the app sets sign_in_path" do
+    root.join("Gemfile.lock").write("GEM\n  specs:\n    partitia-signin (0.1.0)\n")
 
-    assert_includes_all run_generator, "Sign-in link", "partitia_cognito.login_path"
+    assert_includes_all run_generator, "Sign-in link", "partitia_signin.login_path"
 
     root.join("config/initializers/partitia_support.rb").write("Partitia::Support.sign_in_path = ->(_c) { \"/auth/login\" }\n")
 
     refute_includes run_generator, "Sign-in link"
   end
 
-  test "does not ask for a sign-in link without partitia-cognito" do
+  test "does not ask for a sign-in link without partitia-signin" do
     refute_includes run_generator, "Sign-in link"
   end
 

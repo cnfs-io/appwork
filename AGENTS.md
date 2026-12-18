@@ -85,7 +85,7 @@ What appwork is, so a review judges it as what it is (the `cnfs-audit` skill rea
     `PARTITIA_<GEM>_*`);
   - rate limits (`config/partitia_rate_limits.yml`, `limits.<name>`);
   - the actor and sign-in seams (`Partitia::Support.current_actor`, `.sign_in_path`);
-  - cognito's after-sign-in and after-sign-out paths and its before-sign-in hook;
+  - signin's after-sign-in and after-sign-out paths and its before-sign-in hook;
   - the model extension interface (`extension_point`, `extend_model`, `on_event`);
   - ui's `host_fields`;
   - tenanted's resolvers and `on_tenant_destroy`.

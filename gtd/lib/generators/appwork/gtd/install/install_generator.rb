@@ -17,7 +17,7 @@ module Appwork
       # 5. the app's Tailwind (tailwindcss-rails 4): an @import of gtd's sources
       #    (app/assets/tailwind/appwork_gtd/engine.css, through tailwindcss-rails' engines
       #    support);
-      # 6. prints what is left: who the owner is, and the sign-in link with partitia-cognito
+      # 6. prints what is left: who the owner is, and the sign-in link with partitia-signin
       #    (the seams).
       #
       # Idempotent: every write is guarded; a second run changes nothing.
