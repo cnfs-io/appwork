@@ -7,6 +7,8 @@ gem server.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-18)
+
 ## 0.1.1 (2026-12-16)
 
 - gtd's and chatter's 0.1.0 migrations had crm's version, 20261216000100: an app with two of
