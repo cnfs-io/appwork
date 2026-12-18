@@ -35,7 +35,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "rails", "~> 8.1", ">= 8.1.4"
   # The plugin registry (migrations, Tailwind sources), the navigation contract and the config base.
-  spec.add_dependency "partitia-support", "~> 0.1.0"
+  spec.add_dependency "partitia-support", "~> 0.2.0"
   # The screens' bases (Partitia::Ui::View, ::Component), Phlex and RubyUI (ADR 0008 §3).
-  spec.add_dependency "partitia-ui", "~> 0.1.0"
+  spec.add_dependency "partitia-ui", "~> 0.2.0"
 end

@@ -34,10 +34,10 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "rails", "~> 8.1", ">= 8.1.4"
   # The plugin registry (migrations, Tailwind sources) and the navigation contract.
-  spec.add_dependency "partitia-support", "~> 0.1.0"
+  spec.add_dependency "partitia-support", "~> 0.2.0"
   # The screens' bases (Partitia::Ui::View, ::Component), Phlex and RubyUI (ADR 0008 §3).
   # No turbo, stimulus, importmap or Tailwind gem: the app's front end is the app's (its
   # Tailwind compiles chatter's classes through app/assets/tailwind/appwork_chatter/engine.css;
   # live delivery uses the app's turbo-rails when it has it, as a Rails 8 app does).
-  spec.add_dependency "partitia-ui", "~> 0.1.0"
+  spec.add_dependency "partitia-ui", "~> 0.2.0"
 end
